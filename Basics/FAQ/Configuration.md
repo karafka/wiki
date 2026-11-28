@@ -288,7 +288,7 @@ Increasing the maximum payload size may impact the performance of your Kafka clu
     If you do not allow bigger payloads and try to send them, you will end up with one of the following errors:
 
 ```ruby
-WaterDrop::Errors::MessageInvalidError {:payload=>"is more than `max_payload_size` config value"}
+WaterDrop::Errors::MessageInvalidError {payload: "is more than `max_payload_size` config value"}
 ```
 
 or
