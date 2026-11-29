@@ -10,7 +10,7 @@ module.exports = {
     for (let i = 0; i < lines.length; i++) {
       const trimmed = lines[i].trim();
 
-      if (!codeLines.has(i + 1) && /^---\s*$/.test(trimmed)) {
+      if (!codeLines.has(i + 1) && /^-{3,}\s*$/.test(trimmed)) {
         onError({
           lineNumber: i + 1,
           detail: 'Horizontal rule found. Remove the --- separator line.',
