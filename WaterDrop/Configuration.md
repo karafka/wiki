@@ -413,7 +413,7 @@ Below you can find examples where each of the validations layers fails:
     # Topic limit 1MB
     # Payload too big
     producer.produce_async(topic: 'test', payload: '1' * 1024 * 1024)
-    # {:payload=>"is more than `max_payload_size` config value"}
+    # {payload: "is more than `max_payload_size` config value"}
     ```
 
 1. librdkafka raising an error because of the message being too large:
