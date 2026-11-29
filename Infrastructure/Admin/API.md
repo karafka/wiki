@@ -614,7 +614,7 @@ If consumer groups are not specified, the method will default to monitoring all 
 
 ### Reading Lags of All Active Routing Topics
 
-To get the lag for all active topics in your Karafka setup, invoke `#read_lags_with_offsets` without any arguments. Karafka will automatically use the consumer groups and active topics defined in `karafka.rb`:
+To get the lag for all active topics in your Karafka setup, invoke `.read_lags_with_offsets` without any arguments. Karafka will automatically use the consumer groups and active topics defined in `karafka.rb`:
 
 ```ruby
 lags_with_offsets = Karafka::Admin.read_lags_with_offsets
