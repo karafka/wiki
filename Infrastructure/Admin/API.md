@@ -793,7 +793,7 @@ This is a read-only and lightweight call. It does not read offsets or members. I
 
 ## Describing Consumer Groups
 
-`Karafka::Admin.describe_consumer_groups` returns the state and protocol type of each requested consumer group, its partition assignor, its coordinator broker, and its members with the partitions assigned to each of them. It describes all the consumer groups in one request and returns an array in the order of the group ids you provide. To describe one consumer group, take the first element:
+`Karafka::Admin.describe_consumer_groups` returns the state, protocol type, partition assignor, coordinator broker, and members of each requested consumer group, with the partitions of each member. It describes all the consumer groups in one request and returns an array in the order of the group ids you provide. To describe one consumer group, take the first element:
 
 ```ruby
 Karafka::Admin.describe_consumer_groups(['billing']).first
@@ -866,7 +866,7 @@ Each consumer group description contains the following keys:
 
 The `:assignment` of a member maps each topic name to an array of partitions. The `:target_assignment` has the same format and lists the partitions the member moves to during a rebalance. Only [KIP-848](Kafka-New-Rebalance-Protocol) consumer groups have it. For other consumer groups, it is `nil`.
 
-- **Unknown Consumer Groups**: A consumer group id that the cluster does not know is not an error. Kafka reports it in the `:dead` state with no members. librdkafka reports the type of such a consumer group as `:classic`, so the type of a `:dead` consumer group does not show its real protocol.
+- **Unknown Consumer Groups**: A consumer group id that the cluster does not know is not an error. It is reported in the `:dead` state with no members and the `:classic` type. Do not use the `:type` of a `:dead` consumer group to find its protocol.
 
 - **Stopped Consumer Groups**: After a clean shutdown, a consumer group keeps its offsets but has no live members. It is reported in the `:empty` state with no members.
 
