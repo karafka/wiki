@@ -793,7 +793,7 @@ This is a read-only and lightweight call. It does not read offsets or members. I
 
 ## Describing Consumer Groups
 
-`Karafka::Admin.describe_consumer_groups` returns the state of each requested consumer group, its partition assignor, its coordinator broker, and its members with the partitions assigned to each of them. It describes all the consumer groups in one request and returns an array in the order of the group ids you provide. To describe one consumer group, take the first element:
+`Karafka::Admin.describe_consumer_groups` returns the state, protocol type, partition assignor, coordinator broker, and members of each requested consumer group, with the partitions of each member. It describes all the consumer groups in one request and returns an array in the order of the group ids you provide. To describe one consumer group, take the first element:
 
 ```ruby
 Karafka::Admin.describe_consumer_groups(['billing']).first
@@ -801,6 +801,7 @@ Karafka::Admin.describe_consumer_groups(['billing']).first
 # {
 #   group_id: 'billing',
 #   state: :stable,
+#   type: :classic,
 #   partition_assignor: 'range',
 #   coordinator: { id: 1, host: '127.0.0.1', port: 9092, rack: nil },
 #   members: [
@@ -845,6 +846,10 @@ Each consumer group description contains the following keys:
       <td>The consumer group state as a symbol: <code>:unknown</code>, <code>:preparing_rebalance</code>, <code>:completing_rebalance</code>, <code>:stable</code>, <code>:dead</code>, or <code>:empty</code>.</td>
     </tr>
     <tr>
+      <td><code>:type</code></td>
+      <td>The protocol type of the consumer group as a symbol: <code>:classic</code>, <code>:consumer</code> (KIP-848), or <code>:unknown</code>. Any type that Karafka does not recognize is reported as <code>:unknown</code>.</td>
+    </tr>
+    <tr>
       <td><code>:partition_assignor</code></td>
       <td>The partition assignor in use, for example <code>"range"</code>, or <code>nil</code>.</td>
     </tr>
@@ -861,7 +866,7 @@ Each consumer group description contains the following keys:
 
 The `:assignment` of a member maps each topic name to an array of partitions. The `:target_assignment` has the same format and lists the partitions the member moves to during a rebalance. Only [KIP-848](Kafka-New-Rebalance-Protocol) consumer groups have it. For other consumer groups, it is `nil`.
 
-- **Unknown Consumer Groups**: A consumer group id that the cluster does not know is not an error. Kafka reports it in the `:dead` state with no members.
+- **Unknown Consumer Groups**: A consumer group id that the cluster does not know is not an error. It is reported in the `:dead` state with no members and the `:classic` type. Do not use the `:type` of a `:dead` consumer group to find its protocol.
 
 - **Stopped Consumer Groups**: After a clean shutdown, a consumer group keeps its offsets but has no live members. It is reported in the `:empty` state with no members.
 
