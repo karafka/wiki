@@ -104,7 +104,7 @@ The Consumer Groups tab lists every consumer group in the cluster with its state
 A consumer group page has four tabs:
 
 - **Overview**: state, protocol, partition assignor and coordinator.
-- **Members**: member ID, client ID, host, static membership ID and assignment of each member. A member that runs in a Karafka process reporting to the Web UI links to that process.
+- **Members**: member ID, client ID, host, static membership ID and assignment of each member. A member that runs in a Karafka process reporting to the Web UI links to that process. For a group that uses the `consumer` protocol ([KIP-848](Kafka-New-Rebalance-Protocol)), the tab also has a Target assignment column with the partitions each member moves to during a rebalance. Classic groups have no target assignment, so the column is not shown for them.
 - **Topics**: total, maximum and average lag of each topic for which the group has committed offsets, with the Delete Offsets action.
 - **Committed Offsets**: committed offset and lag of each partition.
 
