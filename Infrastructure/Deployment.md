@@ -533,7 +533,7 @@ Read the [Heroku Retention Policy Impact on the Web UI](#heroku-retention-policy
 
 Karafka can be easily deployed using Kubernetes. Since Karafka is often used for mission-critical applications that handle a high volume of messages, it is vital to ensure that the application stays healthy and responsive. Fortunately, Karafka supports liveness and readiness checks, which can be used to verify that the application is running correctly and ready to consume. With Kubernetes, it is easy to define liveness probes that periodically check the status of a Karafka application and restart the container if necessary. By using Kubernetes to deploy Karafka and configuring liveness probes, you can ensure that their mission-critical applications stay up and running, even in the face of unexpected failures.
 
-### Basic deployment spec
+### Basic Deployment Spec
 
 Below you can find the basic deployment spec for a Karafka consumer process:
 
@@ -815,7 +815,7 @@ To integrate the `SwarmLivenessListener` into your Karafka application, follow t
 
 By using the `SwarmLivenessListener`, you use a tool crafted explicitly for the complexities of Swarm Mode, ensuring that Kubernetes accurately reflects the health of your distributed Karafka application, thus safeguarding against premature process restarts and enhancing overall system reliability.
 
-#### Additional processes inside the same pod
+#### Additional Processes Inside the Same Pod
 
 The Liveness listener is configured to associate itself only with a running `karafka server` process in your container. This implies that if you intend to run a separate process like `rails console` within an active container, the listener will **not** attempt to associate with a port already in use.
 
