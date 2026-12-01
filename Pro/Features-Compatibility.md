@@ -97,7 +97,7 @@ When using Karafka's encryption features, encryption may not work as expected if
 
 ## Adaptive Iterator + Long-Running Jobs
 
-Adaptive Iterator should not be used with Long-Running Jobs because their operating principles are fundamentally incompatible. Long-Running Jobs have their own resource lifecycle management, while Adaptive Iterator stops processing a batch when it approaches the Kafka poll interval limit and seeks back to the first unprocessed message. This combination leads to conflicting resource allocation, disrupted timeout mechanisms, and inconsistent offset commitment patterns. The routing validation rejects this combination.
+[Adaptive Iterator](Pro-Consumer-Groups-Adaptive-Iterator) cannot be used with [Long-Running Jobs](Pro-Consumer-Groups-Long-Running-Jobs). Long-Running Jobs keep polling while a batch is processed, so a long batch does not exceed `max.poll.interval.ms`. Adaptive Iterator solves the same problem in a different way. It stops processing a batch when it approaches the poll interval limit and seeks back to the first unprocessed message. The routing validation rejects a topic that has both enabled.
 
 ## Adaptive Iterator + Virtual Partitions
 

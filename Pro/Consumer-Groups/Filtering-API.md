@@ -20,8 +20,6 @@ If you plan to implement action-altering filters, you need to define two additio
 
     When implementing filters with action-altering capabilities, ensure that the `#timeout` method **always returns `nil`** for non-`:pause` actions.
 
-    When several filters are in use, Karafka computes the pause time only from the filters whose action is `:pause`. The `#timeout` value of a filter that resolves to `:skip` or `:seek` does not change the pause time.
-
 Remember that post-processing actions may also be applied when no data is left after filtering.
 
 Below is an example implementation of a filter that continuously removes messages with odd offsets. This filter sets the `@applied` in case even one message has been removed.
