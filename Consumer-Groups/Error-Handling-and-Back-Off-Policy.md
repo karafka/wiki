@@ -175,6 +175,27 @@ Karafka.monitor.subscribe 'error.occurred' do |event|
 end
 ```
 
+### Offset Commit Errors
+
+Karafka reports failed offset commits, sync and async, on `error.occurred`. Commit results that Karafka handles itself, such as `no_offset` or a commit after the assignment was lost, are not reported.
+
+<table>
+  <tr>
+    <th>Type</th>
+    <th>When</th>
+  </tr>
+  <tr>
+    <td><code>connection.client.commit_offsets.error</code></td>
+    <td>An offset commit failed. <code>error</code> holds the commit error and <code>tpl</code> holds the offsets of that commit.</td>
+  </tr>
+  <tr>
+    <td><code>callbacks.offset_commit.error</code></td>
+    <td>An error was raised while Karafka processed a commit result, including an error raised in your <code>client.offsets.committed</code> subscriber. <code>tpl</code> can be <code>nil</code>.</td>
+  </tr>
+</table>
+
+Both payloads also include `subscription_group_id`, `consumer_group_id`, `group_id` and `client_id`. To track successful commits, see [Tracking Offset Commits](Infrastructure-Monitoring-and-Logging#tracking-offset-commits).
+
 ### Dead Letter Queue
 
 Karafka provides out-of-the-box Dead Letter Queue pattern implementation that can be used to move failing messages to a separate topic.
