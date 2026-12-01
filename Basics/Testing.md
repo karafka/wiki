@@ -327,7 +327,7 @@ karafka.produce_to(
 
 ### Testing Parallel Segments Consumers
 
-[Parallel Segments](Pro-Consumer-Groups-Parallel-Segments) create one consumer group per segment, so each topic of such a group is in many consumer groups. Pass the name of the segment consumer group (`<group>-parallel-<segment>`) to `#consumer_for`. Without it, `#consumer_for` raises `Karafka::Testing::Errors::TopicInManyConsumerGroupsError`.
+[Parallel Segments](Pro-Consumer-Groups-Parallel-Segments) create one consumer group per segment, so each topic of such a group is in many consumer groups. Pass the name of the segment consumer group to `#consumer_for`. With the default [`merge_key`](Pro-Consumer-Groups-Parallel-Segments#configuration-options), this name is `<group>-parallel-<segment>`. Without the group name, `#consumer_for` raises `Karafka::Testing::Errors::TopicInManyConsumerGroupsError`.
 
 ```ruby
 RSpec.describe UserEventsConsumer do

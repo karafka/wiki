@@ -325,7 +325,10 @@ RSpec.describe ExampleJob do
 end
 ```
 
-A Pro job that sets its own `:producer` in `#karafka_options` produces with that producer instead (see [Enhanced Active Job](Pro-Consumer-Groups-Enhanced-Active-Job)).
+Two Pro cases differ (see [Enhanced Active Job](Pro-Consumer-Groups-Enhanced-Active-Job)):
+
+- A job that sets its own `:producer` in `#karafka_options` produces with that producer instead.
+- A job scheduled for a future time goes to its `scheduled_messages_topic` as a scheduled message, not to the queue name topic.
 
 ## See Also
 
