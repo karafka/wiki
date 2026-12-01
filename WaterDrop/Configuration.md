@@ -274,12 +274,12 @@ Run this setup before you create the first FD-mode producer. A later change does
     </tr>
     <tr>
       <td><code>backoff_min</code></td>
-      <td>Time in milliseconds the poller waits after an error in its polling loop before it polls again.</td>
+      <td>Time in milliseconds the poller waits after the first error in its polling loop before it polls again. Each next consecutive error doubles the wait, up to <code>backoff_max</code>. After a poll that completes, the next error waits <code>backoff_min</code> again.</td>
       <td><code>100</code></td>
     </tr>
     <tr>
       <td><code>backoff_max</code></td>
-      <td>Upper limit in milliseconds of the wait after an error in the polling loop. It must be greater than or equal to <code>backoff_min</code>.</td>
+      <td>Upper limit in milliseconds of the wait after consecutive errors in the polling loop. It must be greater than or equal to <code>backoff_min</code>.</td>
       <td><code>30000</code></td>
     </tr>
   </tbody>
