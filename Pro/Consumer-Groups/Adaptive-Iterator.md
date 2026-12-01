@@ -118,7 +118,7 @@ To reduce the risk:
 
 ## Stopping and Seeking Back Implications
 
-The Adaptive Iterator is designed to monitor message processing times and stop processing when it approaches the Kafka poll interval limit, seeking back to the last unprocessed message. While this mechanism helps prevent exceeding the poll interval, it may impact performance and networking.
+The Adaptive Iterator is designed to monitor message processing times and stop processing when it approaches the Kafka poll interval limit, seeking back to the first unprocessed message. While this mechanism helps prevent exceeding the poll interval, it may impact performance and networking.
 
 ### Impact on Performance
 

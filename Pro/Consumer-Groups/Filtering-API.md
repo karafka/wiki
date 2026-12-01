@@ -20,9 +20,7 @@ If you plan to implement action-altering filters, you need to define two additio
 
     When implementing filters with action-altering capabilities, ensure that the `#timeout` method **always returns `nil`** for non-`:pause` actions.
 
-    **Do not set `0` as a default value for `#timeout`**, as this may interfere with the behavior of other filters when multiple filters are in use. Returning `nil` explicitly prevents unintended interactions between filters and ensures the correct application of pause logic in scenarios where multiple filters contribute to action selection.
-
-    Always validate your filters to confirm that `#timeout` behaves as expected to avoid unexpected delays or conflicts.
+    When several filters are in use, Karafka computes the pause time only from the filters whose action is `:pause`. The `#timeout` value of a filter that resolves to `:skip` or `:seek` does not change the pause time.
 
 Remember that post-processing actions may also be applied when no data is left after filtering.
 
