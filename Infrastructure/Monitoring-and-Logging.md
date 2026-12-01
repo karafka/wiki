@@ -341,7 +341,7 @@ The event payload includes:
   </tr>
   <tr>
     <td><code>:tpl</code></td>
-    <td>The committed offsets as an <code>Rdkafka::Consumer::TopicPartitionList</code>.</td>
+    <td>An <code>Rdkafka::Consumer::TopicPartitionList</code> with every partition assigned to the client and the offset this commit committed for it.</td>
   </tr>
   <tr>
     <td><code>:client_id</code></td>
@@ -361,13 +361,13 @@ The event payload includes:
   </tr>
 </table>
 
-The `:tpl` list has every partition assigned to the client. A partition with nothing committed has a `nil` offset. A committed offset is the offset of the next message to consume.
+A partition with nothing committed in this commit has a `nil` offset. A committed offset is the offset of the next message to consume.
 
 ```ruby
 Karafka.monitor.subscribe('client.offsets.committed') do |event|
   event[:tpl].to_h.each do |topic, partitions|
     Array(partitions).each do |partition|
-      # Nothing was committed for this partition
+      # Nothing was committed for this partition in this commit
       next if partition.offset.nil?
 
       puts "#{event[:consumer_group_id]} #{topic}/#{partition.partition}: #{partition.offset}"
@@ -375,8 +375,6 @@ Karafka.monitor.subscribe('client.offsets.committed') do |event|
   end
 end
 ```
-
-An error raised in a `client.offsets.committed` subscriber is reported on `error.occurred` as `callbacks.offset_commit.error`.
 
 ## Web UI monitoring and error tracking
 

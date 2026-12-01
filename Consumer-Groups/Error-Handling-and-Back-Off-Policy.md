@@ -186,15 +186,15 @@ Karafka reports failed offset commits, sync and async, on `error.occurred`. Comm
   </tr>
   <tr>
     <td><code>connection.client.commit_offsets.error</code></td>
-    <td>An offset commit failed. <code>error</code> holds the commit error and <code>tpl</code> holds the offsets of that commit.</td>
+    <td>An offset commit failed. <code>:error</code> holds the commit error and <code>:tpl</code> holds the offsets of that commit.</td>
   </tr>
   <tr>
     <td><code>callbacks.offset_commit.error</code></td>
-    <td>An error was raised while Karafka processed a commit result, including an error raised in your <code>client.offsets.committed</code> subscriber. <code>tpl</code> can be <code>nil</code>.</td>
+    <td>An error was raised while Karafka processed a commit result, including an error raised in your <code>client.offsets.committed</code> subscriber. <code>:tpl</code> can be <code>nil</code>.</td>
   </tr>
 </table>
 
-Both payloads also include `subscription_group_id`, `consumer_group_id`, `group_id` and `client_id`. To track successful commits, see [Tracking Offset Commits](Infrastructure-Monitoring-and-Logging#tracking-offset-commits).
+Both payloads also include `:subscription_group_id`, `:consumer_group_id`, `:group_id` and `:client_id`. To track successful commits, see [Tracking Offset Commits](Infrastructure-Monitoring-and-Logging#tracking-offset-commits).
 
 ### Dead Letter Queue
 
