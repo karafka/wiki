@@ -6,7 +6,7 @@ By focusing solely on consumer and producer interactions, `karafka-testing` prov
 
     `karafka-testing` does not support testing of all Kafka functionalities.
 
-    Specifically, `karafka-testing` does not facilitate testing of the Admin API or any web UI interactions.  Additionally, testing consumers does not trigger instrumentation events, so any instrumentation-based logging or monitoring will not be covered during tests.
+    Specifically, `karafka-testing` does not support testing of the Admin API or any Web UI interactions. Testing consumers also does not trigger instrumentation events, so tests do not cover instrumentation-based logging or monitoring. Pro filters, such as delayed topics and parallel segments, are not applied either (see [Limitations](#limitations)).
 
 ## Setting Up Karafka Testing with RSpec
 
@@ -324,6 +324,19 @@ karafka.produce_to(
 !!! note "When to Use `#produce_to`"
 
     Use `#produce_to` when you have multiple consumer groups subscribing to the same topic. For single-consumer scenarios, the standard `#produce` method works as expected.
+
+### Testing Parallel Segments Consumers
+
+[Parallel Segments](Pro-Consumer-Groups-Parallel-Segments) create one consumer group per segment, so each topic of such a group is in many consumer groups. Pass the name of the segment consumer group (`<group>-parallel-<segment>`) to `#consumer_for`. Without it, `#consumer_for` raises `Karafka::Testing::Errors::TopicInManyConsumerGroupsError`.
+
+```ruby
+RSpec.describe UserEventsConsumer do
+  # Segment 0 of the parallel segments of the analytics consumer group
+  subject(:consumer) { karafka.consumer_for(:user_events, 'analytics-parallel-0') }
+end
+```
+
+This consumer also gets the messages of other segments, because `karafka-testing` does not apply Pro filters (see [Limitations](#limitations)).
 
 ### Testing Abstract and Base Consumer Classes
 
@@ -767,6 +780,8 @@ However, keep in mind the following limitations of `karafka-testing`:
 1. **Transactional Testing**: While `karafka-testing` supports transactional message production, it may not fully capture all the intricacies of Kafka transactions in a real cluster environment. It is important to be mindful of potential discrepancies between mocked transactions and their real-world counterparts.
 
 1. **Batch Size Ignored**: The `karafka-testing` library does not respect the `max_messages` setting configured for topics in the `karafka.rb` routes. It simply accumulates and consumes all messages sent to it during testing, bypassing the actual fetching engine of Karafka. This means that batch processing behavior may not be accurately reflected in your tests, as the library will consume all messages produced regardless of the configured batch size.
+
+1. **Pro Filters Not Applied**: `karafka-testing` does not run the filters of a topic. This covers the [Filtering API](Pro-Consumer-Groups-Filtering-API) and the features built on it: [Delayed Topics](Pro-Consumer-Groups-Delayed-Topics) (`delay_by`), [Expiring Messages](Pro-Consumer-Groups-Expiring-Messages) (`expire_in`), [Rate Limiting](Pro-Consumer-Groups-Rate-Limiting) (`throttle`), [Parallel Segments](Pro-Consumer-Groups-Parallel-Segments), and [Enhanced Inline Insights](Pro-Consumer-Groups-Enhanced-Inline-Insights) with `required: true`. The consumer gets every message you produce to it, also the messages that a real run delays, drops, or gives to another segment. You cannot test the filter or segment logic through the `karafka-testing` helpers.
 
 ## See Also
 
