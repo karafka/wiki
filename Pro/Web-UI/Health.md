@@ -6,7 +6,7 @@ The Health section has three tabs:
 - **Cluster Lags**: lags as Kafka stores them, independent of the consumer processes. See [Cluster Lags](#cluster-lags).
 - **Consumer Groups**: every consumer group in the cluster. See [Consumer Groups](#consumer-groups).
 
-In the Topics tab, the **Trend** column shows how much the **Total lag** of a topic changed between the two latest statistics emissions of the consumer processes. Statistics are emitted every `statistics.interval.ms` (5 seconds by default), so Trend is not a trend over a longer time window. A green badge means the lag decreased, yellow means it increased, and grey means it did not change.
+The **Trend** column of the Topics tab shows how much the **Total lag** of a topic changed. It compares the two latest statistics emissions of the consumer processes. Statistics are emitted every `statistics.interval.ms` (5 seconds by default), so Trend does not cover a longer time window. A green badge means the lag decreased, yellow means it increased, and grey means it did not change.
 
 <p align="center">
   <img src="https://karafka.io/assets/misc/printscreens/web-ui/pro-health.png" alt="Karafka Web UI health view"/>
@@ -92,12 +92,9 @@ Focusing on the lag data directly from Kafka lets you gain insights into system 
 
     **Important Notes:**
 
-    - **Consumer-reported lags** (visible in consumer views) do not grow for paused partitions unless Lag Compensation is enabled
     - **Cluster Lags** will continue to update correctly, as they reflect lag "as Kafka sees it" independent of consumer state
     - Karafka Pro refreshes the lag of long-paused partitions with [Lag Compensation](Pro-Consumer-Groups-Lag-Compensation). It is off by default: `config.internal.statistics.consumer_groups.lag_compensation.interval` is `0`. A value above `0` enables it and sets how often, in milliseconds, Karafka refreshes these lags at most
     - Remember that Web UI is designed for operational monitoring, not as an analytical platform like Datadog
-
-    Without Lag Compensation, rely on the Cluster Lags view for accurate lag information during consumer pauses. It always reflects the true state from Kafka's perspective.
 
 ## Consumer Groups
 
