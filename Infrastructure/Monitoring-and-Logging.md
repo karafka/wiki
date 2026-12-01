@@ -330,7 +330,7 @@ When a partition resumes, the refreshing stops, but the last compensated values 
 
 ## Tracking Offset Commits
 
-Karafka publishes each successful offset commit, sync and async, as the `client.offsets.committed` event. Failed commits go to `error.occurred` instead. See [Offset Commit Errors](Consumer-Groups-Error-Handling-and-Back-Off-Policy#offset-commit-errors).
+Karafka publishes each successful offset commit, sync and async, as the `client.offsets.committed` event. Failed commits go to `error.occurred` instead, except the results that Karafka handles itself, such as `no_offset` or a commit after the assignment was lost. See [Offset Commit Errors](Consumer-Groups-Error-Handling-and-Back-Off-Policy#offset-commit-errors).
 
 The event payload includes:
 
