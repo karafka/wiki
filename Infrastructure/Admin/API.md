@@ -170,12 +170,12 @@ Karafka::Admin.create_topic(topic_name, partitions_count, replication_factor)
     <tr>
       <td><code>request_timeout_ms</code></td>
       <td><code>nil</code></td>
-      <td>Overall request timeout. <code>nil</code> uses the librdkafka default.</td>
+      <td>Timeout for the whole request: broker lookup, request transmission, the operation time on the broker and the response. <code>nil</code> uses the librdkafka default.</td>
     </tr>
   </tbody>
 </table>
 
-With `validate_only: true`, an invalid request raises an error, and a valid one returns without a change to the cluster. Karafka does not wait for the topic or the partitions to appear:
+With `validate_only: true`, an invalid request raises an error:
 
 ```ruby
 # Check that the topic could be created, without creating it
