@@ -130,6 +130,8 @@ To avoid this behavior and instead write immediately to stdout, you can set it t
 $stdout.sync = true
 ```
 
+Sync mode only removes the delay. Without it, Karafka still flushes the default logger, `$stdout` and `$stderr` before a [forceful shutdown](Infrastructure-Signals-and-States#forceful-shutdown) exits the process.
+
 You can read more about sync [here](https://docs.ruby-lang.org/en/3.3/IO.html#method-i-sync).
 
 ## Why am I getting `error:0A000086:SSL routines::certificate verify failed` after upgrading Karafka?

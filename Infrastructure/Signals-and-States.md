@@ -62,7 +62,7 @@ A forceful shutdown is triggered by either of two conditions:
 
 !!! tip "Identifying What Blocks a Forceful Shutdown"
 
-    When a forceful shutdown occurs, Karafka logs blocking information - the active listeners, alive workers, and in-processing jobs. Inspect this log line to determine whether a long-running job or a stuck listener is holding the process. If workers are still processing, the cause is your consumer code. If a listener cannot close while nothing is actively processing, the delay is in the client teardown - most often an unresolved rebalance.
+    When a forceful shutdown occurs, Karafka logs blocking information - the active listeners, alive workers, and in-processing jobs. Before the process exits, Karafka flushes the default logger, so this line reaches stdout and `log/<env>.log` also when stdout is a pipe or a file. Inspect this log line to determine whether a long-running job or a stuck listener is holding the process. If workers are still processing, the cause is your consumer code. If a listener cannot close while nothing is actively processing, the delay is in the client teardown - most often an unresolved rebalance.
 
     `Karafka::Instrumentation::LoggerListener` also logs a listener still running after termination as a warning: `Listener <listener id> for <subscription group name> is still running after termination, its client will not be shut down`.
 
