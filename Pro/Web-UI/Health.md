@@ -6,7 +6,7 @@ The Health section has three tabs:
 - **Cluster Lags**: lags as Kafka stores them, independent of the consumer processes. See [Cluster Lags](#cluster-lags).
 - **Consumer Groups**: every consumer group in the cluster. See [Consumer Groups](#consumer-groups).
 
-The **Trend** column of the Topics tab shows how much the **Total lag** of a topic changed. It compares the two latest statistics emissions of the consumer processes. Statistics are emitted every `statistics.interval.ms` (5 seconds by default), so Trend does not cover a longer time window. A green badge means the lag decreased, yellow means it increased, and grey means it did not change.
+The **Trend** column of the Topics tab shows how much the **Total lag** of a topic changed. It compares the two latest statistics emissions of the consumer processes. Statistics are emitted every `statistics.interval.ms` (5 seconds by default), so Trend does not cover a longer time window. A green badge means the lag decreased, yellow means it increased, and grey means no change was reported. Partitions of [transactional consumers](Pro-Consumer-Groups-Transactions) report no change, so their lag counts in Total lag but not in Trend.
 
 <p align="center">
   <img src="https://karafka.io/assets/misc/printscreens/web-ui/pro-health.png" alt="Karafka Web UI health view"/>
