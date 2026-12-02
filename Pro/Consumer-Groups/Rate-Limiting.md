@@ -1,8 +1,8 @@
 Rate Limiting mechanism that allows controlling the speed at which messages are consumed from a Kafka topic. By limiting the consumption rate, Karafka can reduce the impact of high message throughput on the CPU and other resources, preventing a potential bottleneck in the processing pipeline.
 
-The Rate Limiting mechanism in Karafka is implemented using a window throttler that monitors the number of messages consumed and pauses the consumption of a given topic partition when the configured limit is reached. The window throttler maintains a sliding window of the last processed messages and keeps a running count of how many were consumed within it. No rate is computed - the count is compared directly against the configured limit (an absolute cap, for example "at most 100 messages in a 60 second window"). If the count would exceed the configured limit, the throttler pauses the consumption of the topic for some time until enough of the window has elapsed to fall back under the limit.
+Rate Limiting uses a window throttler. The throttler counts the consumed messages and pauses the topic partition when the count reaches the configured limit. It keeps a sliding window of the last processed messages and a running count of the messages in it. No rate is computed. The throttler compares the count directly against the configured limit, an absolute cap such as "at most 100 messages in a 60 second window". If the count would exceed the limit, the throttler pauses that topic partition. The pause lasts until enough of the window has elapsed to fall back under the limit.
 
-The Rate Limiting feature in Karafka can be configured on a per-topic basis. This means that different topics can have different consumption limits depending on the message volume and processing requirements. For example, a high-priority topic can have a lower limit than a low-priority topic to ensure that important messages are processed faster.
+You configure Rate Limiting per topic. Each partition of the topic gets its own throttler, so the limit applies to each partition separately, not to the topic as a whole. Different topics can have different limits, depending on their message volume and processing requirements.
 
 ## Enabling Rate Limiting
 
@@ -18,7 +18,7 @@ class KarafkaApp < Karafka::App
     topic :orders do
       consumer OrdersConsumer
       # Allow for processing of at most 100 messages
-      # in a 60 second rolling window
+      # per partition in a 60 second rolling window
       throttle(limit: 100, interval: 60_000)
     end
   end
