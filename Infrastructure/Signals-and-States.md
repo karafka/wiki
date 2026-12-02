@@ -62,7 +62,7 @@ A forceful shutdown is triggered by either of two conditions:
 
 !!! tip "Identifying What Blocks a Forceful Shutdown"
 
-    When a forceful shutdown occurs, Karafka logs blocking information - the active listeners, alive workers, and in-processing jobs. Before the process exits, Karafka flushes the default logger, so this line reaches stdout and `log/<env>.log` also when stdout is a pipe or a file. The flush has a time limit, so a stdout pipe must be read within it. Inspect this log line to determine whether a long-running job or a stuck listener is holding the process. If workers are still processing, the cause is your consumer code. If a listener cannot close while nothing is actively processing, the delay is in the client teardown - most often an unresolved rebalance.
+    When a forceful shutdown occurs, Karafka logs blocking information - the active listeners, alive workers, and in-processing jobs. Before the process exits, Karafka flushes the default `Karafka::Instrumentation::Logger`, so this line reaches stdout and `log/<env>.log` also when stdout is a pipe or a file. With the Rails logger or another logger set in `config.logger`, Karafka flushes only `$stdout` and `$stderr`. Inspect this log line to determine whether a long-running job or a stuck listener is holding the process. If workers are still processing, the cause is your consumer code. If a listener cannot close while nothing is actively processing, the delay is in the client teardown - most often an unresolved rebalance.
 
     `Karafka::Instrumentation::LoggerListener` also logs a listener still running after termination as a warning: `Listener <listener id> for <subscription group name> is still running after termination, its client will not be shut down`.
 
@@ -74,7 +74,7 @@ The blocking cleanup that Karafka does perform on this path (stopping the listen
 
 The cleanup first waits up to half of `forceful_shutdown_wait` for the terminated listener threads to end, so that no client is used from two threads at once. It then shuts down the client of each listener whose thread ended. A listener whose thread is still running keeps its client open, and Karafka instruments the `connection.listener.shutdown.skipped` event for it, with `caller`, `listener` and `subscription_group` in the payload. See [Instrumentation Events](Infrastructure-Instrumentation-Events) for the full list of events.
 
-The log flush before the exit is time-boxed too, to one second by default. A stalled stdout pipe cannot hang the forceful exit, but the lines not yet written to it are lost.
+The log flush before the exit is time-boxed too, by the `forceful_flush_timeout` setting - it defaults to `1_000` (milliseconds) and can be adjusted via `config.internal.forceful_flush_timeout`. A stalled stdout pipe cannot hang the forceful exit, but the lines not yet written to it are lost.
 
 !!! note "Preventing Data Loss on Shutdown"
 
