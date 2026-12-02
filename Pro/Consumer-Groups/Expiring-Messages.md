@@ -1,6 +1,6 @@
 Karafka's Expiring Messages feature allows messages to be excluded from processing automatically in case they are too old. This feature is helpful in scenarios where messages become irrelevant or outdated after a specific time frame.
 
-To use the Expiring Messages feature in Karafka, you can specify the message expiration time in your routing. Once the specified time has elapsed, the message is automatically ignored and does not reach the consumer. Karafka provides the ability to configure the default message expiration time for all messages in a topic.
+To use the Expiring Messages feature, you can specify the message expiration time in your routing. Once the specified time has elapsed, the message is automatically ignored and does not reach the consumer. Karafka provides the ability to configure the default message expiration time for all messages in a topic.
 
 ## How Does It Work
 
@@ -38,7 +38,7 @@ end
 
 ## Behavior on Errors
 
-Karafka's Expiring Messages feature ensures that failed messages are reprocessed after a short period. However, if the failed messages become too old, Karafka skips them. This is because the Expiring Messages feature in Karafka automatically filters out messages that are older than the defined period. Therefore, if a failed message becomes older than the expiry period, it is not included in the batch of messages that Karafka processes again. This is a design decision made to optimize resource utilization and prevent the processing of stale or irrelevant data.
+The Expiring Messages feature ensures that failed messages are reprocessed after a short period. However, if a failed message becomes older than the expiry period, Karafka skips it.
 
 This behavior can be adjusted by changing the expiry period for messages in the configuration settings. Also ensure that the message expiry period is set to a value appropriate for the use case. For example, suppose the processing time for messages is expected to be longer than the expiry period. In that case, it may be necessary to increase the expiry period to ensure that failed messages are not skipped.
 
