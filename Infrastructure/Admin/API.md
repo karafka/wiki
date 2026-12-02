@@ -146,6 +146,42 @@ replication_factor = 1 # 1 for dev, for prod you want more
 Karafka::Admin.create_topic(topic_name, partitions_count, replication_factor)
 ```
 
+`#create_topic` and `#create_partitions` accept these keyword options:
+
+<table>
+  <thead>
+    <tr>
+      <th>Option</th>
+      <th>Default</th>
+      <th>Description</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>validate_only</code></td>
+      <td><code>false</code></td>
+      <td>When <code>true</code>, the broker only validates the request. It does not create the topic or add the partitions.</td>
+    </tr>
+    <tr>
+      <td><code>operation_timeout_ms</code></td>
+      <td><code>nil</code></td>
+      <td>How long the broker waits for the operation to complete before it responds. <code>nil</code> uses the librdkafka default.</td>
+    </tr>
+    <tr>
+      <td><code>request_timeout_ms</code></td>
+      <td><code>nil</code></td>
+      <td>Timeout for the whole request: broker lookup, request transmission, the operation time on the broker and the response. <code>nil</code> uses the librdkafka default.</td>
+    </tr>
+  </tbody>
+</table>
+
+With `validate_only: true`, an invalid request raises an error:
+
+```ruby
+# Check that the topic could be created, without creating it
+Karafka::Admin.create_topic('events', 6, 3, validate_only: true)
+```
+
 ## Deleting a Topic
 
 ```ruby
@@ -380,6 +416,8 @@ Karafka::Admin.create_partitions(topic_name, total_partitions)
 ```
 
 This method will create all the additional partitions to reach your desired count.
+
+It accepts the same `validate_only`, `operation_timeout_ms` and `request_timeout_ms` options as `#create_topic`. For details, visit the [Creating a Topic](#creating-a-topic) section.
 
 ## Reading the Watermark Offsets
 
