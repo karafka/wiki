@@ -302,6 +302,34 @@ For advanced continuation capabilities including delayed resumes and partitionin
 
     Active Job Continuation is available in both OSS and Pro versions. The main difference is that OSS requires immediate resumption (`wait: 0`), while Pro supports delayed resumption through the Scheduled Messages feature.
 
+## Testing
+
+The rspec-rails Active Job matchers, such as `have_enqueued_job`, and the `ActiveJob::TestHelper` assertions, such as `assert_enqueued_jobs`, need the Rails `:test` adapter. If you use them, set this adapter in `config/environments/test.rb`, so it replaces `:karafka` in the test environment:
+
+```ruby
+Rails.application.configure do
+  config.active_job.queue_adapter = :test
+end
+```
+
+To check the messages that the `:karafka` adapter produces, keep `:karafka` in the test environment and use [`karafka-testing`](Basics-Testing). The adapter produces each job with `Karafka.producer`, so `karafka.produced_messages` holds one message per job, with the queue name of the job as the topic:
+
+```ruby
+RSpec.describe ExampleJob do
+  it 'produces the job to the default topic' do
+    ExampleJob.perform_later
+
+    expect(karafka.produced_messages.size).to eq(1)
+    expect(karafka.produced_messages.first[:topic]).to eq('default')
+  end
+end
+```
+
+Two Pro cases differ (see [Enhanced Active Job](Pro-Consumer-Groups-Enhanced-Active-Job)):
+
+- A job that sets its own `:producer` in `karafka_options` produces with that producer. A variant of `Karafka.producer` still puts the job in `karafka.produced_messages`. A separate producer does not.
+- A job scheduled for a future time goes to its `scheduled_messages_topic` as a scheduled message, not to the queue name topic.
+
 ## See Also
 
 - [Enhanced Active Job](Pro-Consumer-Groups-Enhanced-Active-Job) - Advanced features including long-running jobs, virtual partitions, and ordered jobs
