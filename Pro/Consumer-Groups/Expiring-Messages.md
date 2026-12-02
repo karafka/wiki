@@ -38,7 +38,7 @@ end
 
 ## Behavior on Errors
 
-The Expiring Messages feature ensures that failed messages are reprocessed after a short period. However, if a failed message becomes older than the expiry period, Karafka skips it.
+After a processing error, Karafka pauses the partition and then fetches the failed messages again. The Expiring Messages filter also applies to these messages: Karafka skips a failed message that is older than the expiry period by then.
 
 This behavior can be adjusted by changing the expiry period for messages in the configuration settings. Also ensure that the message expiry period is set to a value appropriate for the use case. For example, suppose the processing time for messages is expected to be longer than the expiry period. In that case, it may be necessary to increase the expiry period to ensure that failed messages are not skipped.
 
