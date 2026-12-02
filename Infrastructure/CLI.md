@@ -191,13 +191,13 @@ Then display it:
 
 ```shell
 # Reads the consumer_groups.virtual_partitions.estimator.report_file path ("report.json" by default)
-bundle exec karafka vps estimate-report
+bundle exec karafka vps report
 
 # Reads the given file
-bundle exec karafka vps estimate-report path/to/report.json
+bundle exec karafka vps report path/to/report.json
 ```
 
-`estimate-report` is the default action, so `bundle exec karafka vps` does the same. `bundle exec karafka vps help` lists the available actions.
+`report` is the default action, so `bundle exec karafka vps` does the same. `bundle exec karafka vps help` lists the available actions.
 
 The report shows the settings used and a table with the stats of each partition. It then shows a summary with the score, the verdict and suggestions. It ends with the limitations: equal processing cost per message, full batches and a worker pool shared with other partitions and topics. For the meaning of the values, see [Reading the Result](Pro-Consumer-Groups-Virtual-Partitions#reading-the-result).
 

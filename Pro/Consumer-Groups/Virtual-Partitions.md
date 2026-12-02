@@ -679,7 +679,7 @@ result[:summary][:verdict] # => :recommended, :maybe or :not_recommended
 Then display the saved report in the shell with the [`vps` CLI command](Infrastructure-CLI#karafka-virtual-partitions):
 
 ```shell
-bundle exec karafka vps estimate-report report.json
+bundle exec karafka vps report report.json
 ```
 
 Without a path, the command reads the `report_file` setting, which is `report.json` by default.
@@ -760,13 +760,13 @@ The score from 0 to 100 is the weighted average of four components, with the wei
 - **Balance** - 100 minus the average load imbalance, but not below 0, multiplied by the share of batches with more than one virtual partition.
 - **Stability** - the percentage of batches that are not poor.
 
-A score of at least `recommended_score` gives the `:recommended` verdict. A score of at least `maybe_score` gives `:maybe`, and a lower score gives `:not_recommended`.
+A score of at least `recommended_threshold` gives the `:recommended` verdict. A score of at least `maybe_threshold` gives `:maybe`, and a lower score gives `:not_recommended`.
 
-When the verdict is not `:recommended` and the average balanced speedup is higher than the average speedup, the `vps estimate-report` output suggests the `:balanced` distribution.
+When the verdict is not `:recommended` and the average balanced speedup is higher than the average speedup, the `vps report` output suggests the `:balanced` distribution.
 
 With a concurrency below 2, nothing is parallelized: results with messages have no score (`nil`) and the `:not_recommended` verdict. Results without messages have no score and no verdict.
 
-`Estimator::FORMAT_VERSION` is the version of the result structure. Karafka increments it when that structure changes. The `vps estimate-report` command displays only reports with the format version of the installed Karafka. Generate the report again after an upgrade that changes it.
+`Estimator::FORMAT_VERSION` is the version of the result structure. Karafka increments it when that structure changes. The `vps report` command displays only reports with the format version of the installed Karafka. Generate the report again after an upgrade that changes it.
 
 !!! warning "The Estimate Does Not Model Partial Batches, Message Costs or Shared Workers"
 
@@ -810,17 +810,17 @@ end
     <tr>
       <td><code>report_file</code></td>
       <td><code>"report.json"</code></td>
-      <td>Report file (non-empty String or Pathname) that <code>karafka vps estimate-report</code> reads when you give no path.</td>
+      <td>Report file (non-empty String or Pathname) that <code>karafka vps report</code> reads when you give no path.</td>
     </tr>
     <tr>
-      <td><code>recommended_score</code></td>
+      <td><code>recommended_threshold</code></td>
       <td><code>70</code></td>
       <td>Minimum score for the <code>:recommended</code> verdict. Integer from 0 to 100.</td>
     </tr>
     <tr>
-      <td><code>maybe_score</code></td>
+      <td><code>maybe_threshold</code></td>
       <td><code>30</code></td>
-      <td>Minimum score for the <code>:maybe</code> verdict. Integer from 0 to 100, not above <code>recommended_score</code>.</td>
+      <td>Minimum score for the <code>:maybe</code> verdict. Integer from 0 to 100, not above <code>recommended_threshold</code>.</td>
     </tr>
     <tr>
       <td><code>score_weights.utilization</code></td>
