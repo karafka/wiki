@@ -427,7 +427,7 @@ This behavior is advantageous in scenarios where message processing involves ext
   <img src="https://karafka.io/assets/misc/charts/virtual_partitions/collapsed_with_exclusions.svg" />
 </p>
 
-## Behaviour on Errors
+## Behavior on Errors
 
 For a single partition-based Virtual Partitions group, offset management and retries policies are entangled. They behave [on errors](Consumer-Groups-Error-Handling-and-Back-Off-Policy#runtime) precisely the same way as regular partitions with one difference: back-offs and retries are applied to the underlying regular partition. This means that if an error occurs in one of the virtual partitions, Karafka will pause based on the highest possible Virtual Offset computed using the [Virtual Offset Management](#virtual-offset-management) feature and will exclude all the messages that were marked as consumed in any of the virtual partitions.
 

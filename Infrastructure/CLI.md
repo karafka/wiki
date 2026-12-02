@@ -23,9 +23,9 @@ To list all available commands with a short description of each, run:
 bundle exec karafka help
 ```
 
-## Karafka server
+## Karafka Server
 
-### Limiting consumer groups used per process
+### Limiting Consumer Groups Used per Process
 
 Karafka supports having multiple consumer groups within a single application. You can run multiple Karafka instances, specifying consumer groups that should be running per each process using the ```--include-consumer-groups``` server flag as follows:
 
@@ -41,7 +41,7 @@ You can also exclude certain consumer groups by using the `--exclude-consumer-gr
 bundle exec karafka server --exclude-consumer-groups group_name2,group_name3
 ```
 
-### Limiting subscription groups used per process
+### Limiting Subscription Groups Used per Process
 
 Karafka supports having multiple subscription groups within a single application. You can run multiple Karafka instances, specifying subscription groups that should be running per each process using the ```--include-subscription-groups``` server flag as follows:
 
@@ -61,7 +61,7 @@ bundle exec karafka server --exclude-subscription-groups group_name2,group_name3
 
     [Multiplexed](Pro-Consumer-Groups-Multiplexing) subscription group replicas share the same name; multiplexing does not add any postfix to it. Use the subscription group's own name, the same one you would use without multiplexing, when including or excluding it via CLI flags.
 
-### Limiting topics used per process
+### Limiting Topics Used per Process
 
 Karafka supports having multiple topics within a single application. You can run multiple Karafka instances, specifying topics that should be running per each process using the ```--include-topics``` server flag as follows:
 
