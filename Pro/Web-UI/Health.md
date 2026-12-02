@@ -6,7 +6,7 @@ The Health section has three tabs:
 - **Cluster Lags**: lags as Kafka stores them, independent of the consumer processes. See [Cluster Lags](#cluster-lags).
 - **Consumer Groups**: every consumer group in the cluster. See [Consumer Groups](#consumer-groups).
 
-The **Trend** column of the Topics tab shows how much the **Total lag** of a topic changed. It compares the two latest statistics emissions of the consumer processes. Statistics are emitted every `statistics.interval.ms` (5 seconds by default), so Trend does not cover a longer time window. A green badge means the lag decreased, yellow means it increased, and grey means no change was reported. Partitions of [transactional consumers](Pro-Consumer-Groups-Transactions) report no change, so their lag counts in Total lag but not in Trend.
+The **Trend** column of the Topics tab shows how much the **Total lag** of a topic changed. It compares the two latest statistics emissions of the consumer processes. The consumer processes emit statistics every `statistics.interval.ms` (5 seconds by default), so Trend does not cover a longer time window. A green badge means the lag decreased, yellow means it increased, and grey means the consumer processes reported no change. Partitions of [transactional consumers](Pro-Consumer-Groups-Transactions) report no change, so their lag counts in Total lag but not in Trend.
 
 <p align="center">
   <img src="https://karafka.io/assets/misc/printscreens/web-ui/pro-health.png" alt="Karafka Web UI health view"/>
@@ -88,11 +88,11 @@ Focusing on the lag data directly from Kafka lets you gain insights into system 
 
 !!! warning "Lag Reporting Limitation for Paused Partitions"
 
-    When consumer partitions are paused, there is a known limitation in how lag information is reported in the Web UI (except for Cluster Lags). The lag data for paused partitions comes from consumer processes, and librdkafka does not refresh metadata for paused partitions. By default, the lag value remains static until the partition is resumed, even if new messages are being produced to that partition.
+    Except for Cluster Lags, the Web UI shows the lag of paused partitions as the consumer processes report it. By default, this lag stays frozen until the partition resumes, even when your producers write new messages to it.
 
     **Important Notes:**
 
-    - **Cluster Lags** will continue to update correctly, as they reflect lag "as Kafka sees it" independent of consumer state
+    - **Cluster Lags** continue to update correctly, as they reflect lag "as Kafka sees it" independent of consumer state
     - Karafka Pro refreshes the lag of long-paused partitions with [Lag Compensation](Pro-Consumer-Groups-Lag-Compensation). It is off by default: `config.internal.statistics.consumer_groups.lag_compensation.interval` is `0`. A value above `0` enables it and sets how often, in milliseconds, Karafka refreshes these lags at most
     - Remember that Web UI is designed for operational monitoring, not as an analytical platform like Datadog
 
