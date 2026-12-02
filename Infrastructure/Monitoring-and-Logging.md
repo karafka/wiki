@@ -328,6 +328,54 @@ When a partition resumes, the refreshing stops, but the last compensated values 
 
     The refresh uses the batched `ListOffsets` API, which resolves the end offset to the high watermark regardless of the consumer isolation level. While a transaction is in flight on a paused partition, the compensated lag can transiently overstate the `read_committed` lag by the number of uncommitted messages. It self-corrects once the transaction resolves. Non-transactional topics are unaffected.
 
+## Tracking Offset Commits
+
+Karafka publishes each successful offset commit, sync and async, as the `client.offsets.committed` event. Failed commits go to `error.occurred` instead, except the results that Karafka handles itself, such as `no_offset` or a commit after the assignment was lost. See [Offset Commit Errors](Consumer-Groups-Error-Handling-and-Back-Off-Policy#offset-commit-errors).
+
+The event payload includes:
+
+<table>
+  <tr>
+    <th>Key</th>
+    <th>Description</th>
+  </tr>
+  <tr>
+    <td><code>:tpl</code></td>
+    <td>An <code>Rdkafka::Consumer::TopicPartitionList</code> with every partition assigned to the client and the offset this commit committed for it.</td>
+  </tr>
+  <tr>
+    <td><code>:client_id</code></td>
+    <td>ID of the client that committed the offsets.</td>
+  </tr>
+  <tr>
+    <td><code>:subscription_group_id</code>, <code>:subscription_group</code></td>
+    <td>The subscription group of the client and its ID.</td>
+  </tr>
+  <tr>
+    <td><code>:consumer_group_id</code>, <code>:consumer_group</code></td>
+    <td>The consumer group of the client and its ID.</td>
+  </tr>
+  <tr>
+    <td><code>:group_id</code>, <code>:group</code></td>
+    <td>Duplicate <code>:consumer_group_id</code> and <code>:consumer_group</code>.</td>
+  </tr>
+</table>
+
+A partition with nothing committed in this commit has a `nil` offset. A committed offset is the offset of the next message to consume.
+
+```ruby
+Karafka.monitor.subscribe('client.offsets.committed') do |event|
+  event[:tpl].to_h.each do |topic, partitions|
+    Array(partitions).each do |partition|
+      # Nothing was committed for this partition in this commit
+      next if partition.offset.nil?
+
+      puts "#{event[:consumer_group_id]} #{topic}/#{partition.partition}: #{partition.offset}"
+    end
+  end
+end
+```
+
 ## Web UI monitoring and error tracking
 
 Karafka Web UI is a user interface for the [Karafka framework](https://github.com/karafka/karafka). The Web UI provides a convenient way for developers to monitor and manage their Karafka-based applications, without the need to use the command line or third party software. It does **not** require any additional database beyond Kafka itself.
