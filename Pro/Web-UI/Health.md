@@ -88,7 +88,7 @@ Focusing on the lag data directly from Kafka lets you gain insights into system 
 
 !!! warning "Lag Reporting Limitation for Paused Partitions"
 
-    Except for Cluster Lags, the Web UI shows the lag of paused partitions as the consumer processes report it. By default, this lag stays frozen until the partition resumes, even when your producers write new messages to it.
+    The Topics tab and other views built on consumer process reports show consumer-reported lag. By default, the lag of a paused partition in these views stays frozen until the partition resumes, even when your producers write new messages to it.
 
     **Important Notes:**
 
