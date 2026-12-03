@@ -908,7 +908,7 @@ The `:assignment` of a member maps each topic name to an array of partitions. Th
 
 - **Stopped Consumer Groups**: After a clean shutdown, a consumer group keeps its offsets but has no live members. It is reported in the `:empty` state with no members.
 
-- **Coordinator Not Ready**: On a fresh cluster, the consumer group coordinator may not be available yet. Karafka retries the `not_coordinator`, `coordinator_load_in_progress`, and `coordinator_not_available` errors for up to `admin.max_retries_duration`. When this time runs out, and on any other error Kafka reports for the consumer group, `Rdkafka::RdkafkaError` is raised.
+- **Coordinator Not Ready**: On a fresh cluster, the consumer group coordinator may not be available yet. Karafka retries the `not_coordinator`, `coordinator_load_in_progress`, and `coordinator_not_available` errors for up to `admin.max_retries_duration`. When this time runs out, and on any other error Kafka reports for the consumer group, Karafka raises `Rdkafka::RdkafkaError`.
 
 ## Renaming a Consumer Group
 
