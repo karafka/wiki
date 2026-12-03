@@ -160,7 +160,7 @@ This feature of partial options overriding allows for flexible configuration adj
 
 Karafka marks each job as consumed using `#mark_as_consumed` after successfully processing it. This means that the same job should not be processed twice unless the process is killed before the async marking in Kafka happens.
 
-## Behaviour on Errors
+## Behavior on Errors
 
 Active Job Karafka adapter will follow the Karafka general [runtime errors handling](Consumer-Groups-Error-Handling-and-Back-Off-Policy#runtime) strategy. Upon error, the partition will be paused, a backoff will happen, and Karafka will attempt to retry the job after a specific time.
 
@@ -193,11 +193,11 @@ class KarafkaApp < Karafka::App
 end
 ```
 
-## Behaviour on Shutdown
+## Behavior on Shutdown
 
 After the shutdown is issued, Karafka will finish processing the current job. After it is processed, will mark it as consumed and will close. Other jobs that may be buffered will not be processed and picked up after the process is started again.
 
-## Behaviour on Revocation
+## Behavior on Revocation
 
 Revocation awareness is not part of the standard Active Job adapter. We recommend you either:
 
