@@ -262,7 +262,7 @@ Same execution warranties apply as for standard [Active Job adapter](Consumer-Gr
 
 When using the Active Job adapter with Virtual Partitions, an error in one Virtual Partition does not stop the work in the other Virtual Partitions. Karafka uses [Virtual Offset Management](Pro-Consumer-Groups-Virtual-Partitions#virtual-offset-management) for these jobs, so upon the retry it skips the jobs that already finished. This behavior minimizes the number of jobs that must be re-processed upon an error.
 
-For non-VP setup, same error behaviors apply as for standard [Active Job adapter](Consumer-Groups-Active-Job#behaviour-on-errors).
+For non-VP setup, same error behaviors apply as for standard [Active Job adapter](Consumer-Groups-Active-Job#behavior-on-errors).
 
 !!! note "Virtual Partitions Mark Each Job as Consumed"
 
@@ -276,7 +276,7 @@ Enhanced Active Job adapter has revocation awareness. That means that Karafka wi
 
 When using the Active Job adapter with Virtual Partitions, Karafka will **not** early break processing and will continue until all the work is done. This is needed to ensure that all the work is done before committing the offsets.
 
-For a non-VP setup, the same shutdown behavior applies as for standard [Active Job adapter](Consumer-Groups-Active-Job#behaviour-on-shutdown).
+For a non-VP setup, the same shutdown behavior applies as for standard [Active Job adapter](Consumer-Groups-Active-Job#behavior-on-shutdown).
 
 ## See Also
 
