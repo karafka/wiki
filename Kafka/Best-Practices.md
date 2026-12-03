@@ -113,7 +113,7 @@ For most applications, broker sizing is driven by:
 
 !!! tip "Connection Pooling at Scale"
 
-    If you do reach high connection counts, consider connection pooling strategies. WaterDrop supports sharing a single producer instance across threads, reducing the connection multiplier effect. For consumers, subscription groups help organize connections efficiently. See [Resources Management](https://karafka.io/docs/Resources-Management) for detailed connection formulas.
+    If you do reach high connection counts, consider connection pooling strategies. WaterDrop supports sharing a single producer instance across threads, reducing the connection multiplier effect. For consumers, subscription groups help organize connections efficiently. See [Resources Management](https://karafka.io/docs/Infrastructure-Resources-Management) for detailed connection formulas.
 
 ## Dead Letter Queues
 

@@ -552,7 +552,7 @@ This release contains **BREAKING** changes. Make sure to read and apply upgrade 
 
 **PLEASE MAKE SURE TO READ AND APPLY THEM!**
 
-Available [here](https://karafka.io/docs/Upgrades-2.4/).
+Available [here](https://karafka.io/docs/Upgrades-Karafka-2.4/).
 
 ## 2.3.4 (2024-04-11)
 
@@ -609,7 +609,7 @@ Available [here](https://karafka.io/docs/Upgrades-2.4/).
 
 ### Upgrade Notes
 
-Available [here](https://karafka.io/docs/Upgrades-2.3/).
+Available [here](https://karafka.io/docs/Upgrades-Karafka-2.3/).
 
 ## 2.2.14 (2023-12-07)
 - **[Feature]** Provide `Karafka::Admin#delete_consumer_group` and `Karafka::Admin#seek_consumer_group`.
@@ -1290,21 +1290,21 @@ This section describes **new** things and concepts introduced with Karafka 2.0.
 
 Karafka 2.0:
 
-- Introduces multi-threaded support for [concurrent work](https://github.com/karafka/karafka/wiki/Concurrency-and-multithreading) consumption for separate partitions as well as for single partition work via [Virtual Partitions](https://github.com/karafka/karafka/wiki/Pro-Virtual-Partitions).
-- Introduces [Active Job adapter](https://github.com/karafka/karafka/wiki/Active-Job) for using Karafka as a jobs backend with Ruby on Rails Active Job.
+- Introduces multi-threaded support for [concurrent work](https://github.com/karafka/karafka/wiki/Consumer-Groups-Concurrency-and-Multithreading) consumption for separate partitions as well as for single partition work via [Virtual Partitions](https://github.com/karafka/karafka/wiki/Pro-Consumer-Groups-Virtual-Partitions).
+- Introduces [Active Job adapter](https://github.com/karafka/karafka/wiki/Consumer-Groups-Active-Job) for using Karafka as a jobs backend with Ruby on Rails Active Job.
 - Introduces fully automatic integration end-to-end [test suite](https://github.com/karafka/karafka/tree/master/spec/integrations) that checks any case I could imagine.
-- Introduces [Virtual Partitions](https://github.com/karafka/karafka/wiki/Pro-Virtual-Partitions) for ability to parallelize work of a single partition.
-- Introduces [Long-Running Jobs](https://github.com/karafka/karafka/wiki/Pro-Long-Running-Jobs) to allow for work that would otherwise exceed the `max.poll.interval.ms`.
+- Introduces [Virtual Partitions](https://github.com/karafka/karafka/wiki/Pro-Consumer-Groups-Virtual-Partitions) for ability to parallelize work of a single partition.
+- Introduces [Long-Running Jobs](https://github.com/karafka/karafka/wiki/Pro-Consumer-Groups-Long-Running-Jobs) to allow for work that would otherwise exceed the `max.poll.interval.ms`.
 - Introduces the [Enhanced Scheduler](https://karafka.io/docs/Pro-Consumer-Groups-Enhanced-Reliability/#enhanced-scheduler) that uses a non-preemptive LJF (Longest Job First) algorithm instead of a a FIFO (First-In, First-Out) one.
-- Introduces [Enhanced Active Job adapter](https://github.com/karafka/karafka/wiki/Pro-Enhanced-Active-Job) that is optimized and allows for strong ordering of jobs and more.
-- Introduces seamless [Ruby on Rails integration](https://github.com/karafka/karafka/wiki/Integrating-with-Ruby-on-Rails-and-other-frameworks) via `Rails::Railte` without need for any extra configuration.
-- Provides `#revoked` [method](https://github.com/karafka/karafka/wiki/Consuming-messages#shutdown-and-partition-revocation-handlers) for taking actions upon topic revocation.
-- Emits underlying async errors emitted from `librdkafka` via the standardized `error.occurred` [monitor channel](https://github.com/karafka/karafka/wiki/Error-handling-and-back-off-policy#error-tracking).
+- Introduces [Enhanced Active Job adapter](https://github.com/karafka/karafka/wiki/Pro-Consumer-Groups-Enhanced-Active-Job) that is optimized and allows for strong ordering of jobs and more.
+- Introduces seamless [Ruby on Rails integration](https://github.com/karafka/karafka/wiki/Infrastructure-Integrating-with-Ruby-on-Rails-and-other-frameworks) via `Rails::Railte` without need for any extra configuration.
+- Provides `#revoked` [method](https://github.com/karafka/karafka/wiki/Basics-Consuming-Messages#shutdown-and-partition-revocation-handlers) for taking actions upon topic revocation.
+- Emits underlying async errors emitted from `librdkafka` via the standardized `error.occurred` [monitor channel](https://github.com/karafka/karafka/wiki/Consumer-Groups-Error-Handling-and-Back-Off-Policy#error-tracking).
 - Replaces `ruby-kafka` with `librdkafka` as an underlying driver.
-- Introduces official [EOL policies](https://github.com/karafka/karafka/wiki/Versions-Lifecycle-and-EOL).
+- Introduces official [EOL policies](https://github.com/karafka/karafka/wiki/Upgrades-Versions-Lifecycle-and-EOL).
 - Introduces [benchmarks](https://github.com/karafka/karafka/tree/master/spec/benchmarks) that can be used to profile Karafka.
 - Introduces a requirement that the end user code **needs** to be [thread-safe](https://karafka.io/docs/Basics-FAQ-Configuration/#does-karafka-require-gems-to-be-thread-safe).
-- Introduces a [Pro subscription](https://github.com/karafka/karafka/wiki/Build-vs-Buy) with a [commercial license](https://github.com/karafka/karafka/blob/master/LICENSE-COMM) to fund further ecosystem development.
+- Introduces a [Pro subscription](https://github.com/karafka/karafka/wiki/Pro-Build-vs-Buy) with a [commercial license](https://github.com/karafka/karafka/blob/master/LICENSE-COMM) to fund further ecosystem development.
 
 ### Deletions
 
@@ -1315,7 +1315,7 @@ Karafka 2.0:
 - Removes topics mappers concept completely.
 - Removes pidfiles support.
 - Removes daemonization support.
-- Removes support for using `sidekiq-backend` due to introduction of [multi-threading](https://github.com/karafka/karafka/wiki/Concurrency-and-multithreading).
+- Removes support for using `sidekiq-backend` due to introduction of [multi-threading](https://github.com/karafka/karafka/wiki/Consumer-Groups-Concurrency-and-Multithreading).
 - Removes the `Responders` concept in favour of WaterDrop producer usage.
 - Removes completely all the callbacks in favour of finalizer method `#shutdown`.
 - Removes single message consumption mode in favour of [documentation](https://karafka.io/docs/Basics-Consuming-Messages/#consuming-messages-one-at-a-time) on how to do it easily by yourself.

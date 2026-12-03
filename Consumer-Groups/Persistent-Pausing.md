@@ -25,7 +25,7 @@ Create a custom filter that checks Flipper flags to determine whether to pause a
 ```ruby
 # app/filters/flipper_pause_filter.rb
 # Inherits from the Filtering API base class
-# See: https://karafka.io/docs/Pro-Filtering-API/
+# See: https://karafka.io/docs/Pro-Consumer-Groups-Filtering-API/
 class FlipperPauseFilter < Karafka::Pro::Processing::Filters::Base
   # 60 seconds - check flag every minute
   PAUSE_DURATION = 60_000

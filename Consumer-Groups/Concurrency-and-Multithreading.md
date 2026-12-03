@@ -116,7 +116,7 @@ end
 
 ### Parallel Processing Of a Single Topic Partition (Virtual Partitions)
 
-Karafka allows you to parallelize further processing of data from a single partition of a single topic via a feature called [Virtual Partitions](https://github.com/karafka/karafka/wiki/Pro-Virtual-Partitions).
+Karafka allows you to parallelize further processing of data from a single partition of a single topic via a feature called [Virtual Partitions](https://github.com/karafka/karafka/wiki/Pro-Consumer-Groups-Virtual-Partitions).
 
 Virtual Partitions allow you to parallelize the processing of data from a single partition. This can drastically increase throughput when IO operations are involved.
 
@@ -128,7 +128,7 @@ Virtual Partitions allow you to parallelize the processing of data from a single
   </small>
 </p>
 
-You can read more about this feature [here](https://github.com/karafka/karafka/wiki/Pro-Virtual-Partitions).
+You can read more about this feature [here](https://github.com/karafka/karafka/wiki/Pro-Consumer-Groups-Virtual-Partitions).
 
 ### Parallel Consuming and Processing of the Same Topic Partitions
 
