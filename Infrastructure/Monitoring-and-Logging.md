@@ -1015,7 +1015,7 @@ class KarafkaApp < Karafka::App
 end
 ```
 
-Such a custom monitor intercepts specific events and delegates to the parent monitor to maintain framework functionality. This pattern enables proper error handling and cleanup.
+Such a custom monitor intercepts specific events and delegates to the parent monitor.
 
 !!! warning "Avoid Calling `super` Multiple Times in Custom Monitors"
 
