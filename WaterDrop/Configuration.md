@@ -233,12 +233,37 @@ end
 
 The following options are available under the `config.polling` namespace:
 
-| Option                              | Description                                                                                                                                                  | Default |
-| ----------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------- |
-| `polling.mode`                      | Polling mode to use: `:fd` (`IO.select` multiplexing) or `:thread` (dedicated thread per producer)                                                           | `:fd`   |
-| `polling.fd.max_time`               | Maximum time in milliseconds spent polling a single producer per cycle in FD mode                                                                            | `100`   |
-| `polling.fd.periodic_poll_interval` | Maximum time in milliseconds an idle producer can go without being polled in FD mode, so its OAuth token refresh and statistics callbacks still fire on time | `1000`  |
-| `polling.poller`                    | Custom `WaterDrop::Polling::Poller` instance for callback isolation                                                                                          | `nil`   |
+<table>
+  <thead>
+    <tr>
+      <th>Option</th>
+      <th>Description</th>
+      <th>Default</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>polling.mode</code></td>
+      <td>Polling mode to use: <code>:fd</code> (<code>IO.select</code> multiplexing) or <code>:thread</code> (dedicated thread per producer)</td>
+      <td><code>:fd</code></td>
+    </tr>
+    <tr>
+      <td><code>polling.fd.max_time</code></td>
+      <td>Maximum time in milliseconds spent polling a single producer per cycle in FD mode</td>
+      <td><code>100</code></td>
+    </tr>
+    <tr>
+      <td><code>polling.fd.periodic_poll_interval</code></td>
+      <td>Maximum time in milliseconds an idle producer can go without being polled in FD mode, so its OAuth token refresh and statistics callbacks still fire on time</td>
+      <td><code>1000</code></td>
+    </tr>
+    <tr>
+      <td><code>polling.poller</code></td>
+      <td>Custom <code>WaterDrop::Polling::Poller</code> instance for callback isolation</td>
+      <td><code>nil</code></td>
+    </tr>
+  </tbody>
+</table>
 
 ### Global Poller Configuration
 
