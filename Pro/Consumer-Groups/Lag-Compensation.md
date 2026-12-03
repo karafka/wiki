@@ -12,7 +12,7 @@ This matters most when a pause is expected to last a while - for example, [Persi
 
 ## How It Works
 
-When enabled, Karafka Pro periodically refreshes the watermark offsets and lags of long-paused partitions through the running consumer connection (a single batched `ListOffsets` query) and overlays the refreshed values onto the emitted statistics, so long-paused partitions report an accurate, moving lag.
+When enabled, Karafka Pro periodically refreshes the watermark offsets and lags of long-paused partitions through the running consumer connection (a single batched `ListOffsets` query) and overlays the refreshed values onto the emitted statistics, so long-paused partitions report an accurate, moving lag. The refresh honors the consumer `isolation.level`: for a `read_committed` consumer, the end offset is the last stable offset, the same reference the native `consumer_lag` uses, so messages of an in-flight transaction do not count toward the compensated lag.
 
 ## Configuration
 
@@ -56,10 +56,6 @@ end
 ## Resume Hand-Off
 
 When a partition resumes, the refreshing stops, but the last compensated values are kept until the post-resume `librdkafka` fetches catch up. This hands over to the live statistics only once fresh fetch values are available, instead of the emitted lag snapping back to the frozen pre-resume value in the meantime. The kept values are dropped in bulk on the next rebalance.
-
-!!! warning "Compensated Lag Can Overstate `read_committed` Lag During a Transaction"
-
-    The refresh uses the batched `ListOffsets` API, which resolves the end offset to the high watermark regardless of the consumer isolation level. While a transaction is in flight on a paused partition, the compensated lag can transiently overstate the `read_committed` lag by the number of uncommitted messages. It self-corrects once the transaction resolves. Non-transactional topics are unaffected.
 
 ## See Also
 
