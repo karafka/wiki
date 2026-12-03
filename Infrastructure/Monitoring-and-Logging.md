@@ -283,7 +283,7 @@ end
 
 `librdkafka` updates watermark offsets and consumer lag only from fetch responses. A paused partition does **not** fetch, so once it has stayed paused for a while, its watermark offset and `consumer_lag` values stop changing in `statistics.emitted` and remain frozen for as long as the pause lasts. The growing `consumer_lag_fd` freeze duration described above makes this visible. Any dashboard, alert, or Web UI view built on those values then shows stale lag for the paused partition, even though the partition may be falling further behind.
 
-Karafka Pro can compensate for this. When enabled, it periodically refreshes the watermark offsets and lags of long-paused partitions through the running consumer connection (a single batched `ListOffsets` query) and overlays the refreshed values onto the emitted statistics, so long-paused partitions report an accurate, moving lag. The refresh honors the consumer `isolation.level`: for a `read_committed` consumer, the end offset is the last stable offset, the same reference the native `consumer_lag` uses, so messages of an in-flight transaction do not count toward the compensated lag.
+Karafka Pro can compensate for this. When enabled, it periodically refreshes the watermark offsets and lags of long-paused partitions through the running consumer connection and overlays the refreshed values onto the emitted statistics, so long-paused partitions report an accurate, moving lag.
 
 The feature is disabled by default and controlled by two internal settings:
 

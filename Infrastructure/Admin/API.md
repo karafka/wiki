@@ -599,8 +599,6 @@ puts "Max-timestamp offset: #{results.first[:offset]}, at: #{results.first[:time
 
 `Karafka::Admin.read_partition_offsets` (above) runs against a dedicated admin connection. A separate, lower-level `read_partition_offsets` also exists on `Connection::Client`/`Connection::Proxy` (`connection/client.rb`, `connection/proxy.rb`), letting a running consumer query offsets on its own connection instead of opening a new one. It accepts the same `topic_partition_offsets` spec, forwards the consumer's own `isolation.level`, and is used internally by the Pro Iterator and lag-compensation features.
 
-Its own docstring notes a caveat: the underlying batched `ListOffsets` call resolves `:latest` to the high watermark regardless of the isolation level (unlike the consumer's `#query_watermark_offsets`, which returns the last stable offset for a read_committed consumer). On a topic with an in-flight transaction, `:latest` therefore includes uncommitted messages a read_committed consumer would not otherwise see. Non-transactional topics are unaffected (LSO == HWM).
-
 ## Deleting Messages From a Topic
 
 `Karafka::Admin.delete_records` deletes all the messages below a given offset in the given partitions. It moves the low watermark (log start offset) of each partition to that offset. The message at the given offset stays in the partition. This is the programmatic equivalent of the `kafka-delete-records.sh` Kafka CLI tool.

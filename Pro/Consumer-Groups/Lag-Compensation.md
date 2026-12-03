@@ -12,7 +12,7 @@ This matters most when a pause is expected to last a while - for example, [Persi
 
 ## How It Works
 
-When enabled, Karafka Pro periodically refreshes the watermark offsets and lags of long-paused partitions through the running consumer connection (a single batched `ListOffsets` query) and overlays the refreshed values onto the emitted statistics, so long-paused partitions report an accurate, moving lag. The refresh honors the consumer `isolation.level`: for a `read_committed` consumer, the end offset is the last stable offset, the same reference the native `consumer_lag` uses, so messages of an in-flight transaction do not count toward the compensated lag.
+When enabled, Karafka Pro periodically refreshes the watermark offsets and lags of long-paused partitions through the running consumer connection and overlays the refreshed values onto the emitted statistics, so long-paused partitions report an accurate, moving lag.
 
 ## Configuration
 
