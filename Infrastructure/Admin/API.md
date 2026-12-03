@@ -597,9 +597,7 @@ puts "Max-timestamp offset: #{results.first[:offset]}, at: #{results.first[:time
 
 ### Consumer-Side Counterpart
 
-`Karafka::Admin.read_partition_offsets` (above) runs against a dedicated admin connection. A separate, lower-level `read_partition_offsets` also exists on `Connection::Client`/`Connection::Proxy` (`connection/client.rb`, `connection/proxy.rb`), letting a running consumer query offsets on its own connection instead of opening a new one. It accepts the same `topic_partition_offsets` spec, forwards the consumer's own `isolation.level`, and is used internally by the Pro Iterator and lag-compensation features.
-
-Its own docstring notes a caveat: the underlying batched `ListOffsets` call resolves `:latest` to the high watermark regardless of the isolation level (unlike the consumer's `#query_watermark_offsets`, which returns the last stable offset for a read_committed consumer). On a topic with an in-flight transaction, `:latest` therefore includes uncommitted messages a read_committed consumer would not otherwise see. Non-transactional topics are unaffected (LSO == HWM).
+`Karafka::Admin.read_partition_offsets` (above) runs against a dedicated admin connection. A separate, lower-level `read_partition_offsets` also exists on `Connection::Client`/`Connection::Proxy`, letting a running consumer query offsets on its own connection instead of opening a new one. It accepts the same `topic_partition_offsets` spec. The client method forwards the consumer's own `isolation.level`. The proxy method takes the isolation level as an `isolation_level:` argument, which defaults to `read_uncommitted`.
 
 ## Deleting Messages From a Topic
 
