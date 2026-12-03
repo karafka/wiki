@@ -982,7 +982,7 @@ end
 
 ## Monitor Wrapping and Replacement
 
-Karafka's monitor can be replaced or wrapped to add custom instrumentation while preserving core functionality. This allows distributed tracing, custom metrics, or enhanced error tracking to be added in case async tracing is not available.
+Karafka's monitor can be replaced or wrapped to add custom instrumentation while preserving core functionality. Use this when a tracing, metrics, or error tracking tool needs the instrumented code to run inside a block. If the tool does not need a block, subscribe to the paired "before" and "after" events instead, as the [OpenTelemetry](#opentelemetry) section shows.
 
 ```ruby
 class CustomMonitor < ::Karafka::Instrumentation::Monitor
