@@ -254,7 +254,7 @@ The following options are available under the `config.polling` namespace:
     </tr>
     <tr>
       <td><code>polling.fd.periodic_poll_interval</code></td>
-      <td>Maximum time in milliseconds an idle producer can go without being polled in FD mode, so its OAuth token refresh and statistics callbacks still fire on time</td>
+      <td>Maximum time in milliseconds an idle producer can wait between polls in FD mode. This keeps its OAuth token refresh and statistics callbacks on time.</td>
       <td><code>1000</code></td>
     </tr>
     <tr>
