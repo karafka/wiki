@@ -25,7 +25,7 @@ class KarafkaApp < Karafka::App
 end
 ```
 
-!!! warning "Rate Limiting Impact on Internal Queues"
+!!! warning "Rate Limiting Impact on the librdkafka Prefetch Buffer"
 
     Rate Limiting uses `#pause` with an explicit offset, which purges the librdkafka prefetch buffer of the paused partition. To mitigate excessive network traffic due to re-fetching of messages, consider lowering the `queued.max.messages.kbytes` value. For details, see [`#pause` and `#seek` Usage Potential Networking Impact](Consumer-Groups-Pausing-Seeking-and-Rate-Limiting#pause-and-seek-usage-potential-networking-impact).
 
@@ -39,7 +39,7 @@ Rate Limiting does not count the message during this retry interval. Once the re
 
 While a powerful tool, the Rate Limiting API in Karafka has a few limitations and nuances worth knowing:
 
-- Due to its reliance on the `#pause` method, especially for short durations, usage of the Rate Limiting API can lead to significant network traffic. This arises because Karafka tries to replenish its internal buffer after resuming from a pause. When this behavior is frequent, it results in repeated fetching of the same data, creating unnecessary network load. For details, see [`#pause` and `#seek` Usage Potential Networking Impact](Consumer-Groups-Pausing-Seeking-and-Rate-Limiting#pause-and-seek-usage-potential-networking-impact).
+- Due to its reliance on the `#pause` method, especially for short durations, usage of the Rate Limiting API can lead to significant network traffic. This arises because librdkafka refills the prefetch buffer of the paused partition after the pause ends. When this behavior is frequent, it results in repeated fetching of the same data, creating unnecessary network load. For details, see [`#pause` and `#seek` Usage Potential Networking Impact](Consumer-Groups-Pausing-Seeking-and-Rate-Limiting#pause-and-seek-usage-potential-networking-impact).
 
 - Rebalance in the Kafka cluster will reset the Rate Limiting mechanism in Karafka. This happens because rebalancing can cause a redistribution of partitions between the consumer group members, affecting the consumption rate. However, Karafka provides an advanced filtering API that allows extending the throttler to prevent reset on rebalancing as long as the same process will receive the same assignment back. This feature can be helpful in scenarios where the consumer group members are frequently rebalanced, and the Rate Limiting mechanism needs to maintain its state across rebalances.
 
