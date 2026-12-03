@@ -27,7 +27,7 @@ end
 
 !!! warning "Rate Limiting Impact on Internal Queues"
 
-    Rate Limiting uses `#pause`, which purges the Karafka internal message queue. This occurs because `#pause` is a fencing mechanism, invalidating all messages in the queue. To mitigate excessive network traffic due to re-fetching of messages, consider lowering the `queued.max.messages.kbytes` value. For details, see [`#pause` and `#seek` Usage Potential Networking Impact](Consumer-Groups-Pausing-Seeking-and-Rate-Limiting#pause-and-seek-usage-potential-networking-impact).
+    Rate Limiting uses `#pause` with an explicit offset, which purges the librdkafka prefetch buffer of the paused partition. This occurs because `#pause` is a fencing mechanism, invalidating all prefetched messages of that partition. To mitigate excessive network traffic due to re-fetching of messages, consider lowering the `queued.max.messages.kbytes` value. For details, see [`#pause` and `#seek` Usage Potential Networking Impact](Consumer-Groups-Pausing-Seeking-and-Rate-Limiting#pause-and-seek-usage-potential-networking-impact).
 
 ## Behavior on Errors
 
