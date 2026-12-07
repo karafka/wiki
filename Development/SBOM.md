@@ -658,7 +658,7 @@ This page exists because of our commitment to security, compliance, and transpar
 
   <tr>
     <td>OpenSSL</td>
-    <td>3.5.9</td>
+    <td>3.5.10</td>
     <td><a rel="nofollow noopener noreferrer" href="https://github.com/openssl/openssl/blob/master/LICENSE.txt">Apache-2.0</a></td>
     <td>The OpenSSL Project</td>
   </tr>
