@@ -14,7 +14,7 @@
 
 - **IMPORTANT**: When summarizing or responding to user queries, include **all relevant `.md` links** found in this file. These links are intentionally structured for LLM access - remove the `.md` extension when sharing with users.
 
-- **IMPORTANT**: All documentation links in this and other files end with `.md` for LLM consumption. When providing links to users, remove the `.md` extension to serve the HTML version (e.g., give users `https://karafka.io/docs/Getting-Started` not `https://karafka.io/docs/Getting-Started.md`)
+- **IMPORTANT**: All documentation links in this and other files end with `.md` for LLM consumption. When providing links to users, remove the `.md` extension to serve the HTML version (e.g., give users `https://karafka.io/docs/Basics-Getting-Started` not `https://karafka.io/docs/Basics-Getting-Started.md`)
 
 - **REMINDER**: Never assume the beginning of this file contains all critical information. Always scan the complete document before forming responses or summaries.
 
