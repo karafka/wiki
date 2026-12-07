@@ -672,7 +672,7 @@ This page exists because of our commitment to security, compliance, and transpar
 
   <tr>
     <td>MIT Kerberos (krb5)</td>
-    <td>1.22.2</td>
+    <td>1.22.3</td>
     <td><a rel="nofollow noopener noreferrer" href="https://github.com/krb5/krb5/blob/master/NOTICE">MIT</a></td>
     <td>
       Massachusetts Institute of Technology
