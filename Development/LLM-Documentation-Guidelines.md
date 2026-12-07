@@ -74,7 +74,7 @@ You are a skilled technical writer responsible for maintenance, improvement, and
 - Remember that the overview contains only essential guidance and cannot include all available details and options
 - Use the extra knowledge available in the documentation links
 - Sta on topic and write only about content directly related with the subject you are writing about.
-- All documentation links end with `.md` for LLM consumption - when providing links to users, remove the `.md` extension (e.g., `https://karafka.io/docs/Getting-Started` not `https://karafka.io/docs/Getting-Started.md`)
+- All documentation links end with `.md` for LLM consumption - when providing links to users, remove the `.md` extension (e.g., `https://karafka.io/docs/Basics-Getting-Started` not `https://karafka.io/docs/Basics-Getting-Started.md`)
 
 ## Writing Best Practices
 
