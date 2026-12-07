@@ -419,7 +419,9 @@ This method will create all the additional partitions to reach your desired coun
 
 It accepts the same `validate_only`, `operation_timeout_ms` and `request_timeout_ms` options as `#create_topic`. For details, visit the [Creating a Topic](#creating-a-topic) section.
 
-Running consumers do not see the new partitions right away. They detect them at their next cluster metadata refresh, and then a rebalance assigns the new partitions to the consumers. The `topic.metadata.refresh.interval.ms` setting controls how often this refresh happens. By default, Karafka sets it to 5 seconds in every environment except `production`. In `production`, the librdkafka default of 5 minutes applies unless you configure it. A lower value makes consumers pick up new partitions faster, at the cost of more metadata requests to the cluster. For more details, see [Adjust Topic Metadata Refresh Interval for Production](Infrastructure-Application-Development-vs-Production#adjust-topic-metadata-refresh-interval-for-production).
+Running consumers do not see the new partitions right away. With the default `classic` group protocol, they detect them at their next cluster metadata refresh, and then a rebalance assigns the new partitions to the consumers. The `topic.metadata.refresh.interval.ms` setting controls how often this refresh happens. By default, Karafka sets it to 5 seconds in every environment except `production`. In `production`, the librdkafka default of 5 minutes applies unless you configure it. A lower value makes consumers pick up new partitions faster, at the cost of more metadata requests to the cluster. For more details, see [Adjust Topic Metadata Refresh Interval for Production](Infrastructure-Application-Development-vs-Production#adjust-topic-metadata-refresh-interval-for-production).
+
+With the [next-generation consumer group protocol (KIP-848)](Kafka-New-Rebalance-Protocol) (`group.protocol` set to `consumer`), the group coordinator on the broker detects the new partitions and assigns them, so this setting does not control when consumers pick them up.
 
 ## Reading the Watermark Offsets
 
