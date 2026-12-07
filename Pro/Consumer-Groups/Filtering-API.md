@@ -108,7 +108,7 @@ After applying filters to the messages batch, no data may be left to process. In
 
 Idle jobs **do not** run any end-user code except strategy applications based on the Filtering API.
 
-Karafka publishes the `consumer.idle` event for each idle run. An error raised in an idle run is published on `error.occurred` with the `consumer.idle.error` type.
+Karafka publishes the [`consumer.idle`](Infrastructure-Instrumentation-Events) event for each idle run. An error raised in an idle run is published on `error.occurred` with the `consumer.idle.error` type.
 
 ### Filters Based Marking
 
