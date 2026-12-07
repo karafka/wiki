@@ -197,7 +197,7 @@ end
 
 Active Job has its own retry layer on top of the Karafka one. `retry_on` catches an error and enqueues a copy of the job with a higher execution count. `discard_on` catches an error and drops the job. When one of these handlers catches the error, Karafka marks the job as consumed and continues. An error that no handler catches, or that a handler raises again, goes to the Karafka [error handling](#behavior-on-errors).
 
-`discard_on` works without changes. Each `retry_on` retry is a new message in the job's topic.
+`discard_on` works without changes. By default, each `retry_on` retry is a new message in the job's topic. With the `queue:` option, the retry goes to that queue's topic, which needs its own `active_job_topic` in the routing.
 
 ### Delayed Retries in OSS
 
@@ -207,7 +207,7 @@ Delayed jobs are a Pro feature. By default, `retry_on` uses a delay: `wait` is 3
 1. The Karafka adapter rejects the delayed copy with `NotImplementedError`.
 1. Karafka pauses the partition and retries the original job after a backoff.
 
-The original job keeps its execution count, so the Rails attempts do not increase. The `attempts` limit and the `retry_on` block never take effect. Karafka retries the job until it passes or, with a DLQ, until it moves the job to the DLQ.
+The original job keeps its execution count, so the Rails attempts do not increase. With `attempts` above 1, Rails does not reach the limit and does not call the `retry_on` block. Karafka retries the job until it passes or, with a DLQ, until it moves the job to the DLQ.
 
 Rails uses this pattern in its own code. The Active Storage jobs, such as `ActiveStorage::AnalyzeJob`, use `retry_on` with `wait: :polynomially_longer`. The `ApplicationJob` that Rails generates has a commented-out `retry_on ActiveRecord::Deadlocked` line, which uses the default `wait`.
 
@@ -236,7 +236,7 @@ end
 
 ### Delayed Retries in Pro
 
-[Enhanced Active Job](Pro-Consumer-Groups-Enhanced-Active-Job#scheduled-jobs) produces delayed jobs through [Scheduled Messages](Pro-Scheduled-Messages). With it, `retry_on` with a `wait` works as Rails describes. [Enable Scheduled Messages](Pro-Scheduled-Messages#enabling-scheduled-messages) and set `scheduled_messages_topic` in `karafka_options` for each job class that uses a delay:
+[Enhanced Active Job](Pro-Consumer-Groups-Enhanced-Active-Job#scheduled-jobs) produces delayed jobs through [Scheduled Messages](Pro-Scheduled-Messages). With it, `retry_on` with a `wait` works as Rails describes. A delayed job can run later than its `wait`, because of the Scheduled Messages [dispatch frequency](Pro-Scheduled-Messages#limitations). [Enable Scheduled Messages](Pro-Scheduled-Messages#enabling-scheduled-messages) and set `scheduled_messages_topic` in `karafka_options` for each job class that uses a delay:
 
 ```ruby
 class ApplicationJob < ActiveJob::Base
