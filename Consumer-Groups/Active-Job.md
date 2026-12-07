@@ -209,7 +209,7 @@ Delayed jobs are a Pro feature. By default, `retry_on` uses a delay: `wait` is 3
 
 The original job keeps its execution count, so the Rails attempts do not increase. With `attempts` above 1, Rails does not reach the limit and does not call the `retry_on` block. Karafka retries the job until it passes or, with a DLQ, until it moves the job to the DLQ.
 
-Rails uses this pattern in its own code, so some framework jobs go into this retry loop in OSS. The Active Storage jobs, such as `ActiveStorage::AnalyzeJob`, use `retry_on` with `wait: :polynomially_longer`. When their `retry_on` catches an error, Karafka retries them as described above. The `ApplicationJob` that Rails generates has a commented-out `retry_on ActiveRecord::Deadlocked` line. It uses the default `wait`, so if you uncomment it, your jobs behave the same way.
+Rails uses this pattern in its own code, so some framework jobs go into this retry loop in OSS. The Active Storage jobs, such as `ActiveStorage::AnalyzeJob`, use `retry_on` with `wait: :polynomially_longer`. The `ApplicationJob` that Rails generates has a commented-out `retry_on ActiveRecord::Deadlocked` line. It uses the default `wait`, so if you uncomment it, your jobs behave the same way.
 
 ### Retries Without Delay in OSS
 
