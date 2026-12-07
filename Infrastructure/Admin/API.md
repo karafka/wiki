@@ -861,6 +861,8 @@ Karafka::Admin.describe_consumer_groups(%w[billing orders-processor]).each do |g
 end
 ```
 
+Each group id must be a `String` with valid UTF-8 bytes. Otherwise, `describe_consumer_groups` raises `Karafka::Errors::InvalidConfigurationError`.
+
 `Karafka::Admin::ConsumerGroups.describe` accepts one or more group ids as arguments and always returns an array, also when you describe one consumer group, for example `Karafka::Admin::ConsumerGroups.describe('billing').first`. On an Admin instance for a custom cluster, use `#describe_consumer_groups`.
 
 Each consumer group description contains the following keys:

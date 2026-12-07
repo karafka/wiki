@@ -43,8 +43,8 @@ Resource types are entities within Kafka for which ACLs can be defined. They spe
       <td>Represents a single Kafka topic.</td>
     </tr>
     <tr>
-      <td class="nowrap"><code>:consumer_group</code></td>
-      <td>Represents a single Kafka consumer group.</td>
+      <td class="nowrap"><code>:group</code></td>
+      <td>Represents a single Kafka group, such as a consumer group.</td>
     </tr>
     <tr>
       <td class="nowrap"><code>:broker</code></td>
@@ -199,7 +199,7 @@ When initializing an ACL in Karafka, you will use several parameters to define t
   <tbody>
     <tr>
       <td class="nowrap"><code>resource_type</code></td>
-      <td>Determines the type of Kafka resource you are securing, such as a topic (<code>:topic</code>) or consumer group (<code>:consumer_group</code>). You can specify this as a symbol from <code>RESOURCE_TYPES_MAP</code> for readability or use a direct numerical type from <code>rdkafka</code>. Choose the resource type that aligns with the item you wish to control access to.</td>
+      <td>Determines the type of Kafka resource you are securing, such as a topic (<code>:topic</code>) or consumer group (<code>:group</code>). You can specify this as a symbol from <code>RESOURCE_TYPES_MAP</code> for readability or use a direct numerical type from <code>rdkafka</code>.</td>
     </tr>
     <tr>
       <td class="nowrap"><code>resource_name</code></td>

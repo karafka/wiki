@@ -109,7 +109,7 @@ Each configuration entry in `Resource#configs`, from `describe` and `alter`, has
       <td>Built-in default value.</td>
     </tr>
     <tr>
-      <td><code>:consumer_group_config</code></td>
+      <td><code>:group_config</code></td>
       <td>Value set for this consumer group.</td>
     </tr>
     <tr>
