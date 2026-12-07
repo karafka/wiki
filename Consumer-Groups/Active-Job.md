@@ -193,6 +193,67 @@ class KarafkaApp < Karafka::App
 end
 ```
 
+## Retries: `retry_on` / `discard_on`
+
+Active Job has its own retry layer on top of the Karafka one. `retry_on` catches an error and enqueues a copy of the job with a higher execution count. `discard_on` catches an error and drops the job. When one of these handlers catches the error, Karafka marks the job as consumed and continues. An error that no handler catches, or that a handler raises again, goes to the Karafka [error handling](#behavior-on-errors).
+
+By default, each `retry_on` retry is a new message in the job's topic. With the `queue:` option, the retry goes to that queue's topic, which needs its own `active_job_topic` in the routing.
+
+### Delayed Retries in OSS
+
+Delayed jobs are a Pro feature. By default, `retry_on` uses a delay: `wait` is 3 seconds. It also accepts delays such as `wait: :polynomially_longer`. In OSS, a `retry_on` with a `wait` above zero does not work as Rails describes:
+
+1. The job fails, and `retry_on` tries to enqueue a delayed copy.
+1. The Karafka adapter rejects the delayed copy with `NotImplementedError`.
+1. Karafka pauses the partition and retries the original job after a backoff.
+
+The original job keeps its execution count, so the Rails attempts do not increase. With `attempts` above 1, Rails does not reach the limit and does not call the `retry_on` block. Karafka retries the job until it passes or, with a DLQ, until it moves the job to the DLQ.
+
+Rails uses this pattern in its own code, so some framework jobs go into this retry loop in OSS. The Active Storage jobs, such as `ActiveStorage::AnalyzeJob`, use `retry_on` with `wait: :polynomially_longer`. The `ApplicationJob` that Rails generates has a commented-out `retry_on ActiveRecord::Deadlocked` line. It uses the default `wait`, so if you uncomment it, your jobs behave the same way.
+
+### Retries Without Delay in OSS
+
+Set `wait: 0` and `jitter: 0`. Rails then enqueues the copy at once, and the adapter accepts it:
+
+```ruby
+class ApplicationJob < ActiveJob::Base
+  retry_on ActiveRecord::Deadlocked, wait: 0, jitter: 0, attempts: 5
+end
+```
+
+When the attempts run out, Rails raises the error again. By default, Karafka then retries the last copy until it passes. To set a limit, use one of these options:
+
+- Configure a [DLQ](#usage-with-the-dead-letter-queue) with `independent: true`. Karafka moves the job to the DLQ after `max_retries`.
+- Give `retry_on` a block. Rails calls the block instead of raising the error, and Karafka marks the job as consumed.
+
+```ruby
+class ApplicationJob < ActiveJob::Base
+  retry_on ActiveRecord::Deadlocked, wait: 0, jitter: 0, attempts: 5 do |job, error|
+    Karafka.logger.error("#{job.class} failed: #{error.message}")
+  end
+end
+```
+
+### Delayed Retries in Pro
+
+[Enhanced Active Job](Pro-Consumer-Groups-Enhanced-Active-Job#scheduled-jobs) produces delayed jobs through [Scheduled Messages](Pro-Scheduled-Messages). With it, `retry_on` with a `wait` works as Rails describes. A delayed job can run later than its `wait`, because of the Scheduled Messages [dispatch frequency](Pro-Scheduled-Messages#limitations). [Enable Scheduled Messages](Pro-Scheduled-Messages#enabling-scheduled-messages) and set `scheduled_messages_topic` in `karafka_options` for each job class that uses a delay:
+
+```ruby
+class ApplicationJob < ActiveJob::Base
+  karafka_options(
+    scheduled_messages_topic: 'scheduled_jobs_topic'
+  )
+end
+```
+
+Framework jobs do not inherit from `ApplicationJob`. For example, the Active Storage jobs inherit from `ActiveJob::Base` through `ActiveStorage::BaseJob`. To cover them, set the option on `ActiveJob::Base` after the Karafka setup, for example at the end of `karafka.rb`:
+
+```ruby
+ActiveJob::Base.karafka_options(
+  scheduled_messages_topic: 'scheduled_jobs_topic'
+)
+```
+
 ## Behavior on Shutdown
 
 After the shutdown is issued, Karafka will finish processing the current job. After it is processed, will mark it as consumed and will close. Other jobs that may be buffered will not be processed and picked up after the process is started again.
