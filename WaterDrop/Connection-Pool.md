@@ -282,13 +282,36 @@ end
 
 WaterDrop provides events for monitoring connection pool lifecycle:
 
-| Event                      | Description                                                                                                                                                                                                                                                                       |
-| -------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `connection_pool.created`  | Emitted when a new connection pool is created, including the global pool that `WaterDrop::ConnectionPool.setup` creates.                                                                                                                                                          |
-| `connection_pool.setup`    | Emitted after `WaterDrop::ConnectionPool.setup` creates the global connection pool. `ConnectionPool.new` does not emit it.                                                                                                                                                        |
-| `connection_pool.shutdown` | Emitted once per `#shutdown` (or `#close`) call on a connection pool, when the call completes. `WaterDrop::ConnectionPool.shutdown` emits it once, through the global pool's `#shutdown`. In the handler for that global shutdown, `ConnectionPool.active?` still returns `true`. |
-| `connection_pool.reload`   | Emitted after the global connection pool (`WaterDrop::ConnectionPool.reload`) finishes reloading. Never fires for instance-scoped pools (`pool.reload`); use `connection_pool.reloaded` for those.                                                                                |
-| `connection_pool.reloaded` | Emitted after a connection pool finishes reloading. Fires for both the global pool's underlying reload and for any instance-scoped pool's `#reload`.                                                                                                                              |
+<table>
+  <thead>
+    <tr>
+      <th>Event</th>
+      <th>Description</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>connection_pool.created</code></td>
+      <td>Emitted when a new connection pool is created, including the global pool that <code>WaterDrop::ConnectionPool.setup</code> creates.</td>
+    </tr>
+    <tr>
+      <td><code>connection_pool.setup</code></td>
+      <td>Emitted after <code>WaterDrop::ConnectionPool.setup</code> creates the global connection pool. <code>WaterDrop::ConnectionPool.new</code> does not emit it.</td>
+    </tr>
+    <tr>
+      <td><code>connection_pool.shutdown</code></td>
+      <td>Emitted once per <code>#shutdown</code> (or <code>#close</code>) call on a connection pool, when the call completes. <code>WaterDrop::ConnectionPool.close</code> (or <code>WaterDrop::ConnectionPool.shutdown</code>) emits it once. In the handler for that global shutdown, <code>WaterDrop::ConnectionPool.active?</code> still returns <code>true</code>.</td>
+    </tr>
+    <tr>
+      <td><code>connection_pool.reload</code></td>
+      <td>Emitted after the global connection pool (<code>WaterDrop::ConnectionPool.reload</code>) finishes reloading. Never fires for instance-scoped pools (<code>#reload</code>); use <code>connection_pool.reloaded</code> for those.</td>
+    </tr>
+    <tr>
+      <td><code>connection_pool.reloaded</code></td>
+      <td>Emitted after a connection pool finishes reloading. Fires for both <code>WaterDrop::ConnectionPool.reload</code> and any instance-scoped pool's <code>#reload</code>.</td>
+    </tr>
+  </tbody>
+</table>
 
 Subscribe to these events for monitoring:
 
