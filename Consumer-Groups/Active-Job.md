@@ -308,7 +308,7 @@ This approach is based on Sidekiq's approach to persisting current attributes: [
 
 ## ActiveJob Continuation
 
-Karafka supports Rails 8.1+ Active Job Continuation feature, which allows jobs to pause and resume their execution. This is useful for long-running jobs that need to be broken down into smaller steps, enabling jobs to be interrupted and resumed across application restarts.
+Karafka supports the Rails Active Job Continuation feature, which allows jobs to pause and resume their execution. This lets you break long-running jobs into smaller steps that resume across application restarts.
 
 ### Configuration for OSS
 
