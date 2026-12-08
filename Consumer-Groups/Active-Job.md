@@ -204,7 +204,7 @@ By default, each `retry_on` retry is a new message in the job's topic. With the 
 Delayed jobs are a Pro feature. By default, `retry_on` uses a delay: `wait` is 3 seconds. It also accepts delays such as `wait: :polynomially_longer`. In OSS, a `retry_on` with a `wait` above zero does not work as Rails describes:
 
 1. The job fails, and `retry_on` tries to enqueue a delayed copy.
-1. The Karafka adapter rejects the delayed copy with `NotImplementedError`, and the `error.occurred` event reports it. The `NotImplementedError` message names the job's own error, and `#cause` returns that error.
+1. The Karafka adapter rejects the delayed copy with `NotImplementedError`, and the `error.occurred` event reports this error. Its message says that scheduling jobs in the future requires Karafka Pro and names the job's own error. The `NotImplementedError` has the job's own error as its `#cause`.
 1. Karafka pauses the partition and retries the original job after a backoff.
 
 The original job keeps its execution count, so the Rails attempts do not increase. With `attempts` above 1, Rails does not reach the limit and does not call the `retry_on` block. Karafka retries the job until it passes or, with a DLQ, until it moves the job to the DLQ.
@@ -350,6 +350,8 @@ end
 ```
 
 The `resume_options = { wait: 0 }` configuration ensures that continuation jobs resume immediately, bypassing the need for scheduled message support.
+
+Without this setting, a resume uses the Rails default `resume_options`, which wait 5 seconds. The adapter then raises `NotImplementedError`, and its message shows the `self.resume_options = { wait: 0 }` setting.
 
 ### Enhanced Continuation in Pro
 
