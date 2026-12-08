@@ -304,7 +304,7 @@ Run this setup before you create the first FD-mode producer. A later change does
     </tr>
     <tr>
       <td><code>backoff_max</code></td>
-      <td>Upper limit in milliseconds of the wait after consecutive errors in the polling loop. It must be greater than or equal to <code>backoff_min</code>. When a producer closes during the wait, the poller ends the wait early, so <code>#close</code> does not wait for the full backoff.</td>
+      <td>Upper limit in milliseconds of the wait after consecutive errors in the polling loop. It must be greater than or equal to <code>backoff_min</code>. When a producer closes during a wait, the poller ends that wait early.</td>
       <td><code>30000</code></td>
     </tr>
   </tbody>
