@@ -807,7 +807,7 @@ Karafka::Admin.read_committed_offsets(%w[billing never-consumed])
 
 ## Listing Consumer Groups
 
-`Karafka::Admin.list_consumer_groups` returns all the consumer groups in the cluster with their states. Each consumer group is a hash with two keys: `:group_id` and `:state`.
+`Karafka::Admin.list_consumer_groups` returns all the consumer groups in the cluster with their states. Each consumer group is a hash with two keys: `:group_id`, a `String` in the UTF-8 encoding, and `:state`.
 
 ```ruby
 Karafka::Admin.list_consumer_groups
@@ -907,6 +907,8 @@ Each consumer group description contains the following keys:
 </table>
 
 The `:assignment` of a member maps each topic name to an array of partitions. The `:target_assignment` has the same format and lists the partitions the member moves to during a rebalance. Only [KIP-848](Kafka-New-Rebalance-Protocol) consumer groups have it. For other consumer groups, it is `nil`.
+
+All the strings in a consumer group description are in the UTF-8 encoding, including the topic names in `:assignment` and `:target_assignment`.
 
 - **Unknown Consumer Groups**: A consumer group id that the cluster does not know is not an error. It is reported in the `:dead` state with no members and the `:classic` type. Do not use the `:type` of a `:dead` consumer group to find its protocol.
 
