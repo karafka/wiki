@@ -115,7 +115,7 @@ Pro Active Job adapter supports the Routing Patterns capabilities. You can read 
 
 ## ActiveJob Continuation
 
-Karafka Pro provides enhanced support for the Rails Active Job Continuation feature with additional capabilities beyond the OSS version. With Pro, you can use delayed resumption and partitioning within continuation jobs for advanced workflow management.
+Karafka Pro adds delayed resumption and partitioning to jobs that use the Rails Active Job Continuation feature.
 
 !!! note "Scheduled Messages Not Required for Immediate Resumption"
 
