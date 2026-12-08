@@ -547,7 +547,7 @@ WaterDrop.monitor.subscribe('connection_pool.created') do |event|
 end
 
 WaterDrop.monitor.subscribe('connection_pool.shutdown') do |event|
-  puts "Connection pool shutting down"
+  puts "Connection pool shut down"
 end
 ```
 
