@@ -920,7 +920,7 @@ All the strings in a consumer group description are in the UTF-8 encoding, inclu
 
 !!! warning "Stop Both Consumer Groups Before Renaming"
 
-    Use this method only when neither the old nor the new consumer group has active members. Kafka accepts offset changes only for consumer groups without active members. When either consumer group has active members, `Karafka::Errors::ConsumerGroupNotEmptyError` is raised. When the old consumer group has active members at the start, Karafka copies no offsets. When a member joins it later, the new consumer group keeps the copied offsets.
+    Use this method only when neither the old nor the new consumer group has active members. Kafka accepts offset changes only for consumer groups without active members. When either consumer group has active members, Karafka raises `Karafka::Errors::ConsumerGroupNotEmptyError`. When the old consumer group has active members at the start, Karafka copies no offsets. When a member joins it later, the new consumer group keeps the copied offsets.
 
 The `.rename_consumer_group` method in Karafka Admin API allows you to rename an existing consumer group while preserving its offsets for specific topics. This method is beneficial when reorganizing or consolidating consumer group names without losing track of the consumption state.
 
@@ -942,7 +942,7 @@ When using `rename_consumer_group`, the method ensures that offsets from the old
 
 !!! warning "Stop Both Consumer Groups Before Copying"
 
-    Use this method only when neither the source nor the target consumer group has active members. Kafka accepts offset changes only for consumer groups without active members. When the target consumer group has active members, `Karafka::Errors::ConsumerGroupNotEmptyError` is raised and its offsets stay unchanged. The source consumer group is not checked: its consumers keep committing offsets after Karafka reads them.
+    Use this method only when neither the source nor the target consumer group has active members. Kafka accepts offset changes only for consumer groups without active members. When the target consumer group has active members, Karafka raises `Karafka::Errors::ConsumerGroupNotEmptyError` and the target consumer group keeps its offsets. Karafka does not check the source consumer group: its consumers keep committing offsets after Karafka reads them.
 
 The `#copy_consumer_group` method in Karafka Admin API allows you to copy offsets from an existing consumer group to another while preserving its consumption state for specific topics. This functionality is useful when creating a duplicate consumer group with the same consumption progress as an existing one.
 
@@ -974,7 +974,7 @@ Unlike `#rename_consumer_group`, this method preserves the source consumer group
 
 !!! warning "Stop the Consumer Group Before Deleting It"
 
-    Kafka deletes only consumer groups without active members. When the consumer group has active members, `Karafka::Errors::ConsumerGroupNotEmptyError` is raised and the consumer group keeps its offsets. Stop its consumers, then delete it. When the consumer group does not exist, `Rdkafka::RdkafkaError` with the `group_id_not_found` code is raised.
+    Kafka deletes only consumer groups without active members. When the consumer group has active members, Karafka raises `Karafka::Errors::ConsumerGroupNotEmptyError` and the consumer group keeps its offsets. Stop its consumers, then delete it. When the consumer group does not exist, Karafka raises `Rdkafka::RdkafkaError` with the `group_id_not_found` code.
 
 The `Karafka::Admin.delete_consumer_group` method is designed to remove an existing consumer group from a Kafka cluster. This method effectively disbands the specified group, removing its metadata and state from the Kafka cluster.
 
@@ -1004,7 +1004,7 @@ Karafka::Admin.delete_consumer_group_offsets('your_consumer_group_name', { 'even
 
 The method returns `true`. `Karafka::Admin::ConsumerGroups.delete_offsets` does the same. On an Admin instance for a custom cluster, use `#delete_consumer_group_offsets`.
 
-Kafka deletes offsets only for topics to which no active member of the consumer group subscribes. For a topic with such members, Kafka keeps the offsets and Karafka raises `Karafka::Errors::ConsumerGroupSubscribedToTopicError`. Kafka handles each topic on its own: when a request also has other topics, their offsets are already deleted when the error is raised. Stop the consumer group, or remove the topic from its subscription, before you delete the offsets of that topic.
+Kafka deletes offsets only for topics to which no active member of the consumer group subscribes. For a topic with such members, Kafka keeps the offsets and Karafka raises `Karafka::Errors::ConsumerGroupSubscribedToTopicError`. Kafka handles each topic on its own: when a request also has other topics, their offsets are already deleted when Karafka raises the error. Stop the consumer group, or remove the topic from its subscription, before you delete the offsets of that topic.
 
 ## Triggering a Consumer Group Rebalance
 
@@ -1018,7 +1018,7 @@ The `Karafka::Admin.trigger_rebalance` method forces a rebalance for a given con
 Karafka::Admin.trigger_rebalance('my-group')
 ```
 
-Topics are always detected from the routing configuration, and consumer settings are taken from the first topic in the group to stay consistent with the actual consumer configuration. `Karafka::Errors::InvalidConfigurationError` is raised if the group is not found in the routing or has no topics.
+Karafka always detects topics from the routing configuration and takes consumer settings from the first topic in the group to stay consistent with the actual consumer configuration. Karafka raises `Karafka::Errors::InvalidConfigurationError` if the routing does not contain the group or the group has no topics.
 
 !!! note "Behavior Depends on the Rebalance Protocol"
 
@@ -1028,7 +1028,7 @@ Topics are always detected from the routing configuration, and consumer settings
 
 !!! warning "Never Alter Active Consumer Groups"
 
-    Use this method only for consumer groups without active members. Kafka accepts offset changes only for consumer groups without active members. When the consumer group has active members, `Karafka::Errors::ConsumerGroupNotEmptyError` is raised and its offsets stay unchanged.
+    Use this method only for consumer groups without active members. Kafka accepts offset changes only for consumer groups without active members. When the consumer group has active members, Karafka raises `Karafka::Errors::ConsumerGroupNotEmptyError` and the consumer group keeps its offsets.
 
 This method allows you to modify the offset for a specific topic within a consumer group, effectively controlling where the group starts consuming messages from within the topic.
 
