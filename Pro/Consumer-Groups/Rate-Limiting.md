@@ -31,15 +31,15 @@ end
 
 ## Behavior on Errors
 
-When an error occurs during message processing in Karafka, the Rate Limiting feature behaves in a way that ensures that the same message is not re-processed immediately. Instead, Karafka waits for a configurable period (known as the "backoff") before retrying the message.
+When an error occurs during message processing, Karafka does not re-process the same message at once. It waits for a configurable period (the "backoff"), then retries the message.
 
 Rate Limiting does not count the message during this retry interval. Once the retry interval has elapsed, Karafka attempts to process the message again, and Rate Limiting counts it.
 
 ## Limitations
 
-While a powerful tool, the Rate Limiting API in Karafka has a few limitations and nuances worth knowing:
+The Rate Limiting API has these limitations:
 
-- Due to its reliance on the `#pause` method, especially for short durations, usage of the Rate Limiting API can lead to significant network traffic. This arises because librdkafka refills the prefetch buffer of the paused partition after the pause ends. When this behavior is frequent, it results in repeated fetching of the same data, creating unnecessary network load. For details, see [`#pause` and `#seek` Usage Potential Networking Impact](Consumer-Groups-Pausing-Seeking-and-Rate-Limiting#pause-and-seek-usage-potential-networking-impact).
+- Short, frequent pauses increase the re-fetching and network traffic that the warning in [Enabling Rate Limiting](#enabling-rate-limiting) describes.
 
 - Rebalance in the Kafka cluster will reset the Rate Limiting mechanism in Karafka. This happens because rebalancing can cause a redistribution of partitions between the consumer group members, affecting the consumption rate. However, Karafka provides an advanced filtering API that allows extending the throttler to prevent reset on rebalancing as long as the same process will receive the same assignment back. This feature can be helpful in scenarios where the consumer group members are frequently rebalanced, and the Rate Limiting mechanism needs to maintain its state across rebalances.
 
