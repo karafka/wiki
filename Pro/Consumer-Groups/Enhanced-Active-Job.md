@@ -8,14 +8,12 @@ No action needs to be taken. Follow the [Active Job setup](Consumer-Groups-Activ
 
 ## Ordered Jobs
 
-The Enhanced Active Job adapter can keep jobs in order. Use a `partitioner` that sends every job of a resource to the same partition. Without [Virtual Partitions](Pro-Consumer-Groups-Virtual-Partitions), these jobs then run one at a time, in the order in which they were enqueued.
+The Enhanced Active Job adapter can keep jobs in order. Use a `partitioner` that sends every job of a resource to the same partition. Without [Virtual Partitions](Pro-Consumer-Groups-Virtual-Partitions), these jobs then run one at a time, in the order in which they were enqueued. This is useful when you must apply updates to an object sequentially, without concurrent changes.
 
 You can tell Karafka to which partition send a given job based on the job arguments. For it to work, Karafka provides two `karafka_options` options you can set:
 
 - `partitioner` - a callable that accepts the job as the argument
 - `partition_key_type` - either `:key` (default), `:partition_key` or `:partition`
-
-Without [Virtual Partitions](Pro-Consumer-Groups-Virtual-Partitions), jobs sent to the same partition are always processed in the order in which they were enqueued. This is useful when you must apply updates to an object sequentially, without concurrent changes.
 
 ```ruby
 # An example job that updates user attributes in the background job
