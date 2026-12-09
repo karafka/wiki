@@ -53,7 +53,7 @@ Once included in your RSpec setup, this library will provide you with a special 
 
 !!! note "Consumer Delivery"
 
-    `#produce` gives a message only a topic. `#produce_to` also gives it the consumer group of the consumer you pass. The consumer you test is `consumer`, for example `subject(:consumer)`. An unnamed `subject` built with `#consumer_for` also counts when `described_class` is a consumer.
+    `#produce` gives a message no consumer group. `#produce_to` gives it the consumer group of the consumer you pass. The consumer you test is `consumer`, for example `subject(:consumer)`. An unnamed `subject` built with `#consumer_for` also counts when `described_class` is a consumer.
 
     The consumer you test gets a message when the topic matches and, for `#produce_to`, the consumer group matches. Otherwise, the message goes to the consumer of its topic that you built with `#consumer_for`. Build this consumer before you produce to it, for example by referencing its `let`. When no consumer of the topic is built, the message is not delivered and is only in `karafka.produced_messages`. For a topic of several consumer groups, see [Testing Multiple Consumer Groups on the Same Topic](#testing-multiple-consumer-groups-on-the-same-topic).
 
@@ -599,7 +599,7 @@ Your Minitest environment is configured with Karafka testing capabilities. You h
 
 !!! info "Consumer Testing Behavior"
 
-    `#produce` gives a message only a topic. `#produce_to` also gives it the consumer group of the consumer you pass. `@consumer` gets a message when the topic matches and, for `#produce_to`, the consumer group matches. Otherwise, the message goes to the consumer of its topic that you built with `#consumer_for`. `#consumer_for` sets `@consumer` to the last consumer it builds, so build the consumer you test last. For a topic of several consumer groups, see [Testing Multiple Consumer Groups on the Same Topic](#testing-multiple-consumer-groups-on-the-same-topic).
+    `#produce` gives a message no consumer group. `#produce_to` gives it the consumer group of the consumer you pass. `@consumer` gets a message when the topic matches and, for `#produce_to`, the consumer group matches. Otherwise, the message goes to the consumer of its topic that you built with `#consumer_for`. `#consumer_for` sets `@consumer` to the last consumer it builds, so build the consumer you test last. For a topic of several consumer groups, see [Testing Multiple Consumer Groups on the Same Topic](#testing-multiple-consumer-groups-on-the-same-topic).
 
     Without the `topic:` option, `#produce` sends the message to the topic of the consumer. When you give no `topic:` and build no consumer, `#produce` raises `Karafka::Testing::Errors::TopicNotDefinedError`.
 
