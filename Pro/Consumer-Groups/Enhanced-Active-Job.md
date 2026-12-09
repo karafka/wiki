@@ -8,7 +8,7 @@ No action needs to be taken. Follow the [Active Job setup](Consumer-Groups-Activ
 
 ## Ordered Jobs
 
-The Enhanced Active Job adapter can keep jobs in order. With a `partitioner`, only one job runs at a time for a given resource, and jobs run in the order in which they were enqueued.
+The Enhanced Active Job adapter can keep jobs in order. Use a `partitioner` that sends every job of a resource to the same partition. Without [Virtual Partitions](Pro-Consumer-Groups-Virtual-Partitions), these jobs then run one at a time, in the order in which they were enqueued.
 
 You can tell Karafka to which partition send a given job based on the job arguments. For it to work, Karafka provides two `karafka_options` options you can set:
 
@@ -272,7 +272,7 @@ Enhanced Active Job adapter has revocation awareness: Karafka stops processing o
 
 ## Behaviour on Shutdown
 
-When using the Active Job adapter with Virtual Partitions, Karafka does **not** stop processing early on shutdown. It finishes all the work before it commits the offsets.
+When using the Active Job adapter with Virtual Partitions, Karafka does **not** stop processing early on shutdown.
 
 For a non-VP setup, the same shutdown behavior applies as for standard [Active Job adapter](Consumer-Groups-Active-Job#behavior-on-shutdown).
 
