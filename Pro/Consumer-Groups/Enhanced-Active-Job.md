@@ -15,7 +15,7 @@ You can tell Karafka to which partition send a given job based on the job argume
 - `partitioner` - a callable that accepts the job as the argument
 - `partition_key_type` - either `:key` (default), `:partition_key` or `:partition`
 
-Jobs sent to the same partition are always processed in order. This can be useful when you process data of objects for which you need to apply your logic sequentially without risking any concurrency problems. For example for applying updates in a consistent order.
+Without [Virtual Partitions](Pro-Consumer-Groups-Virtual-Partitions), jobs sent to the same partition are always processed in the order in which they were enqueued. This can be useful when you process data of objects for which you need to apply your logic sequentially without risking any concurrency problems. For example for applying updates in a consistent order.
 
 ```ruby
 # An example job that updates user attributes in the background job
@@ -34,7 +34,7 @@ class Job < ActiveJob::Base
 end
 ```
 
-The above code ensures that jobs related to the same user are always produced to the same consumer.
+The above code ensures that jobs related to the same user are always produced to the same partition.
 
 We recommend using the `:key` as then it can be used for combining Enhanced Active Job with [Virtual Partitions](Pro-Consumer-Groups-Virtual-Partitions).
 
@@ -270,7 +270,7 @@ For non-VP setup, same error behaviors apply as for standard [Active Job adapter
 
 ## Behaviour on Revocation
 
-Enhanced Active Job adapter has revocation awareness. That means that Karafka stops processing other pre-buffered jobs upon discovering that a given partition has been revoked. In a scenario of a longer job where the revocation happened during the job execution, only at most one job per partition is processed twice. You can mitigate this scenario with static group memberships.
+Enhanced Active Job adapter has revocation awareness. That means that Karafka stops processing other pre-buffered jobs upon discovering that a given partition has been revoked. In a scenario of a longer job where the revocation happened during the job execution, at most one job per partition is processed twice in a setup without Virtual Partitions. You can mitigate this scenario with static group memberships.
 
 ## Behaviour on Shutdown
 
