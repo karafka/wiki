@@ -53,7 +53,7 @@ Once included in your RSpec setup, this library will provide you with a special 
 
 !!! note "Consumer Delivery"
 
-    A message goes to the consumer you test (`consumer`, `subject(:consumer)`, or the implicit subject when `described_class` is a consumer) when its topic matches and, for `#produce_to`, its consumer group matches. Otherwise, it goes to the consumer of its topic that you built with the `karafka#consumer_for` method. Build this consumer before you produce to it, for example by referencing its `let`. When no consumer of the topic is built, the message is not delivered and is only in `karafka.produced_messages`.
+    A message goes to the consumer you test (`consumer`, `subject(:consumer)`, or an unnamed `subject` built with `karafka.consumer_for` when `described_class` is a consumer) when its topic matches and, for `#produce_to`, its consumer group matches. Otherwise, it goes to the consumer of its topic that you built with the `karafka#consumer_for` method. Build this consumer before you produce to it, for example by referencing its `let`. When no consumer of the topic is built, the message is not delivered and is only in `karafka.produced_messages`.
 
     When the topic has built consumers in several consumer groups, and the consumer you test is not one of them, a message without a consumer group goes to none of them. Use `#produce_to` (see [Testing Multiple Consumer Groups on the Same Topic](#testing-multiple-consumer-groups-on-the-same-topic)).
 
@@ -290,7 +290,7 @@ subject(:consumer) { karafka.consumer_for(:visits) }
 
 ### Testing Multiple Consumer Groups on the Same Topic
 
-When multiple consumer groups listen to the same Kafka topic, you need to use the `#produce_to` method to explicitly target a specific consumer. This is necessary because the standard `#produce` method cannot determine which consumer should receive the message when multiple consumers subscribe to the same topic.
+When multiple consumer groups listen to the same Kafka topic, use the `#produce_to` method to target a consumer other than the one you test. The `#produce` method gives a message no consumer group, so the message goes to the consumer you test when this consumer listens to the topic. When it does not, and you built consumers of the topic in several consumer groups, `#produce` delivers the message to none of them.
 
 Consider the following routing configuration where two consumer groups listen to the same `events` topic:
 
@@ -360,7 +360,7 @@ karafka.produce_to(
 
 !!! note "When to Use `#produce_to`"
 
-    Use `#produce_to` when you have multiple consumer groups subscribing to the same topic. For single-consumer scenarios, the standard `#produce` method works as expected.
+    Use `#produce_to` to target a consumer other than the one you test when multiple consumer groups subscribe to its topic. In other cases, the standard `#produce` method works as expected.
 
 ### Testing Parallel Segments Consumers
 
@@ -743,7 +743,7 @@ end
 
 ### Testing Multiple Consumer Groups on the Same Topic - Minitest
 
-When multiple consumer groups listen to the same Kafka topic, use the `#produce_to` method to explicitly target a specific consumer:
+When multiple consumer groups listen to the same Kafka topic, use the `#produce_to` method to target a consumer other than `@consumer`, as in [Testing Multiple Consumer Groups on the Same Topic](#testing-multiple-consumer-groups-on-the-same-topic) for RSpec:
 
 ```ruby
 class AnalyticsEventsConsumerTest < ActiveSupport::TestCase
