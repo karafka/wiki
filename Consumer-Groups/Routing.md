@@ -41,7 +41,7 @@ end
 
 ### Multiple Consumer Groups Mode
 
-In this mode, Karafka will use a single consumer group per each of the topics defined within a single `#consumer_group` block.
+In this mode, Karafka uses one consumer group per `#consumer_group` block, and all topics defined in that block belong to it.
 
 ```ruby
 class KarafkaApp < Karafka::App
