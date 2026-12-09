@@ -117,7 +117,7 @@ On the other hand, Kafka's `log.retention.ms` setting allows for the complete re
 
 However, it is important to understand the limitations and behavior of `log.retention.ms`:
 
-1. Cleanup Interval: Kafka's log retention cleanup does not run continuously. By default, the `log.cleanup.interval.ms` is set to 5 minutes (300000 ms). Even if you set a short retention period, the cleanup thread only checks and deletes eligible messages every 5 minutes.
+1. Cleanup Interval: Kafka's log retention cleanup does not run continuously. By default, the `log.retention.check.interval.ms` is set to 5 minutes (300000 ms). Even if you set a short retention period, the cleanup thread only checks and deletes eligible messages every 5 minutes.
 
 2. Deletion Conditions: The actual deletion process is subject to several conditions:
 
