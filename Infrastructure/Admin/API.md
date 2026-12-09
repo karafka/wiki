@@ -942,7 +942,7 @@ When using `rename_consumer_group`, the method ensures that offsets from the old
 
 !!! warning "Stop Both Consumer Groups Before Copying"
 
-    Use this method only when neither the source nor the target consumer group has active members. Kafka accepts offset changes only for consumer groups without active members. When the target consumer group has active members, Karafka raises `Karafka::Errors::ConsumerGroupNotEmptyError` and its offsets stay unchanged. The source consumer group is not checked: its consumers keep committing offsets after Karafka reads them.
+    Use this method only when neither the source nor the target consumer group has active members. Kafka accepts offset changes only for consumer groups without active members. When the target consumer group has active members, Karafka raises `Karafka::Errors::ConsumerGroupNotEmptyError` and the target consumer group keeps its offsets. Karafka does not check the source consumer group: its consumers keep committing offsets after Karafka reads them.
 
 The `#copy_consumer_group` method in Karafka Admin API allows you to copy offsets from an existing consumer group to another while preserving its consumption state for specific topics. This functionality is useful when creating a duplicate consumer group with the same consumption progress as an existing one.
 
@@ -1018,7 +1018,7 @@ The `Karafka::Admin.trigger_rebalance` method forces a rebalance for a given con
 Karafka::Admin.trigger_rebalance('my-group')
 ```
 
-Karafka always detects topics from the routing configuration and takes consumer settings from the first topic in the group to stay consistent with the actual consumer configuration. Karafka raises `Karafka::Errors::InvalidConfigurationError` if the group is not found in the routing or has no topics.
+Karafka always detects topics from the routing configuration and takes consumer settings from the first topic in the group to stay consistent with the actual consumer configuration. Karafka raises `Karafka::Errors::InvalidConfigurationError` if the routing does not contain the group or the group has no topics.
 
 !!! note "Behavior Depends on the Rebalance Protocol"
 
@@ -1028,7 +1028,7 @@ Karafka always detects topics from the routing configuration and takes consumer 
 
 !!! warning "Never Alter Active Consumer Groups"
 
-    Use this method only for consumer groups without active members. Kafka accepts offset changes only for consumer groups without active members. When the consumer group has active members, Karafka raises `Karafka::Errors::ConsumerGroupNotEmptyError` and its offsets stay unchanged.
+    Use this method only for consumer groups without active members. Kafka accepts offset changes only for consumer groups without active members. When the consumer group has active members, Karafka raises `Karafka::Errors::ConsumerGroupNotEmptyError` and the consumer group keeps its offsets.
 
 This method allows you to modify the offset for a specific topic within a consumer group, effectively controlling where the group starts consuming messages from within the topic.
 
