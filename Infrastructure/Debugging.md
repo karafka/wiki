@@ -375,7 +375,7 @@ If you have followed these steps and still believe there is a memory leak in Kar
 
     By default, glibc can create multiple memory arenas to improve concurrency for multithreaded applications. However, this can lead to high memory usage due to fragmentation. Limiting the number of arenas helps to manage memory more efficiently.
 
-    This fragmentation can show in processes with many [subscription groups](Infrastructure-Resources-Management). Each subscription group runs its own librdkafka client with its own native threads. With the default glibc allocator, the resident memory (RSS) of such a process can grow steadily while the Ruby heap and the thread count stay flat. This growth is arena fragmentation in native memory, not a memory leak. In our measurement, `MALLOC_ARENA_MAX=2` kept the RSS level for about 1% more CPU per message.
+    In processes with many [subscription groups](Consumer-Groups-Concurrency-and-Multithreading#parallel-kafka-connections-within-a-single-consumer-group-subscription-groups), this fragmentation can look like a memory leak. With the default glibc allocator, the resident memory (RSS) of such a process can grow steadily while the Ruby heap and threads stay flat. In a test of such a process, `MALLOC_ARENA_MAX=2` kept the RSS level for about 1% more CPU per message.
 
 2. **Switch to `jemalloc`**: `jemalloc` is a memory allocator that works well with Ruby, particularly Ruby 3.0 and later. It is designed to reduce fragmentation and improve memory management, leading to more stable memory usage patterns.
 
@@ -387,7 +387,7 @@ If you have followed these steps and still believe there is a memory leak in Kar
 
     Then, compile your Ruby with `jemalloc` support.
 
-    `jemalloc` is a common alternative to `MALLOC_ARENA_MAX` for processes with many subscription groups. We did not measure its effect on the RSS growth described above.
+    The effect of `jemalloc` on the RSS growth of processes with many subscription groups was not measured.
 
 ## Systematic Debugging of Processing Issues in Karafka
 
