@@ -146,7 +146,7 @@ root CA certificates are installed (brew install openssl) (after 170ms in state 
 
 One cause is a broker certificate with an RSA key shorter than 2048 bits. The precompiled `karafka-rdkafka` gems bundle an OpenSSL that uses security level 2 by default, and this level rejects such keys. The handshake then fails with the CA error above, even when `ssl.ca.location` is correct.
 
-Replace the broker certificate with one that uses an RSA key of 2048 bits or more. If you cannot replace the certificate yet, lower the OpenSSL security level to 1. This level accepts the weaker key, so use it only until you replace the certificate:
+Replace the broker certificate with one that uses an RSA key of 2048 bits or more. If the key has 1024 bits or more and you cannot replace the certificate yet, lower the OpenSSL security level to 1 until you replace it:
 
 ```ruby
 class KarafkaApp < Karafka::App
