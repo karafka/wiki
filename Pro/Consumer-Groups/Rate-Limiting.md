@@ -31,7 +31,7 @@ end
 
 ## Behavior on Errors
 
-When an error occurs during message processing, Karafka does not re-process the same message at once. It waits for a configurable period (the "backoff"), then retries the message.
+When an error occurs during message processing, Karafka does not re-process the same message at once. It waits for a configurable period (the "backoff"), then retries the message. If you use a [Dead Letter Queue](Consumer-Groups-Dead-Letter-Queue), its `max_retries` setting limits the number of retries.
 
 Rate Limiting does not count the message during this retry interval. Once the retry interval has elapsed, Karafka attempts to process the message again, and Rate Limiting counts it.
 
