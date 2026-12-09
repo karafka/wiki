@@ -387,7 +387,7 @@ If you have followed these steps and still believe there is a memory leak in Kar
 
     Then, compile your Ruby with `jemalloc` support.
 
-    The effect of `jemalloc` on the RSS growth of processes with many subscription groups was not measured.
+    The `MALLOC_ARENA_MAX=2` test with many subscription groups above did not include `jemalloc`.
 
 ## Systematic Debugging of Processing Issues in Karafka
 
