@@ -2,7 +2,7 @@ Karafka's Web UI includes a policies engine that provides granular control over 
 
 This engine allows administrators to define and enforce policies on what specific users can view and do within the Web UI.
 
-Data sanitization and filtering are integral to this engine, enabling the sanitization or exclusion of sensitive portions of payloads to prevent accidental exposure of sensitive information. When encryption is enabled, the payload (and payload-derived download/export) is hidden by default as a safeguard - the message key and headers remain visible by default, since encryption only applies to the payload. However, partial sanitization can be applied to display non-sensitive parts of the payload, ensuring that only secure information is presented while sensitive elements remain protected.
+Data sanitization and filtering are integral to this engine, enabling the sanitization or exclusion of sensitive portions of payloads to prevent accidental exposure of sensitive information. When encryption is enabled, the payload (and payload-derived download/export) is hidden by default as a safeguard. The message key and headers remain visible by default, since encryption only applies to the payload. However, partial sanitization can be applied to display non-sensitive parts of the payload, ensuring that only secure information is presented while sensitive elements remain protected.
 
 ## Usage
 
@@ -13,8 +13,6 @@ Karafka's Web UI was designed to keep data privacy and security at its core. Ens
 - **Messages Policies**: At its basic level, the decision to display or mask fundamental components of a message is made. By using the `ui.policies.messages` setting, users can dictate whether they want the entire payload, all headers, and the key (if provided) to be visible or hidden. This form of filtering provides an overarching control, allowing users, for instance, to completely obscure the payload while continuing to show headers and message key.
 
 - **Partial Payload Sanitization**: For those seeking a more nuanced approach, Karafka's partial payload sanitization is the answer. This method enables granular control over the data's visibility. Instead of blanketing an entire message, it allows specific attributes within a deserialized message, such as an address or other sensitive information, to be masked. While ensuring a higher level of data security, this process necessitates additional effort and precision in its implementation.
-
-In essence, Karafka offers both a broad-stroke and a fine-tuned approach to data visibility, ensuring that while essential information remains accessible, sensitive data is securely tucked away.
 
 ### Requests Policies
 
