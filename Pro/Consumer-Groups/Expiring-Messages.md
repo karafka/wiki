@@ -103,7 +103,7 @@ When Karafka fetches the same messages again (after a retry, a rebalance or a se
 
 When a Karafka consumer process is heavily saturated, and there are more jobs in the internal queue than threads available, processing lag is risky. This means there may be a delay between when a message is polled and when it is processed. In some cases, the delay can be long enough that messages that were polled but not yet processed can go beyond the expiration time.
 
-The delay occurs due to the nature of the Karafka consumer processing flow. When messages are polled, they are subject to filtering before they are dispatched for processing. This filtering process, along with the dispatching and processing itself, can take some time, mainly when a large number of messages are being processed at once. If the number of jobs in the internal queue exceeds the number of available threads, then some messages need to wait for processing, leading to processing lag. This lag can be mitigated by increasing the number of threads available for processing, but this may not be possible in some cases, such as with resource constraints.
+After Karafka polls messages, it filters them and then schedules them for processing. Filtering, scheduling and processing take time, mainly when Karafka processes many messages at once. If the internal queue holds more jobs than there are available threads, some messages need to wait for processing, which causes processing lag. To reduce this lag, increase the number of threads available for processing.
 
 In case of such scenarios, we recommend running second-stage filtering to ensure that at the moment of processing particular messages, they are not expired.
 
@@ -117,7 +117,7 @@ On the other hand, Kafka's `log.retention.ms` setting allows for the complete re
 
 However, it is important to understand the limitations and behavior of `log.retention.ms`:
 
-1. Cleanup Interval: Kafka's log retention cleanup does not run continuously. By default, the `log.retention.check.interval.ms` is set to 5 minutes (300000 ms). Even if you set a short retention period, the cleanup thread only checks and deletes eligible messages every 5 minutes.
+1. Cleanup Interval: Kafka's log retention cleanup does not run continuously. The cleanup thread checks for and deletes eligible messages once every `log.retention.check.interval.ms`. By default, `log.retention.check.interval.ms` is `300000` (5 minutes). Even if you set a short retention period, deletion happens only at these checks.
 
 2. Deletion Conditions: The actual deletion process is subject to several conditions:
 
