@@ -245,7 +245,7 @@ Note that:
 1. This works per offset location, not per individual message, unless you mark each message as consumed
 1. The error causing the retry may differ between retry attempts
 
-You can find more details about this [here](Consumer-Groups-Error-Handling-and-Back-Off-Policy#altering-the-consumer-behaviour-upon-reprocessing).
+You can find more details about this [here](Consumer-Groups-Error-Handling-and-Back-Off-Policy#altering-the-consumer-behavior-upon-reprocessing).
 
 ## What are poison pill messages, and how should I handle them in Karafka?
 
