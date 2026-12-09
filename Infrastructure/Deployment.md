@@ -472,7 +472,7 @@ class KarafkaApp < Karafka::App
   setup do |config|
     # other config options...
 
-    # 20 seconds plus up to 5 seconds of forceful shutdown cleanup
+    # 20 seconds plus up to 5 seconds of forceful shutdown cleanup and up to 1 second of log flush
     config.shutdown_timeout = 20_000
   end
 end
@@ -618,7 +618,7 @@ Kubernetes sends `SIGTERM` to the container and, when the pod is still running a
 
 Set `terminationGracePeriodSeconds` above the longest time a Karafka process needs to stop:
 
-- A regular process: `shutdown_timeout` plus up to 5 seconds of the forceful shutdown cleanup (`forceful_shutdown_wait`), 65 seconds with the defaults.
+- A regular process: `shutdown_timeout` plus up to 5 seconds of the forceful shutdown cleanup (`forceful_shutdown_wait`) and up to 1 second of the log flush (`forceful_flush_timeout`), 66 seconds with the defaults.
 - A [Swarm](Infrastructure-Swarm-Multi-Process#behavior-on-shutdown) supervisor: `shutdown_timeout` plus 15 seconds before it kills the nodes still running, 75 seconds with the defaults.
 
 ```yml
