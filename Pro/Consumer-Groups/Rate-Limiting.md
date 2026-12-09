@@ -31,7 +31,7 @@ end
 
 ## Behavior on Errors
 
-On errors, Rate Limiting follows the general [runtime error handling](Consumer-Groups-Error-Handling-and-Back-Off-Policy#runtime): Karafka retries the message after a backoff, and a [Dead Letter Queue](Consumer-Groups-Dead-Letter-Queue), if you use one, limits the number of retries.
+On errors, Rate Limiting follows the general [runtime error handling](Consumer-Groups-Error-Handling-and-Back-Off-Policy#runtime): Karafka retries the message after a backoff. If you use a [Dead Letter Queue](Consumer-Groups-Dead-Letter-Queue), it limits the number of retries.
 
 Rate Limiting does not count the message during this retry interval. Once the retry interval has elapsed, Karafka attempts to process the message again, and Rate Limiting counts it.
 
