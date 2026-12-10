@@ -53,7 +53,7 @@
 - **Rebalance Detection**: Use `#revoked?` method to detect partition loss during processing; especially important for Long-Running Jobs; Karafka completes processing before voluntary rebalances
 - **Performance Scaling**: Use Virtual Partitions for IO-bound single partition work; use subscription groups or multiplexing for multi-partition/topic parallelism; monitor worker saturation via Web UI "Pending" value
 - **Configuration Per Topic**: Per-topic settings create separate subscription groups and Kafka connections; only override when necessary to avoid resource multiplication
-- **Memory Management**: Set `MALLOC_ARENA_MAX=2` on Linux; consider `jemalloc` for Ruby 3.0+; use Pro Cleaner API for large payloads; monitor memory growth patterns
+- **Memory Management**: Set `MALLOC_ARENA_MAX=2` on Linux; consider `jemalloc`; use Pro Cleaner API for large payloads; monitor memory growth patterns
 - **WaterDrop Producer Lifecycle**: Create long-lived producers; always call `producer.close` before process shutdown; avoid short-lived producers per operation
 - **WaterDrop Transactions**: Use for exactly-once semantics; couple consuming and producing operations atomically; requires `enable.idempotence: true`
 - **Web UI Setup**: Requires `bundle exec karafka-web install` before first use; run `karafka-web migrate` for each environment; needs system commands like `ps`, `sysctl` (install `procps` in Docker)
