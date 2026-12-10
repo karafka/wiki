@@ -306,7 +306,7 @@ When the job payload has an attribute that your CurrentAttributes class does not
 
 This approach is based on Sidekiq's approach to persisting current attributes: [Sidekiq and Request-Specific Context](https://www.mikeperham.com/2022/07/29/sidekiq-and-request-specific-context/).
 
-## ActiveJob Continuation
+## Active Job Continuation
 
 Karafka supports the Rails Active Job Continuation feature, which allows jobs to pause and resume their execution. This lets you break long-running jobs into smaller steps that resume across application restarts.
 
@@ -355,7 +355,7 @@ Without this setting, a resume uses the Rails default `resume_options`, which wa
 
 ### Enhanced Continuation in Pro
 
-For advanced continuation capabilities including delayed resumes and partitioning within continuation jobs, consider upgrading to [Karafka Pro](Pro-Consumer-Groups-Enhanced-Active-Job#activejob-continuation). Pro supports features such as:
+For advanced continuation capabilities including delayed resumes and partitioning within continuation jobs, consider upgrading to [Karafka Pro](Pro-Consumer-Groups-Enhanced-Active-Job#active-job-continuation). Pro supports features such as:
 
 - Delayed resume times via Scheduled Messages
 - Partitioning within continuation jobs for ordered processing
