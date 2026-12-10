@@ -6,12 +6,12 @@ Due to the dynamic nature of Kafka, you can use multiple configuration options; 
 
 Karafka uses consumer groups to subscribe to topics. Each consumer group needs to be subscribed to at least one topic (but you can subscribe with it to as many topics as you want). To replicate this concept in our routing DSL, Karafka allows you to configure settings on two levels:
 
-- settings level - root settings that are used everywhere
+- settings level - root settings that apply to all topics
 - topic level - options that need to be set on a per topic level or overrides to options set on a root level
 
 !!! note "Most Settings Are Optional With Defaults"
 
-    Most of the settings (apart from the ```consumer```) are optional and if not configured, use defaults provided during the [configuration](https://github.com/karafka/karafka/wiki/Basics-Configuration) of the app itself.
+    Most of the settings (apart from the `consumer`) are optional. Settings you do not configure take the defaults from the app [configuration](Basics-Configuration).
 
 Karafka provides two ways of defining topics on which you want to listen:
 
@@ -273,7 +273,7 @@ end
 
 When you decide to override any default option for a topic within the `#topic` block, you must set **all** the arguments for that particular option. Partial updating of arguments is not supported.
 
-Karafka does not use the user-specified defaults you have defined in the defaults block if you attempt to update the arguments for an option partially. Instead, it reverts to the framework's internal defaults for the missing arguments. This could lead to unexpected behavior in your application if not considered.
+Karafka does not use the user-specified defaults you have defined in the `defaults` block if you try to update the arguments for an option partially. Instead, it reverts to the framework's internal defaults for the missing arguments.
 
 The standalone `declaratives.draw` DSL does not have this limitation. Values set in its `defaults` block apply to every topic, and a topic block overrides only the values it sets:
 
@@ -378,7 +378,7 @@ end
 
 ## Kafka Scope Configuration Reuse
 
-Karafka uses the `inherit` flag to support partial Kafka routing reconfiguration at the topic level. This allows you to maintain a consistent base configuration while applying specific alterations to individual topics. When the inherit flag is `true`, the topic's Kafka settings merge with the root-level defaults, enabling more granular and flexible configurations without redefining all settings.
+Karafka uses the `inherit` flag to support partial Kafka routing reconfiguration at the topic level. When `inherit` is `true`, the topic's Kafka settings merge with the root-level defaults, so you do not redefine all settings.
 
 This feature is handy in scenarios where most settings remain consistent across topics, but a few need to be customized. By using the inherit option, you can streamline your configurations, reduce redundancy, and ensure that only the necessary changes are applied on a per-topic basis.
 
@@ -436,7 +436,7 @@ One of Karafka's routing beauties is the ability to call the #draw method multip
 
 - **Scalability**: As modules grow, they can independently evolve their messaging strategies.
 
-- **Maintainability**: Changes to routing in one module do not impact others, making it easier to manage and refactor.
+- **Maintainability**: Changes to routing in one module do not affect others, making it easier to manage and refactor.
 
 Within each module, you can define a Karafka routing block using the #draw method:
 
