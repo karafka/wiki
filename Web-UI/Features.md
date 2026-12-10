@@ -248,7 +248,7 @@ It is accessible regardless of connection permissions to Kafka and can be found 
 
 Each check may display one of the following statuses:
 
-<table border="1">
+<table>
     <thead>
         <tr>
           <th>Check Status</th>
@@ -266,7 +266,7 @@ Each check may display one of the following statuses:
       </tr>
       <tr>
           <td>Halted</td>
-          <td>Check was not executed due to a previous check failing. This status does not necessarily mean that a specific process was halted but rather that the check could not be performed because a prior check failed. The check names the failed check that must pass first.</td>
+          <td>The Web UI did not run the check because an earlier check failed. The box of the halted check shows the name of the failed check that must pass first.</td>
       </tr>
       <tr>
           <td>Warning</td>
