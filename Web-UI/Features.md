@@ -266,7 +266,7 @@ Each check may display one of the following statuses:
       </tr>
       <tr>
           <td>Halted</td>
-          <td>Check was not executed due to a previous check failing. This status does not necessarily mean that a specific process was halted but rather that the check could not be performed because a prior check failed.</td>
+          <td>Check was not executed due to a previous check failing. This status does not necessarily mean that a specific process was halted but rather that the check could not be performed because a prior check failed. The check names the failed check that must pass first.</td>
       </tr>
       <tr>
           <td>Warning</td>

@@ -214,6 +214,8 @@ For users using the advanced capabilities of Karafka Pro, the Routing Patterns f
 
 A `topic` block can override root `setup` settings, such as `max_messages`, `max_wait_time` and `initial_offset`, for that topic only.
 
+`max_wait_time` must be an integer of at least 10 (milliseconds), both in `setup` and in a `topic` block. A lower value raises `Karafka::Errors::InvalidConfigurationError`.
+
 ## Shared Defaults
 
 The routing `defaults` block defines default settings for all consumer-group topics in your routing. A topic that sets an option itself uses its own value. Topics inside a `share_group` block do not get these defaults.
