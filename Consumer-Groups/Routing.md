@@ -75,7 +75,7 @@ Karafka uses a concept called `subscription groups` to organize topics into grou
 
 Each subscription group connection operates independently in a separate background thread. They do, however, share the workers pool for processing.
 
-All the subscription groups define within a single consumer group will operate within the same consumer group.
+By default, all subscription groups defined within one consumer group share its `group.id` and operate within that consumer group.
 
 !!! note "Pro Subscription Group Multiplexing"
 
@@ -140,6 +140,21 @@ Topics that do not declare a `subscription_group` explicitly all share the same 
       end
     end
     ```
+
+### New Partitions and Subscription Groups With Different Topics
+
+With the classic protocol, partitions added to a topic can stay unassigned when the subscription groups of one consumer group subscribe to different topics. This includes subscription groups that Karafka creates by itself, as described in [Subscription Group Membership Rules](#subscription-group-membership-rules). It affects eager assignors (`range` and `roundrobin`, including the default `range,roundrobin`), with or without static group membership.
+
+In the classic protocol, one member of the consumer group, the group leader, computes the partition assignment. Each subscription group joins as its own member, or as several members with [Multiplexing](Pro-Consumer-Groups-Multiplexing), and subscribes only to its own topics. Partitions added to a topic that the group leader does not subscribe to stay unassigned until the next membership change. Examples are a restart, a scale event, or any member that joins or leaves the group. This is librdkafka issue [#4533](https://github.com/confluentinc/librdkafka/issues/4533).
+
+Once the partitions are assigned, Karafka consumes them from the `initial_offset` of their topic. With `earliest`, the default, messages in these partitions are delayed, not lost, while they stay within the topic retention. With `latest`, Karafka skips the messages produced to these partitions before the assignment.
+
+The `cooperative-sticky` assignor and the [next-generation consumer group protocol (KIP-848)](Kafka-New-Rebalance-Protocol) with `group.protocol` set to `consumer` are not affected. To avoid unassigned new partitions, use one of these options:
+
+- put all topics of the consumer group in one subscription group, with matching settings (see [Subscription Group Membership Rules](#subscription-group-membership-rules))
+- move the topics of each subscription group to their own consumer group
+- set `partition.assignment.strategy` to `cooperative-sticky` (stop all consumers of the group before the change, see [Avoid Rolling Upgrades for Rebalance Protocol Changes](Infrastructure-Application-Development-vs-Production#avoid-rolling-upgrades-for-rebalance-protocol-changes))
+- set `group.protocol` to `consumer`
 
 ### Partition Colocation Across Topics
 
