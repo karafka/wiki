@@ -141,7 +141,7 @@ Topics that do not declare a `subscription_group` explicitly all share the same 
     end
     ```
 
-### New Partitions and Different Topic Sets
+### New Partitions and Subscription Groups With Different Topics
 
 With the classic protocol, partitions added to a topic can stay unassigned when the subscription groups of one consumer group subscribe to different topics. This includes subscription groups that Karafka creates by itself, as described in [Subscription Group Membership Rules](#subscription-group-membership-rules). It affects eager assignors (`range` and `roundrobin`, including the default `range,roundrobin`), with or without static group membership.
 
@@ -151,7 +151,8 @@ Once the partitions are assigned, Karafka consumes them from the `initial_offset
 
 The `cooperative-sticky` assignor and the [next-generation consumer group protocol (KIP-848)](Kafka-New-Rebalance-Protocol) with `group.protocol` set to `consumer` are not affected. To avoid unassigned new partitions, use one of these options:
 
-- keep one topic set per consumer group: put all its topics in one subscription group with matching settings, or use a separate consumer group for each topic set
+- put all topics of the consumer group in one subscription group, with matching settings (see [Subscription Group Membership Rules](#subscription-group-membership-rules))
+- move the topics of each subscription group to their own consumer group
 - set `partition.assignment.strategy` to `cooperative-sticky` (stop all consumers of the group before the change, see [Avoid Rolling Upgrades for Rebalance Protocol Changes](Infrastructure-Application-Development-vs-Production#avoid-rolling-upgrades-for-rebalance-protocol-changes))
 - set `group.protocol` to `consumer`
 

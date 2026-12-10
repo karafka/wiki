@@ -163,7 +163,7 @@ To increase the number of partitions:
         - Monitor consumer lag during and after the operation
         - Consider increasing partitions during low-traffic periods
 
-    The new partitions can stay unassigned until the next membership change. This happens with the classic protocol and an eager assignor when the subscription groups of one consumer group subscribe to different topics. For details, see [New Partitions and Different Topic Sets](Consumer-Groups-Routing#new-partitions-and-different-topic-sets).
+    The new partitions can stay unassigned until the next membership change. This happens with the classic protocol and an eager assignor when the subscription groups of one consumer group subscribe to different topics. For details, see [New Partitions and Subscription Groups With Different Topics](Consumer-Groups-Routing#new-partitions-and-subscription-groups-with-different-topics).
 
 1. You will see:
 
