@@ -934,7 +934,7 @@ Karafka::Admin.rename_consumer_group(
 )
 ```
 
-When using `rename_consumer_group`, the method ensures that offsets from the old consumer group are transferred to the new one, maintaining continuity in message consumption. You need to specify which topics should have their offsets migrated during the rename, giving you control over the process. By default, the original consumer group is deleted after the rename, but you can retain it by setting `delete_previous` to `false`.
+When using `.rename_consumer_group`, the method ensures that offsets from the old consumer group are transferred to the new one, maintaining continuity in message consumption. You need to specify which topics should have their offsets migrated during the rename, giving you control over the process. By default, the original consumer group is deleted after the rename, but you can retain it by setting `delete_previous` to `false`.
 
 !!! tip "Offset Merger with Existing Consumer Groups"
 
@@ -946,7 +946,7 @@ When using `rename_consumer_group`, the method ensures that offsets from the old
 
     Use this method only when neither the source nor the target consumer group has active members. Kafka accepts offset changes only for consumer groups without active members. When the target consumer group has active members, Karafka raises `Karafka::Errors::ConsumerGroupNotEmptyError` and the target consumer group keeps its offsets. Karafka does not check the source consumer group: its consumers keep committing offsets after Karafka reads them.
 
-The `#copy_consumer_group` method in Karafka Admin API allows you to copy offsets from an existing consumer group to another while preserving its consumption state for specific topics. This functionality is useful when creating a duplicate consumer group with the same consumption progress as an existing one.
+The `.copy_consumer_group` method in Karafka Admin API allows you to copy offsets from an existing consumer group to another while preserving its consumption state for specific topics. This functionality is useful when creating a duplicate consumer group with the same consumption progress as an existing one.
 
 ```ruby
 Karafka::Admin.copy_consumer_group(
@@ -956,13 +956,13 @@ Karafka::Admin.copy_consumer_group(
 )
 ```
 
-When using `#copy_consumer_group`, the method ensures that offsets from the source consumer group are transferred to the target one, maintaining continuity in message consumption. You need to specify which topics should have their offsets copied during the process, giving you control over what gets migrated.
+When using `.copy_consumer_group`, the method ensures that offsets from the source consumer group are transferred to the target one, maintaining continuity in message consumption. You need to specify which topics should have their offsets copied during the process, giving you control over what gets migrated.
 
 !!! tip "Offset Merger with Existing Consumer Groups"
 
     If the target consumer group already exists, the offsets from the source group will be merged into it. This may result in the continuation of message processing from the combined offsets, so plan accordingly.
 
-The method returns `false` only if the source consumer group does not exist at all (no lag data for any of the specified topics). If the topics exist but the source group has no committed offsets for them, `copy_consumer_group` still returns `true`, even though there is nothing to actually copy.
+The method returns `false` only if the source consumer group does not exist at all (no lag data for any of the specified topics). If the topics exist but the source group has no committed offsets for them, `.copy_consumer_group` still returns `true`, even though there is nothing to actually copy.
 
 This functionality is particularly useful for:
 
@@ -970,7 +970,7 @@ This functionality is particularly useful for:
 - Testing new consumer configurations with the same consumption progress
 - Setting up disaster recovery scenarios
 
-Unlike `#rename_consumer_group`, this method preserves the source consumer group, allowing both groups to exist simultaneously.
+Unlike `.rename_consumer_group`, this method preserves the source consumer group, allowing both groups to exist simultaneously.
 
 ## Deleting a Consumer Group
 
