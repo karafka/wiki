@@ -53,6 +53,16 @@ It can mean two things:
 1. You are using the Karafka version before `2.0.20`. If that is the case, upgrade.
 1. Your `group.instance.id` is not unique within your consumer group. You must always ensure that the value you assign to `group.instance.id` is unique within the whole consumer group, not unique per process or machine.
 
+Karafka does not retry this error. It reports it on `error.occurred` as `connection.client.poll.error` and as `connection.listener.fetch_loop.error`, resets the client, waits `internal.connection.reset_backoff` (60 seconds by default) and joins the consumer group again. The consumer group recovers without a process restart.
+
+While two live processes share one `group.instance.id`, this reset repeats once per `reset_backoff`. Which process the broker fences depends on the rebalance protocol:
+
+- **Classic protocol:** the broker fences the existing member with `fenced_instance_id` and the new joiner takes over. When the fenced member rejoins after the reset, it fences the other one in turn.
+
+- **[KIP-848](Kafka-New-Rebalance-Protocol):** the broker refuses the joining member with `unreleased_instance_id`. The existing member keeps its assignment and keeps consuming.
+
+The reset keeps the consumer group running. It does not make a shared `group.instance.id` valid. Give each process its own unique value.
+
 ## Why does Karafka report a fatal error when it closes a consumer?
 
 A consumer with a fatal error cannot close cleanly. The close returns the fatal error, and Karafka reports it as a `librdkafka.error` on `error.occurred`.
