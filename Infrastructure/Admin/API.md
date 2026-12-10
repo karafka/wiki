@@ -865,7 +865,7 @@ Karafka::Admin.describe_consumer_groups(%w[billing orders-processor]).each do |g
 end
 ```
 
-Each group id must be a `String` with valid UTF-8 bytes. Otherwise, `describe_consumer_groups` raises `Karafka::Errors::InvalidConfigurationError`.
+Each group id must be a `String` with valid UTF-8 bytes and without a null byte. Otherwise, `.describe_consumer_groups` raises `Karafka::Errors::InvalidConfigurationError`. The `.seek_consumer_group`, `.copy_consumer_group`, `.rename_consumer_group`, `.delete_consumer_group`, `.delete_consumer_group_offsets`, `.read_lags_with_offsets` and `.read_committed_offsets` methods also raise this error for a group id with a null byte.
 
 `Karafka::Admin::ConsumerGroups.describe` accepts one or more group ids as arguments and always returns an array, also when you describe one consumer group, for example `Karafka::Admin::ConsumerGroups.describe('billing').first`. On an Admin instance for a custom cluster, use `#describe_consumer_groups`.
 
