@@ -134,8 +134,8 @@ All dependencies are verified with SHA256 checksums during the build process:
 
 ```shell
 # Example from build process
-[SECURITY] Verifying checksum for openssl-3.0.16.tar.gz...
-[SECURITY] ✅ Checksum verified for openssl-3.0.16.tar.gz
+[SECURITY] Verifying checksum for openssl-3.5.10.tar.gz...
+[SECURITY] ✅ Checksum verified for openssl-3.5.10.tar.gz
 [SECURITY] 🔒 SECURITY VERIFICATION COMPLETE
 [SECURITY] All dependencies downloaded and verified with SHA256 checksums
 ```
