@@ -377,7 +377,7 @@ If you have followed these steps and still believe there is a memory leak in Kar
 
     In processes with many [subscription groups](Consumer-Groups-Concurrency-and-Multithreading#parallel-kafka-connections-within-a-single-consumer-group-subscription-groups), this fragmentation can look like a memory leak. With the default glibc allocator, the resident memory (RSS) of such a process can grow steadily while the Ruby heap and threads stay flat. In a test of such a process, `MALLOC_ARENA_MAX=2` kept the RSS level for about 1% more CPU per message.
 
-2. **Switch to `jemalloc`**: `jemalloc` is a memory allocator that reduces fragmentation.
+2. **Switch to `jemalloc`**: `jemalloc` is a memory allocator designed to reduce fragmentation.
 
     To install `jemalloc`, follow these steps:
 
