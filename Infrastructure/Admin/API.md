@@ -421,6 +421,8 @@ It accepts the same `validate_only`, `operation_timeout_ms` and `request_timeout
 
 Running consumers do not see the new partitions right away. With the default classic protocol, consumers detect new partitions at their next cluster metadata refresh. A rebalance then assigns these partitions to the consumers. The `topic.metadata.refresh.interval.ms` setting controls how often this refresh happens. By default, Karafka sets it to 5 seconds in every environment except `production`. In `production`, the librdkafka default of 5 minutes applies unless you configure it. A lower value makes consumers pick up new partitions faster, at the cost of more metadata requests to the cluster. For more details, see [Adjust Topic Metadata Refresh Interval for Production](Infrastructure-Application-Development-vs-Production#adjust-topic-metadata-refresh-interval-for-production).
 
+New partitions can stay unassigned until the next membership change. This happens with the classic protocol and an eager assignor when the subscription groups of one consumer group subscribe to different topics. For details, see [New Partitions and Different Topic Sets](Consumer-Groups-Routing#new-partitions-and-different-topic-sets).
+
 The [next-generation consumer group protocol (KIP-848)](Kafka-New-Rebalance-Protocol) works differently. When `group.protocol` is `consumer`, the group coordinator on the broker detects new partitions and assigns them. In this case, `topic.metadata.refresh.interval.ms` does not control when consumers pick up new partitions.
 
 ## Reading the Watermark Offsets
