@@ -184,7 +184,7 @@ These infrastructural settings are crucial for managing Kafka more efficiently. 
 
 ## Environment Constraints Validation
 
-Karafka validates environment requirements that cannot be easily expressed as a Bundler dependency, and raises `Karafka::Errors::DependencyConstraintsError` with a message describing what is missing when one is not met. For example, the Pro envelope encryption mode requires the `openssl` gem to be `>= 3.0` and raises this error at setup time if an older version is detected. This requirement cannot be met on JRuby, so envelope mode works only on MRI (see [Messages At Rest Encryption](Pro-Messages-At-Rest-Encryption#envelope-encryption-mode)).
+Karafka validates environment requirements that cannot be easily expressed as a Bundler dependency. When one is not met, Karafka raises `Karafka::Errors::DependencyConstraintsError` with a message describing what is missing. For example, the Pro envelope encryption mode requires the `openssl` gem to be `>= 3.0` and raises this error at setup time if an older version is detected. On JRuby, this error says that envelope mode requires MRI, because the OpenSSL library of JRuby does not provide `OpenSSL::PKey::RSA#encrypt` and `#decrypt`. The error also tells you to use `:direct` mode on JRuby (see [Messages At Rest Encryption](Pro-Messages-At-Rest-Encryption#envelope-encryption-mode)).
 
 ## See Also
 
