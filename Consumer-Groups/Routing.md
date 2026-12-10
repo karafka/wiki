@@ -17,7 +17,7 @@ Karafka provides two ways of defining topics on which you want to listen:
 
 ### Single Consumer Group with Multiple Topics Mode
 
-In this mode, Karafka will create a single consumer group to which all the topics will belong.
+In this mode, Karafka creates a single consumer group to which all the topics belong.
 
 It is recommended for most of the use-cases and can be changed later.
 
