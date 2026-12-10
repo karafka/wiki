@@ -55,6 +55,8 @@ It can mean two things:
 
 Karafka does not retry this error. It reports it on `error.occurred` as `connection.client.poll.error` and as `connection.listener.fetch_loop.error`, resets the client, waits `internal.connection.reset_backoff` (60 seconds by default) and joins the consumer group again. The consumer group recovers without a process restart.
 
+The Kubernetes [liveness listener](Infrastructure-Deployment#liveness) is the exception. It marks any fatal rdkafka error as unrecoverable and never clears it, so `#healthy?` keeps returning `false` after this error. Kubernetes then restarts the process, even though the client reset recovers the consumer group.
+
 While two live processes share one `group.instance.id`, this reset repeats once per `reset_backoff`. Which process the broker fences depends on the rebalance protocol:
 
 - **Classic protocol:** the broker fences the existing member with `fenced_instance_id` and the new joiner takes over. When the fenced member rejoins after the reset, it fences the other one in turn.
