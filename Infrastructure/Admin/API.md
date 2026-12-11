@@ -956,8 +956,6 @@ Karafka::Admin.copy_consumer_group(
 )
 ```
 
-When you use `.copy_consumer_group`, Karafka transfers the offsets from the source consumer group to the target one. You need to specify which topics should have their offsets copied during the process.
-
 !!! tip "Offset Merger with Existing Consumer Groups"
 
     If the target consumer group already exists, the offsets from the source group will be merged into it. This may result in the continuation of message processing from the combined offsets, so plan accordingly.
