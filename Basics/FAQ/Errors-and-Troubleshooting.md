@@ -48,10 +48,7 @@ If you see such messages in your logs:
 Fatal error: Broker: Static consumer fenced by other consumer with same group.instance.id
 ```
 
-It can mean two things:
-
-1. You are using the Karafka version before `2.0.20`. If that is the case, upgrade.
-1. Your `group.instance.id` is not unique within your consumer group. You must always ensure that the value you assign to `group.instance.id` is unique within the whole consumer group, not unique per process or machine.
+This message means that another consumer shares your `group.instance.id`. Make sure that the value you assign to `group.instance.id` is unique within the whole consumer group, not per process or machine.
 
 Karafka reports this error on `error.occurred` as `connection.client.poll.error` and as `connection.listener.fetch_loop.error`, resets the client, waits `internal.connection.reset_backoff` (60 seconds by default) and joins the consumer group again. The consumer group recovers without a process restart.
 
