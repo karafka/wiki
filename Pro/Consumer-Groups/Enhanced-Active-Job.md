@@ -109,7 +109,7 @@ Allowing each job class to specify its producer offers the flexibility to tailor
 
 Pro Active Job adapter supports the Routing Patterns capabilities. You can read more about it [here](Pro-Routing-Patterns#activejob-routing-patterns).
 
-## ActiveJob Continuation
+## Active Job Continuation
 
 Karafka Pro adds delayed resumption and partitioning to jobs that use the Rails Active Job Continuation feature.
 
@@ -248,7 +248,7 @@ To use Active Job Continuation in Pro with **delayed resumption**:
 
 ### OSS Compatibility
 
-For details on using Active Job Continuation in the OSS version with immediate resumption, see [Active Job Continuation](Consumer-Groups-Active-Job#activejob-continuation).
+For details on using Active Job Continuation in the OSS version with immediate resumption, see [Active Job Continuation](Consumer-Groups-Active-Job#active-job-continuation).
 
 ## Execution Warranties
 
