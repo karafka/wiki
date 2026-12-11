@@ -153,7 +153,7 @@ The `cooperative-sticky` assignor and the [next-generation consumer group protoc
 
 !!! note "Cooperative-Sticky Can Delay a Rebalance"
 
-    A `cooperative-sticky` consumer that closes with no assigned partitions does not send a LeaveGroup request. The coordinator keeps it as a member until `session.timeout.ms` expires (45 seconds by default), so a rebalance of that group can stall for that long. A lower `session.timeout.ms` shortens the stall.
+    A `cooperative-sticky` consumer that closes with no assigned partitions does not leave the group. The group coordinator keeps it as a member until `session.timeout.ms` expires (45 seconds by default), so a rebalance of that group can stall that long. A lower `session.timeout.ms` shortens the stall.
 
 Other options:
 
