@@ -149,11 +149,16 @@ In the classic protocol, one member of the consumer group, the group leader, com
 
 Once the partitions are assigned, Karafka consumes them from the `initial_offset` of their topic. With `earliest`, the default, messages in these partitions are delayed, not lost, while they stay within the topic retention. With `latest`, Karafka skips the messages produced to these partitions before the assignment.
 
-The `cooperative-sticky` assignor and the [next-generation consumer group protocol (KIP-848)](Kafka-New-Rebalance-Protocol) with `group.protocol` set to `consumer` are not affected. To avoid unassigned new partitions, use one of these options:
+The `cooperative-sticky` assignor and the [next-generation consumer group protocol (KIP-848)](Kafka-New-Rebalance-Protocol) with `group.protocol` set to `consumer` are not affected. To avoid unassigned new partitions, set `partition.assignment.strategy` to `cooperative-sticky`. Stop all consumers of the group before the change (see [Avoid Rolling Upgrades for Rebalance Protocol Changes](Infrastructure-Application-Development-vs-Production#avoid-rolling-upgrades-for-rebalance-protocol-changes)).
+
+!!! note "Cooperative-Sticky Can Delay a Rebalance"
+
+    A `cooperative-sticky` consumer that closes with no assigned partitions does not send a LeaveGroup request. The coordinator keeps it as a member until `session.timeout.ms` expires (45 seconds by default), so a rebalance of that group can stall for that long. A lower `session.timeout.ms` shortens the stall.
+
+Other options:
 
 - put all topics of the consumer group in one subscription group, with matching settings (see [Subscription Group Membership Rules](#subscription-group-membership-rules))
 - move the topics of each subscription group to their own consumer group
-- set `partition.assignment.strategy` to `cooperative-sticky` (stop all consumers of the group before the change, see [Avoid Rolling Upgrades for Rebalance Protocol Changes](Infrastructure-Application-Development-vs-Production#avoid-rolling-upgrades-for-rebalance-protocol-changes))
 - set `group.protocol` to `consumer`
 
 ### Partition Colocation Across Topics
