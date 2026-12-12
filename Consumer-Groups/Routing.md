@@ -435,7 +435,7 @@ end
 
 A Modular Monolith architecture focuses on separating a monolith application into well-defined, loosely coupled modules. These modules can evolve and scale independently but still operate as part of a single unit. With Karafka, embracing this architecture becomes efficient due to its flexible routing mechanism.
 
-One of Karafka's routing beauties is the ability to call the #draw method multiple times. In a Modular Monolith architecture context, each of your application's modules can define its own set of topic routes.
+One of Karafka's routing beauties is the ability to call the `#draw` method multiple times. In a Modular Monolith architecture context, each of your application's modules can define its own set of topic routes.
 
 - **Decoupling**: Each module can define and manage its message routing without interfering with others.
 
@@ -443,7 +443,7 @@ One of Karafka's routing beauties is the ability to call the #draw method multip
 
 - **Maintainability**: Changes to routing in one module do not affect others, making it easier to manage and refactor.
 
-Within each module, you can define a Karafka routing block using the #draw method:
+Within each module, you can define a Karafka routing block using the `#draw` method:
 
 ```ruby
 # app/modules/orders/karafka_routes.rb
