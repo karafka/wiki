@@ -924,7 +924,7 @@ All the strings in a consumer group description are in the UTF-8 encoding, inclu
 
     Use this method only when neither the old nor the new consumer group has active members. Kafka accepts offset changes only for consumer groups without active members. When either consumer group has active members, Karafka raises `Karafka::Errors::ConsumerGroupNotEmptyError`. When the old consumer group has active members at the start, Karafka copies no offsets. When a member joins it later, the new consumer group keeps the copied offsets.
 
-The `.rename_consumer_group` method in Karafka Admin API allows you to rename an existing consumer group while preserving its offsets for specific topics. This method is beneficial when reorganizing or consolidating consumer group names without losing track of the consumption state.
+The `.rename_consumer_group` method renames an existing consumer group while preserving its offsets for specific topics. Use it to reorganize or consolidate consumer group names without losing track of the consumption state.
 
 ```ruby
 Karafka::Admin.rename_consumer_group(
@@ -938,7 +938,7 @@ When you use `.rename_consumer_group`, Karafka transfers the offsets from the ol
 
 !!! tip "Offset Merger with Existing Consumer Groups"
 
-    If the new consumer group already exists, the offsets from the old group will be merged into it. This may result in the continuation of message processing from the combined offsets, so plan accordingly.
+    If the new consumer group already exists, Karafka merges the offsets from the old group into it. Message processing then continues from the combined offsets, so plan accordingly.
 
 ## Copying a Consumer Group
 
@@ -958,7 +958,7 @@ Karafka::Admin.copy_consumer_group(
 
 !!! tip "Offset Merger with Existing Consumer Groups"
 
-    If the target consumer group already exists, the offsets from the source group will be merged into it. This may result in the continuation of message processing from the combined offsets, so plan accordingly.
+    If the target consumer group already exists, Karafka merges the offsets from the source group into it. Message processing then continues from the combined offsets, so plan accordingly.
 
 The method returns `false` only when none of the specified topics exist. If the topics exist but the source group has no committed offsets for them, `.copy_consumer_group` still returns `true`, even though it copies nothing.
 
