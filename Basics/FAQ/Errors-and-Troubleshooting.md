@@ -333,7 +333,7 @@ Consistency in consumer configuration within a group is vital to prevent this er
 
 There are several potential reasons why you can produce messages to your local Kafka Docker instance but cannot consume them. Here are some of the common issues and how to resolve them:
 
-1. **Network Issues**: Docker's networking can cause problems if not configured correctly. Make sure your Kafka instances can communicate with each other. Use the docker inspect command to examine the network settings of your containers.
+1. **Network Issues**: Use the `docker inspect` command to examine the network settings of your containers.
 
 1. **Configuration Errors**: Incorrect settings in Kafka configuration files, such as the `server.properties` file, could lead to this issue. Make sure that you have configured things like the `advertised.listeners` property correctly.
 
