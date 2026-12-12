@@ -869,6 +869,8 @@ end
 
 Each group id must be a `String` with valid UTF-8 bytes and without a null byte. Otherwise, `.describe_consumer_groups` raises `Karafka::Errors::InvalidConfigurationError`. The `.seek_consumer_group`, `.copy_consumer_group`, `.rename_consumer_group`, `.delete_consumer_group`, `.delete_consumer_group_offsets`, `.read_lags_with_offsets` and `.read_committed_offsets` methods also raise this error for a group id with a null byte.
 
+The `.read_topic`, `.create_topic`, `.delete_topic`, `.create_partitions`, `.read_watermark_offsets`, `.read_partition_offsets`, `.delete_records`, `.topic_info`, `.describe_topics`, `.seek_consumer_group`, `.copy_consumer_group`, `.rename_consumer_group`, `.delete_consumer_group_offsets` and `.read_lags_with_offsets` methods also raise this error for a topic name with a null byte. The same rule applies to the resource names of the [Admin Configs API](Infrastructure-Admin-Configs-API) and to the `resource_name`, `principal` and `host` of the [Admin ACLs API](Infrastructure-Admin-Acls-API).
+
 `Karafka::Admin::ConsumerGroups.describe` accepts one or more group ids as arguments and always returns an array, also when you describe one consumer group, for example `Karafka::Admin::ConsumerGroups.describe('billing').first`. On an Admin instance for a custom cluster, use `#describe_consumer_groups`.
 
 Each consumer group description contains the following keys:

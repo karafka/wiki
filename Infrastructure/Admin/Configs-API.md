@@ -151,6 +151,8 @@ Each configuration entry in `Resource#configs`, from `describe` and `alter`, has
 
 These methods provide an interface for detailed management of configurations in a Kafka environment, offering both retrieval and update functionalities.
 
+A resource name with a null byte raises `Karafka::Errors::InvalidConfigurationError`. `.describe` and `.alter` check every resource name before calling the broker.
+
 ## Usage
 
 Here is how you might typically use the API to manage Kafka configurations:
