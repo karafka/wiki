@@ -19,7 +19,7 @@ Karafka provides two ways of defining topics on which you want to listen:
 
 In this mode, Karafka creates a single consumer group to which all the topics belong.
 
-It is recommended for most of the use-cases and can be changed later.
+We recommend this mode for most use cases. You can change it later.
 
 ```ruby
 class KarafkaApp < Karafka::App
