@@ -228,7 +228,7 @@ When initializing an ACL in Karafka, you will use several parameters to define t
   </tbody>
 </table>
 
-A `resource_name`, `principal` or `host` with a null byte raises `Karafka::Errors::InvalidConfigurationError`. `.create`, `.delete` and `.describe` check these three fields before calling the broker. `.all` takes no fields, so it never raises this error.
+A `resource_name`, `principal` or `host` with a null byte raises `Karafka::Errors::InvalidConfigurationError`. `.create`, `.delete` and `.describe` check these three fields before calling the broker.
 
 ### Creating an ACL
 
