@@ -405,7 +405,7 @@ end
 
 ## Adding Partitions To a Topic
 
-If you want to add partitions to an existing topic, you can use the `.create_partitions` admin method:
+To add partitions to an existing topic, use `.create_partitions`:
 
 ```ruby
 topic_name = 'my-busy-topic'
@@ -496,7 +496,7 @@ For non-transactional topics, both values give the same result.
   </tbody>
 </table>
 
-For non-transactional topics, `:latest` here and the `.read_watermark_offsets` high-watermark return the same value.
+For non-transactional topics, `:latest` in a `.read_partition_offsets` offset spec and the `.read_watermark_offsets` high-watermark return the same value.
 
 Pass a hash where keys are topic names and values are arrays of partition specs. Each spec must include `:partition` and `:offset`. The `:offset` can be `:earliest`, `:latest`, `:max_timestamp`, or an integer Unix timestamp **in milliseconds** (returns the first offset at or after that timestamp).
 
@@ -563,7 +563,7 @@ Each result hash contains:
 
 ### Accurate Lag on Transactional Topics (LSO)
 
-`.read_watermark_offsets` always returns the high-watermark (HWM), which includes messages from uncommitted or in-flight transactions. A `READ_COMMITTED` consumer never sees those messages, so lag calculated from the HWM is overstated on transactionally-produced topics. Use `isolation_level: Karafka::Admin::IsolationLevels::READ_COMMITTED` to get the **Last Stable Offset (LSO)** instead:
+`.read_watermark_offsets` always returns the high-watermark (HWM), which includes messages from uncommitted or in-flight transactions. A `READ_COMMITTED` consumer never sees those messages, so lag calculated from the HWM is overstated on transactionally produced topics. Use `isolation_level: Karafka::Admin::IsolationLevels::READ_COMMITTED` to get the **Last Stable Offset (LSO)** instead:
 
 ```ruby
 results = Karafka::Admin.read_partition_offsets(
@@ -603,7 +603,7 @@ puts "Max-timestamp offset: #{results.first[:offset]}, at: #{results.first[:time
 
 ### Consumer-Side Counterpart
 
-`Karafka::Admin.read_partition_offsets` (above) runs against a dedicated admin connection. A separate, lower-level `#read_partition_offsets` also exists on `Connection::Client`/`Connection::Proxy`, letting a running consumer query offsets on its own connection instead of opening a new one. It accepts the same `topic_partition_offsets` spec. The client method forwards the consumer's own `isolation.level`. The proxy method takes the isolation level as an `isolation_level:` argument, which defaults to `read_uncommitted`.
+`Karafka::Admin.read_partition_offsets` (above) runs against a dedicated admin connection. A separate, lower-level `Karafka::Connection::Client#read_partition_offsets` (and `Connection::Proxy#read_partition_offsets`) lets a running consumer query offsets on its own connection instead of opening a new one. Both accept the same `topic_partition_offsets` spec. The client method forwards the consumer's own `isolation.level`. The proxy method takes the isolation level as an `isolation_level:` argument, which defaults to `read_uncommitted`.
 
 ## Deleting Messages From a Topic
 
