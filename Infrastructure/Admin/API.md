@@ -938,7 +938,7 @@ When you use `.rename_consumer_group`, Karafka transfers the offsets from the ol
 
 !!! tip "Offset Merger with Existing Consumer Groups"
 
-    If the new consumer group already exists, for the given topics each partition with a committed offset in the old group gets that offset in the new group. The offsets of the new group for other partitions stay unchanged.
+    If the new consumer group already exists, Karafka copies offsets only for the given topics. Each partition with a committed offset in the old group gets that offset in the new group. The offsets of the new group for other partitions stay unchanged.
 
 ## Copying a Consumer Group
 
@@ -958,7 +958,7 @@ Karafka::Admin.copy_consumer_group(
 
 !!! tip "Offset Merger with Existing Consumer Groups"
 
-    If the target consumer group already exists, for the given topics each partition with a committed offset in the source group gets that offset in the target group. The offsets of the target group for other partitions stay unchanged.
+    If the target consumer group already exists, Karafka copies offsets only for the given topics. Each partition with a committed offset in the source group gets that offset in the target group. The offsets of the target group for other partitions stay unchanged.
 
 The method returns `false` only when none of the specified topics exist. If the topics exist but the source group has no committed offsets for them, `.copy_consumer_group` still returns `true`, even though it copies nothing.
 
