@@ -333,7 +333,7 @@ Consistency in consumer configuration within a group is vital to prevent this er
 
 There are several potential reasons why you can produce messages to your local Kafka Docker instance but cannot consume them. Here are some of the common issues and how to resolve them:
 
-1. **Network Issues**: Docker's networking can cause problems if not configured correctly. Make sure your Kafka and Zookeeper instances can communicate with each other. Use the docker inspect command to examine the network settings of your containers.
+1. **Network Issues**: Docker's networking can cause problems if not configured correctly. Make sure your Kafka instances can communicate with each other. Use the docker inspect command to examine the network settings of your containers.
 
 1. **Configuration Errors**: Incorrect settings in Kafka configuration files, such as the `server.properties` file, could lead to this issue. Make sure that you have configured things like the `advertised.listeners` property correctly.
 
@@ -342,8 +342,6 @@ There are several potential reasons why you can produce messages to your local K
 1. **Security Protocols**: If you have set up your Kafka instance with security protocols like SSL/TLS or SASL, you will need to ensure that your consumer is correctly configured to use these protocols.
 
 1. **Offset Issue**: The consumer might be reading from an offset where no messages exist. This often happens if the offset is set to the latest, but the messages were produced before the consumer started. Try consuming from the earliest offset to see if this resolves the issue.
-
-1. **Zookeeper Connection Issue**: Sometimes, the issue could be a faulty connection between Kafka and Zookeeper. Ensure that your Zookeeper instance is running without issues.
 
 Remember, these issues are common, so do not worry if you face them. Persistence and careful debugging are key in these situations.
 
