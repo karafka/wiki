@@ -618,7 +618,7 @@ production:
 
 ## I received a Confluent KIP-896 deprecation notice. Is Karafka using deprecated Kafka protocol APIs?
 
-**No**. Karafka does not use any deprecated Kafka protocol APIs. The Karafka ecosystem (including `karafka-rdkafka` and `karafka-web`) uses librdkafka versions that are well above the minimum required by KIP-896. For example, Karafka 2.5.0 ships with librdkafka 2.8.0, while the Confluent minimum is 1.8.2. The librdkafka version used by Karafka has not been close to 1.8.2 since 2022.
+**No**. Karafka does not use any deprecated Kafka protocol APIs. The Karafka ecosystem (including `karafka-rdkafka` and `karafka-web`) uses librdkafka versions that are well above the minimum required by KIP-896.
 
 If you receive a KIP-896 deprecation notice from Confluent and see Karafka Web UI topics (`karafka_consumers_metrics`, `karafka_consumers_states`) mentioned, it does not mean Karafka is the source. Karafka identifies itself to the broker in two ways:
 
