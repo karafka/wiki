@@ -347,8 +347,6 @@ There are several potential reasons why you can produce messages to your local K
 
 Remember, these issues are common, so do not worry if you face them. Persistence and careful debugging are key in these situations.
 
-If you are looking for a Kafka setup that does not require Zookeeper, consider using KRaft (KRaft is short for Kafka Raft mode), a mode in which Kafka operates in a self-managed way without Zookeeper. This mode allows you to reduce the operational complexity by eliminating the Zookeeper dependency.
-
 ## Why am I getting `Broker: Group authorization failed (group_authorization_failed)` when using Admin API or the Web UI?
 
 If you are seeing the following error
