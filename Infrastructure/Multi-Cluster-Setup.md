@@ -107,7 +107,7 @@ SECONDARY_CLUSTER_PRODUCER.produce_sync(
 
 - **Monitoring Challenges**: Monitoring and alerting can become challenging with multiple clusters. Ensure you have a solid monitoring strategy.
 
-## Example use-cases
+## Example use cases
 
 - **Geographical Distribution**: For businesses operating in different regions, separate clusters can help localize data processing closer to where data is produced or consumed.
 
