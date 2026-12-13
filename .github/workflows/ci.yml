@@ -6,10 +6,12 @@ concurrency:
 
 on:
   pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
     branches: [ master ]
 
 jobs:
   markdown-lint:
+    if: github.event.pull_request.draft != true
     runs-on: ubuntu-latest
     name: Lint Markdown files
     steps:
@@ -29,6 +31,7 @@ jobs:
         run: npm run lint
 
   mkdocs-lint:
+    if: github.event.pull_request.draft != true
     runs-on: ubuntu-latest
     name: Lint structure and references
     steps:
@@ -53,7 +56,7 @@ jobs:
   ci-success:
     name: CI Success
     runs-on: ubuntu-latest
-    if: always()
+    if: (always()) && github.event.pull_request.draft != true
     needs:
       - markdown-lint
       - mkdocs-lint
