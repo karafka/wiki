@@ -12,8 +12,8 @@
 1. [What can be done to log why the `produce_sync` has failed?](#what-can-be-done-to-log-why-the-produce_sync-has-failed)
 1. [Can I use a Karafka producer without setting up a consumer?](#can-i-use-a-karafka-producer-without-setting-up-a-consumer)
 1. [Where can I find producer idempotence settings?](#where-can-i-find-producer-idempotence-settings)
-1. [Can I use `Karafka.producer` to produce messages that will then be consumed by ActiveJob jobs?](#can-i-use-karafkaproducer-to-produce-messages-that-will-then-be-consumed-by-activejob-jobs)
-1. [Can I use `Karafka.producer` from within ActiveJob jobs running in the karafka server?](#can-i-use-karafkaproducer-from-within-activejob-jobs-running-in-the-karafka-server)
+1. [Can I use `Karafka.producer` to produce messages that will then be consumed by Active Job jobs?](#can-i-use-karafkaproducer-to-produce-messages-that-will-then-be-consumed-by-active-job-jobs)
+1. [Can I use `Karafka.producer` from within Active Job jobs running in the karafka server?](#can-i-use-karafkaproducer-from-within-active-job-jobs-running-in-the-karafka-server)
 1. [Do you recommend using the singleton producer in Karafka for all apps/consumers/jobs in a system?](#do-you-recommend-using-the-singleton-producer-in-karafka-for-all-appsconsumersjobs-in-a-system)
 1. [Is it acceptable to declare short-living producers in each app/jobs as needed?](#is-it-acceptable-to-declare-short-living-producers-in-each-appjobs-as-needed)
 1. [What are the consequences if you call a `#produce_async` and immediately close the producer afterward?](#what-are-the-consequences-if-you-call-a-produce_async-and-immediately-close-the-producer-afterward)
@@ -338,7 +338,7 @@ Remember, if you are using Karafka without a consumer and encounter errors, ensu
 
 They are located in the WaterDrop wiki [idempotence section](WaterDrop-Configuration#idempotence).
 
-## Can I use `Karafka.producer` to produce messages that will then be consumed by ActiveJob jobs?
+## Can I use `Karafka.producer` to produce messages that will then be consumed by Active Job jobs?
 
 You cannot use `Karafka#producer` to produce messages that will then be consumed by Active Job jobs. The reason is that when integrating Active Job with Karafka, you should use Active Job's scheduling API, specifically `Job.perform_later`, and not the Karafka producer methods.
 
@@ -346,7 +346,7 @@ Attempting to use the Karafka producer to send messages for Active Job consumpti
 
 When you want to consume a message produced by an external source, it is not the domain of Active Job anymore. That would be regular Karafka consuming, which is different from job scheduling and execution with Active Job.
 
-## Can I use `Karafka.producer` from within ActiveJob jobs running in the karafka server?
+## Can I use `Karafka.producer` from within Active Job jobs running in the karafka server?
 
 **Yes**, any Active Job job running in the karafka server can access and use the `Karafka.producer`.
 

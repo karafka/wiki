@@ -26,7 +26,7 @@
 1. [What is the optimal strategy for scaling in Karafka to handle high consumer lag?](#what-is-the-optimal-strategy-for-scaling-in-karafka-to-handle-high-consumer-lag)
 1. [How does Karafka behave under heavy lag, and what should be considered in configuration?](#how-does-karafka-behave-under-heavy-lag-and-what-should-be-considered-in-configuration)
 1. [Why don't my autoscaled consumers rebalance partitions when scaling up with multiplexing enabled?](#why-dont-my-autoscaled-consumers-rebalance-partitions-when-scaling-up-with-multiplexing-enabled)
-1. [Should I use SolidQueue with ActiveJob alongside Karafka, or can Karafka handle all job-related tasks?](#should-i-use-solidqueue-with-activejob-alongside-karafka-or-can-karafka-handle-all-job-related-tasks)
+1. [Should I use SolidQueue with Active Job alongside Karafka, or can Karafka handle all job-related tasks?](#should-i-use-solidqueue-with-active-job-alongside-karafka-or-can-karafka-handle-all-job-related-tasks)
 
 ## Why is Karafka not doing work in parallel when I started two processes?
 
@@ -288,7 +288,7 @@ Set your multiplexing `max` to be less than your partition count, allowing room 
 
 If you need both high multiplexing and multiple processes, consider increasing your topic's partition count.
 
-## Should I use SolidQueue with ActiveJob alongside Karafka, or can Karafka handle all job-related tasks?
+## Should I use SolidQueue with Active Job alongside Karafka, or can Karafka handle all job-related tasks?
 
 If your current setup is working without bottlenecks, running a dual infrastructure (SolidQueue + Karafka) adds operational complexity with limited benefit. Maintaining two separate job processing systems means two sets of monitoring, deployment concerns, and failure modes.
 
