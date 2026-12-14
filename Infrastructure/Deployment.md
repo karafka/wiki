@@ -283,7 +283,8 @@ You can also use this ACL command to give all operations access for the brokers 
 
 ```shell
 ./bin/kafka-acls.sh \
-  --authorizer-properties zookeeper.connect=<ZOOKEEPER_CONNECTION_STRING> \
+  --bootstrap-server <BOOTSTRAP_SERVERS> \
+  --command-config <ADMIN_CLIENT_CONFIG_FILE> \
   --add \
   --allow-principal User:<USER_NAME> \
   --allow-host=* \
@@ -294,7 +295,7 @@ You can also use this ACL command to give all operations access for the brokers 
 
 !!! note "Run From a Client With Java and Kafka"
 
-    The above command must be run from a client machine with Java + Kafka installation, and the machine should also be able to communicate with the zookeeper nodes.
+    The above command must be run from a client machine with a Java + Kafka installation. That machine must reach the brokers, and it must authenticate as a principal that can manage ACLs. `--command-config` points to a file with the admin client properties. On a cluster that uses SASL + SSL, like MSK, this file carries the credentials used to connect.
 
 ## Heroku
 
