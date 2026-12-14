@@ -1,6 +1,6 @@
 # WaterDrop Labeling
 
-When producing messages with WaterDrop, tracking the progress and status of each message is crucial. You may need to monitor the delivery handle and report and relate them to the specific message that was produced. WaterDrop addresses this need with its labeling capability, allowing you to assign label values to each message during production. These labels act as identifiers, linking the message with its delivery report.
+When producing messages with WaterDrop, you may need to relate a delivery handle or a delivery report to the specific message that was produced. WaterDrop addresses this need with its labeling capability, allowing you to assign label values to each message during production. These labels act as identifiers, linking the message with its delivery report.
 
 ## Importance of Labeling
 
@@ -193,7 +193,7 @@ If you also need other label data (for example, to distinguish sync from async a
 
 ## Conclusion
 
-Labeling in WaterDrop enhances message tracking, debugging, and monitoring. By effectively using labels, you can better understand your message flow, quickly address issues, and gather insights into your messaging system's performance.
+Labeling in WaterDrop enhances message tracking, debugging, and monitoring. By using labels, you can better understand your message flow, quickly address issues, and gather insights into your messaging system's performance.
 
 ## See Also
 
