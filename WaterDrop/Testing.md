@@ -20,7 +20,7 @@ When developing applications that interact with Kafka, one common approach for t
 
 However, setting up and managing a Kafka cluster for testing can introduce several complexities:
 
-1. **Infrastructure Overhead**: A real Kafka setup requires enough infrastructure, including the Kafka brokers, ZooKeeper nodes, and potentially more components, depending on the testing scenario.
+1. **Infrastructure Overhead**: A real Kafka setup requires enough infrastructure, including the Kafka brokers and potentially more components, depending on the testing scenario.
 
 1. **Configuration Complexity**: Ensuring that Kafka is configured correctly for each testing environment can be cumbersome.
 
