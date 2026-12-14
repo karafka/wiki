@@ -111,7 +111,7 @@ Sidekiq.configure_server do |config|
   end
 
   config.on(:quiet) do
-    # You may or may not want to have it here on quiet, depending on your use-case.
+    # You may or may not want to have it here on quiet, depending on your use case.
     ::Karafka::Embedded.stop
   end
 
