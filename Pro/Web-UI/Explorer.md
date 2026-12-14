@@ -66,12 +66,12 @@ Every message is more than just its content. With the Karafka Data Explorer, you
 
 ### Message Export
 
-You can download the deserialized payload of a message as a JSON file with the "Export as JSON" action on the message view, unless a [messages policy](Pro-Web-UI-Policies#messages-policies) denies it with `#export?`. The default policy denies it for a message with the `encryption` header, because the Web UI hides that payload.
+You can download the deserialized payload of a message as a JSON file with the "Export as JSON" action on the message view. A [messages policy](Pro-Web-UI-Policies#messages-policies) can deny this export with `#export?`. The default policy denies it when the message has the `encryption` header, because the Web UI hides encrypted payloads.
 
 A custom deserializer can return values that JSON has no native form for. The export converts such values the same way with and without Rails:
 
-- A `Time`, `DateTime` or `ActiveSupport::TimeWithZone` value becomes an ISO 8601 string with milliseconds, for example `"1970-01-01T00:00:00.000Z"`.
-- `NaN`, `Infinity` and `-Infinity` become `null`.
+- A `Time`, `DateTime`, or `ActiveSupport::TimeWithZone` value becomes an ISO 8601 string with milliseconds, for example `"1970-01-01T00:00:00.000Z"`.
+- `NaN`, `Infinity`, and `-Infinity` become `null`.
 
 A payload that cannot be converted to JSON gives a `404` page.
 
