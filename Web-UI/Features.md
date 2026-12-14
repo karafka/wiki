@@ -242,11 +242,11 @@ The Cluster dashboard view displays information about the status of the Kafka cl
 
     [Karafka Pro](https://karafka.io/#become-pro) adds an ACLs tab to the Cluster view that lists the ACL rules of the cluster.
 
-The ACLs tab is read-only. It lists each rule with its `Resource`, `Name`, `Pattern`, `Principal`, `Host`, `Operation` and `Permission`, and supports filtering, sorting and pagination. To create or delete ACL rules, use the [Admin ACLs API](Infrastructure-Admin-Acls-API).
+The ACLs tab is read-only. It lists each rule with its `Resource`, `Name`, `Pattern`, `Principal`, `Host`, `Operation`, and `Permission`, and supports filtering, sorting, and pagination. To create or delete ACL rules, use the [Admin ACLs API](Infrastructure-Admin-Acls-API).
 
 An empty listing shows `No ACLs to show: the cluster has none, does not enforce authorization, or the Web UI user cannot describe ACLs.` The Web UI cannot tell these three cases apart.
 
-When a rule uses a resource type or operation that cannot be decoded, such as a delegation-token rule or a token-related operation, the whole listing becomes unreadable. The Web UI then shows `The ACL rules of this cluster cannot be listed.` with the reason instead of the table.
+Some rules use a resource type or operation that cannot be decoded, such as a delegation-token rule or a token-related operation. When such a rule is present, the Web UI cannot list the rules. It shows `The ACL rules of this cluster cannot be listed.` with the reason instead of the table.
 
 ## Status
 
