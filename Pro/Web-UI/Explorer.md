@@ -66,7 +66,7 @@ Every message is more than just its content. With the Karafka Data Explorer, you
 
 ### Message Export
 
-You can download the deserialized payload of a message as a JSON file with the "Export as JSON" action on the message view, unless a custom [messages policy](Pro-Web-UI-Policies#messages-policies) denies it with `#export?`.
+You can download the deserialized payload of a message as a JSON file with the "Export as JSON" action on the message view, unless a [messages policy](Pro-Web-UI-Policies#messages-policies) denies it with `#export?`. The default policy denies it for a message with the `encryption` header, because the Web UI hides that payload.
 
 A custom deserializer can return values that JSON has no native form for. The export converts such values the same way with and without Rails:
 
