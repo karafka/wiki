@@ -300,6 +300,8 @@ all_acls.each do |acl|
 end
 ```
 
+`.all`, `.describe` and `.delete` also return ACLs that Karafka cannot fully decode, for example rules on Kafka `USER` and `DELEGATION_TOKEN` resources or with the `CREATE_TOKENS` operation. Each field that Karafka cannot decode holds `:unknown`. `Karafka::Admin::Acl.new` does not accept `:unknown` and raises `Karafka::Errors::UnsupportedCaseError`.
+
 ## Example Use Cases and When to Use It
 
 - **Topic Access Control**: Restrict read/write operations on specific topics to certain users or applications.

@@ -201,7 +201,7 @@ Ticking relates to the scheduling of periodic jobs at regular intervals. The nua
 
 ### Managing Overlap in Periodic and Long-Running Jobs
 
-Karafka does not start Periodic Jobs for a given topic partition when a Long-Running Job (LRJ) is active by default. However, this does not prevent an LRJ from starting while a periodic job runs, as these are non-blocking and can overlap. While this overlapping can be advantageous for independent tasks, it might cause issues for tasks sharing resources or influencing each other.
+On Long-Running Jobs (LRJ) topics, Karafka does not start a periodic job for a given topic partition while a `#consume` or `#tick` of this partition runs, also with `during_pause: true`. A `#tick` that takes longer than the interval does not get more `#tick` calls started in parallel: the next one starts after it finishes and the interval has passed. However, this does not prevent an LRJ from starting while a periodic job runs, as these are non-blocking and can overlap. While this overlapping can be advantageous for independent tasks, it might cause issues for tasks sharing resources or influencing each other.
 
 To prevent concurrent executions and potential conflicts, consider using the `#synchronize` method. This feature ensures that only one job instance runs simultaneously, safeguarding against overlapping.
 
