@@ -107,7 +107,7 @@ Allowing each job class to specify its producer offers the flexibility to tailor
 
 ## Routing Patterns
 
-Pro Active Job adapter supports the Routing Patterns capabilities. You can read more about it [here](Pro-Routing-Patterns#activejob-routing-patterns).
+Pro Active Job adapter supports the Routing Patterns capabilities. You can read more about it [here](Pro-Routing-Patterns#active-job-routing-patterns).
 
 ## Active Job Continuation
 

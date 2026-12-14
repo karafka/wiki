@@ -119,7 +119,7 @@ class KarafkaApp < Karafka::App
 end
 ```
 
-### ActiveJob Routing Patterns
+### Active Job Routing Patterns
 
 In the case of Active Job, a new method is available called `#active_job_pattern` that allows you to define pattern matchings for Active Job jobs. Its API is similar to the `#pattern` one and works the same way:
 
