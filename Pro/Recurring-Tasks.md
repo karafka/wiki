@@ -444,7 +444,7 @@ Recurring Tasks provides strong execution warranties by using Kafka’s architec
 
 - **Expected Lag Reporting**: Due to how Recurring Tasks manage their offsets, their assignments always report a lag of at least 1. This is expected and normal but may initially seem surprising when viewed in the Web UI.
 
-## Example Use-Cases
+## Example Use Cases
 
 - **Regulatory Compliance and Auditing**: Schedule regular tasks to automatically generate and store compliance reports, ensuring your organization meets audit requirements without manual intervention.
 
