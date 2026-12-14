@@ -232,7 +232,7 @@ To maintain accurate and independent ticking, irrespective of polling intervals 
 
 - **Connection Multiplexing**: Implement multiple connections to Kafka within the same application. This ensures that lengthy processing in one part of your application does not delay the execution of periodic jobs in another.
 
-- **Long-Running and Non-Blocking Jobs (LRJ/NBJ) Usage**: For scenarios where you are dealing with long-running or non-blocking jobs, it is beneficial to design your tasks so they do not block the main thread. In these cases, the work being processed is non-blocking, meaning that polling and ticking can continue at their configured intervals without being delayed by the processing times of given messages. For topics associated with such jobs, periodic jobs will also become non-blocking and will execute at a consistent and steady frequency. This approach ensures that message processing and periodic tasks can occur independently, maintaining system responsiveness and reliability.
+- **Long-Running and Non-Blocking Jobs (LRJ/NBJ) Usage**: For scenarios where you are dealing with long-running or non-blocking jobs, it is beneficial to design your tasks so they do not block the main thread. In these cases, the work being processed is non-blocking, so polling continues and the processing of one partition does not delay the ticking of other partitions. On LRJ topics, a partition does not tick while its own `#consume` or `#tick` runs, as described in [Managing Overlap in Periodic and Long-Running Jobs](#managing-overlap-in-periodic-and-long-running-jobs).
 
 ### Persistence of Periodic Jobs During Pauses
 
