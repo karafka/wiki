@@ -68,7 +68,7 @@ report.label == message #=> true
 
 ## Distinguishing Between Sync and Async Producer Errors
 
-A common use-case for labeling is distinguishing between errors that occur from synchronous versus asynchronous message production. Since both `Karafka.producer.produce_sync` and `Karafka.producer.produce_async` trigger the same `error.occurred` notification, you can use labels to differentiate between them.
+A common use case for labeling is distinguishing between errors that occur from synchronous versus asynchronous message production. Since both `Karafka.producer.produce_sync` and `Karafka.producer.produce_async` trigger the same `error.occurred` notification, you can use labels to differentiate between them.
 
 This is particularly useful when you want to handle errors differently based on the production method. For example, synchronous errors are typically handled immediately with a backtrace, while asynchronous errors might need specialized logging or retry mechanisms.
 
