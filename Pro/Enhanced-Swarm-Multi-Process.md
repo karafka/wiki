@@ -190,7 +190,7 @@ end
 When you map partitions to nodes with a hash, the routing validation also checks the following:
 
 - Each partition goes to one node only. A partition listed on two nodes, as in `swarm(nodes: { 0 => 0..2, 1 => 2..4 })`, fails with `cannot assign the same partition more than once`.
-- Only node ids from `0` to `config.swarm.nodes - 1` get partitions. Other node ids are never reached, so their partitions would not be consumed. With `config.swarm.nodes = 3`, `swarm(nodes: { 0 => [0, 1], 5 => [2, 3] })` fails with `includes unreachable nodes ids`, even though node `0` is valid. A node id outside this range with an empty list, such as `5 => []`, does not fail this check because it gets no partitions.
+- Only node ids from `0` to `config.swarm.nodes - 1` get partitions. Other node ids are never reached, so their partitions would not be consumed. With `config.swarm.nodes = 3`, `swarm(nodes: { 0 => [0, 1], 5 => [2, 3] })` fails with `includes unreachable nodes ids`, even though node `0` is valid.
 
 ## See Also
 

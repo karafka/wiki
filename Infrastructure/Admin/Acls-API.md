@@ -300,7 +300,7 @@ all_acls.each do |acl|
 end
 ```
 
-`.all`, `.describe` and `.delete` also return ACLs that Karafka cannot fully decode, for example rules on Kafka `USER` and `DELEGATION_TOKEN` resources or with the `CREATE_TOKENS` operation. Each field that Karafka cannot decode holds `:unknown`. `Karafka::Admin::Acl.new` does not accept `:unknown`, and `.create`, `.delete` and `.describe` do not accept an ACL with an `:unknown` field. Both raise `Karafka::Errors::UnsupportedCaseError`, so you cannot pass such an entry from `.all` to the examples above.
+`.all`, `.describe` and `.delete` also return ACLs that Karafka cannot fully decode, for example rules on Kafka `USER` and `DELEGATION_TOKEN` resources or with the `CREATE_TOKENS` operation. Each field that Karafka cannot decode holds `:unknown`. `Karafka::Admin::Acl.new` does not accept `:unknown`. `.create`, `.delete` and `.describe` do not accept an ACL with an `:unknown` field. In both cases, Karafka raises `Karafka::Errors::UnsupportedCaseError`. So you cannot pass such an entry from `.all` to `.delete` or `.describe`, as the first [Deleting an ACL](#deleting-an-acl) example and the [Describing ACLs](#describing-acls) example do.
 
 ## Example Use Cases and When to Use It
 

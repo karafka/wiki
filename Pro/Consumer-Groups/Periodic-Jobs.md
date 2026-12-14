@@ -201,7 +201,7 @@ Ticking relates to the scheduling of periodic jobs at regular intervals. The nua
 
 ### Managing Overlap in Periodic and Long-Running Jobs
 
-On Long-Running Jobs (LRJ) topics, Karafka does not start a periodic job for a given topic partition while a `#consume` or `#tick` of this partition runs, also with `during_pause: true`. A `#tick` that takes longer than the interval does not get more `#tick` calls started in parallel: the next one starts after it finishes and the interval has passed. However, this does not prevent an LRJ from starting while a periodic job runs, as these are non-blocking and can overlap. While this overlapping can be advantageous for independent tasks, it might cause issues for tasks sharing resources or influencing each other.
+On Long-Running Jobs (LRJ) topics, Karafka does not start a periodic job for a topic partition while a `#consume` or `#tick` of it runs. An LRJ pauses its partition while `#consume` runs. This rule also applies when you set `during_pause: true`, which otherwise runs periodic jobs on paused partitions. On LRJ topics, a `#tick` that takes longer than the interval does not get more `#tick` calls started in parallel. The next `#tick` starts after the previous one finishes and the interval has passed. This rule does not prevent an LRJ from starting while a periodic job runs, as these are non-blocking and can overlap. While this overlapping can be advantageous for independent tasks, it might cause issues for tasks sharing resources or influencing each other.
 
 To prevent concurrent executions and potential conflicts, consider using the `#synchronize` method. This feature ensures that only one job instance runs simultaneously, safeguarding against overlapping.
 
@@ -232,7 +232,7 @@ To maintain accurate and independent ticking, irrespective of polling intervals 
 
 - **Connection Multiplexing**: Implement multiple connections to Kafka within the same application. This ensures that lengthy processing in one part of your application does not delay the execution of periodic jobs in another.
 
-- **Long-Running and Non-Blocking Jobs (LRJ/NBJ) Usage**: For scenarios where you are dealing with long-running or non-blocking jobs, it is beneficial to design your tasks so they do not block the main thread. In these cases, the work being processed is non-blocking, so polling continues and the processing of one partition does not delay the ticking of other partitions. On LRJ topics, a partition does not tick while its own `#consume` or `#tick` runs, as described in [Managing Overlap in Periodic and Long-Running Jobs](#managing-overlap-in-periodic-and-long-running-jobs).
+- **Long-Running and Non-Blocking Jobs (LRJ/NBJ) Usage**: The processing of one partition does not delay the ticking of other partitions. On LRJ topics, a partition does not tick while its own `#consume` or `#tick` runs. See [Managing Overlap in Periodic and Long-Running Jobs](#managing-overlap-in-periodic-and-long-running-jobs).
 
 ### Persistence of Periodic Jobs During Pauses
 
