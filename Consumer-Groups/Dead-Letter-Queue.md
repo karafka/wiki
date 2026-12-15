@@ -360,7 +360,7 @@ The Dead Letter Queue (DLQ) topics in Karafka are Kafka topics like any other. M
 
     Setting `topic:` in `dead_letter_queue` only tells Karafka where to dispatch failed messages. It does not register that topic with [Declarative Topics](Infrastructure-Declarative-Topics). Unless you also declare the DLQ topic, as shown below, `karafka topics create` and `karafka topics migrate` will skip it.
 
-    If the DLQ topic does not exist and auto-creation is disabled on the broker, dispatch fails with an error instead of creating the topic. Production clusters often disable it. See [this FAQ entry](Basics-FAQ-Error-Handling-and-DLQ#what-will-happen-when-a-message-is-dispatched-to-a-dead-letter-queue-topic-that-does-not-exist) for the exact failure behavior.
+    If the DLQ topic does not exist and auto-creation is disabled on the broker, dispatch fails with an error instead of creating the topic. Production clusters often disable it. See [this FAQ entry](Basics-FAQ-Error-Handling-and-DLQ#what-will-happen-when-a-message-is-produced-to-a-dead-letter-queue-topic-that-does-not-exist) for the exact failure behavior.
 
     Set `config.strict_declarative_topics` to `true` to make Karafka refuse to boot when a DLQ topic has no active declarative definition. With this flag, the DLQ topic also needs its own `topic` entry in `routes.draw`. See [Strict Declarative Topics Validation](Infrastructure-Declarative-Topics#strict-declarative-topics-validation).
 
