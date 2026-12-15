@@ -4,7 +4,7 @@ When producing messages with WaterDrop, you may need to relate a delivery handle
 
 ## Importance of Labeling
 
-A label is a value you attach when producing a message. WaterDrop returns it on the delivery handle, on the delivery report, and in the `message.acknowledged`, `error.occurred`, and `message.purged` events. Labels provide the following benefits:
+A label is a value you attach when producing a message. WaterDrop returns it on the delivery handle and on the delivery report. Labels provide the following benefits:
 
 1. **Traceability**: A label links a produced message to its delivery handle and its delivery report. This lets you match each delivery result, a broker acknowledgment or a delivery error, back to the message that produced it.
 
