@@ -160,7 +160,7 @@ This feature of partial options overriding allows for flexible configuration adj
 
 Karafka marks each job as consumed using `#mark_as_consumed` after successfully processing it. This means that the same job should not be processed twice unless the process is killed before the async marking in Kafka happens.
 
-## Behaviour on Errors
+## Behavior on Errors
 
 Active Job Karafka adapter will follow the Karafka general [runtime errors handling](Consumer-Groups-Error-Handling-and-Back-Off-Policy#runtime) strategy. Upon error, the partition will be paused, a backoff will happen, and Karafka will attempt to retry the job after a specific time.
 
@@ -193,11 +193,72 @@ class KarafkaApp < Karafka::App
 end
 ```
 
-## Behaviour on Shutdown
+## Retries: `retry_on` / `discard_on`
+
+Active Job has its own retry layer on top of the Karafka one. `retry_on` catches an error and enqueues a copy of the job with a higher execution count. `discard_on` catches an error and drops the job. When one of these handlers catches the error, Karafka marks the job as consumed and continues. An error that no handler catches, or that a handler raises again, goes to the Karafka [error handling](#behavior-on-errors).
+
+By default, each `retry_on` retry is a new message in the job's topic. With the `queue:` option, the retry goes to that queue's topic, which needs its own `active_job_topic` in the routing.
+
+### Delayed Retries in OSS
+
+Delayed jobs are a Pro feature. By default, `retry_on` uses a delay: `wait` is 3 seconds. It also accepts delays such as `wait: :polynomially_longer`. In OSS, a `retry_on` with a `wait` above zero does not work as Rails describes:
+
+1. The job fails, and `retry_on` tries to enqueue a delayed copy.
+1. The Karafka adapter rejects the delayed copy with `NotImplementedError`, and the `error.occurred` event reports this error. Its message says that scheduling jobs in the future requires Karafka Pro and names the job's own error. The `NotImplementedError` has the job's own error as its `#cause`.
+1. Karafka pauses the partition and retries the original job after a backoff.
+
+The original job keeps its execution count, so the Rails attempts do not increase. With `attempts` above 1, Rails does not reach the limit and does not call the `retry_on` block. Karafka retries the job until it passes or, with a DLQ, until it moves the job to the DLQ.
+
+Rails uses this pattern in its own code, so some framework jobs go into this retry loop in OSS. The Active Storage jobs, such as `ActiveStorage::AnalyzeJob`, use `retry_on` with `wait: :polynomially_longer`. The `ApplicationJob` that Rails generates has a commented-out `retry_on ActiveRecord::Deadlocked` line. It uses the default `wait`, so if you uncomment it, your jobs behave the same way.
+
+### Retries Without Delay in OSS
+
+Set `wait: 0` and `jitter: 0`. Rails then enqueues the copy at once, and the adapter accepts it:
+
+```ruby
+class ApplicationJob < ActiveJob::Base
+  retry_on ActiveRecord::Deadlocked, wait: 0, jitter: 0, attempts: 5
+end
+```
+
+When the attempts run out, Rails raises the error again. By default, Karafka then retries the last copy until it passes. To set a limit, use one of these options:
+
+- Configure a [DLQ](#usage-with-the-dead-letter-queue) with `independent: true`. Karafka moves the job to the DLQ after `max_retries`.
+- Give `retry_on` a block. Rails calls the block instead of raising the error, and Karafka marks the job as consumed.
+
+```ruby
+class ApplicationJob < ActiveJob::Base
+  retry_on ActiveRecord::Deadlocked, wait: 0, jitter: 0, attempts: 5 do |job, error|
+    Karafka.logger.error("#{job.class} failed: #{error.message}")
+  end
+end
+```
+
+### Delayed Retries in Pro
+
+[Enhanced Active Job](Pro-Consumer-Groups-Enhanced-Active-Job#scheduled-jobs) produces delayed jobs through [Scheduled Messages](Pro-Scheduled-Messages). With it, `retry_on` with a `wait` works as Rails describes. A delayed job can run later than its `wait`, because of the Scheduled Messages [dispatch frequency](Pro-Scheduled-Messages#limitations). [Enable Scheduled Messages](Pro-Scheduled-Messages#enabling-scheduled-messages) and set `scheduled_messages_topic` in `karafka_options` for each job class that uses a delay:
+
+```ruby
+class ApplicationJob < ActiveJob::Base
+  karafka_options(
+    scheduled_messages_topic: 'scheduled_jobs_topic'
+  )
+end
+```
+
+Framework jobs do not inherit from `ApplicationJob`. For example, the Active Storage jobs inherit from `ActiveJob::Base` through `ActiveStorage::BaseJob`. To cover them, set the option on `ActiveJob::Base` after the Karafka setup, for example at the end of `karafka.rb`:
+
+```ruby
+ActiveJob::Base.karafka_options(
+  scheduled_messages_topic: 'scheduled_jobs_topic'
+)
+```
+
+## Behavior on Shutdown
 
 After the shutdown is issued, Karafka will finish processing the current job. After it is processed, will mark it as consumed and will close. Other jobs that may be buffered will not be processed and picked up after the process is started again.
 
-## Behaviour on Revocation
+## Behavior on Revocation
 
 Revocation awareness is not part of the standard Active Job adapter. We recommend you either:
 
@@ -241,11 +302,13 @@ Job.perform_later # the job will output "user_id: 1"
 
 Karafka handles CurrentAttributes by including them as part of the job serialization process before pushing them to Kafka. These attributes are then deserialized by the Active Job consumer and set back in your CurrentAttributes classes before executing the job.
 
+When the job payload has an attribute that your CurrentAttributes class does not declare, Karafka skips this attribute and sets only the declared ones. This can occur during a rolling deployment, when processes with different versions of the class produce and consume jobs. Karafka always stores the attributes of a class as a Hash. When a job payload that Karafka did not write stores them as another type, Karafka raises `Karafka::Errors::InvalidConfigurationError` and does not run the job.
+
 This approach is based on Sidekiq's approach to persisting current attributes: [Sidekiq and Request-Specific Context](https://www.mikeperham.com/2022/07/29/sidekiq-and-request-specific-context/).
 
-## ActiveJob Continuation
+## Active Job Continuation
 
-Karafka supports Rails 8.1+ Active Job Continuation feature, which allows jobs to pause and resume their execution. This is useful for long-running jobs that need to be broken down into smaller steps, enabling jobs to be interrupted and resumed across application restarts.
+Karafka supports the Rails Active Job Continuation feature, which allows jobs to pause and resume their execution. This lets you break long-running jobs into smaller steps that resume across application restarts.
 
 ### Configuration for OSS
 
@@ -288,9 +351,11 @@ end
 
 The `resume_options = { wait: 0 }` configuration ensures that continuation jobs resume immediately, bypassing the need for scheduled message support.
 
+Without this setting, a resume uses the Rails default `resume_options`, which wait 5 seconds. The adapter then raises `NotImplementedError`, and its message shows the `self.resume_options = { wait: 0 }` setting.
+
 ### Enhanced Continuation in Pro
 
-For advanced continuation capabilities including delayed resumes and partitioning within continuation jobs, consider upgrading to [Karafka Pro](Pro-Consumer-Groups-Enhanced-Active-Job#activejob-continuation). Pro supports features such as:
+For advanced continuation capabilities including delayed resumes and partitioning within continuation jobs, consider upgrading to [Karafka Pro](Pro-Consumer-Groups-Enhanced-Active-Job#active-job-continuation). Pro supports features such as:
 
 - Delayed resume times via Scheduled Messages
 - Partitioning within continuation jobs for ordered processing
@@ -299,6 +364,34 @@ For advanced continuation capabilities including delayed resumes and partitionin
 !!! note "OSS and Pro Compatibility"
 
     Active Job Continuation is available in both OSS and Pro versions. The main difference is that OSS requires immediate resumption (`wait: 0`), while Pro supports delayed resumption through the Scheduled Messages feature.
+
+## Testing
+
+The rspec-rails Active Job matchers, such as `have_enqueued_job`, and the `ActiveJob::TestHelper` assertions, such as `assert_enqueued_jobs`, need the Rails `:test` adapter. If you use them, set this adapter in `config/environments/test.rb`, so it replaces `:karafka` in the test environment:
+
+```ruby
+Rails.application.configure do
+  config.active_job.queue_adapter = :test
+end
+```
+
+To check the messages that the `:karafka` adapter produces, keep `:karafka` in the test environment and use [`karafka-testing`](Basics-Testing). The adapter produces each job with `Karafka.producer`, so `karafka.produced_messages` holds one message per job, with the queue name of the job as the topic:
+
+```ruby
+RSpec.describe ExampleJob do
+  it 'produces the job to the default topic' do
+    ExampleJob.perform_later
+
+    expect(karafka.produced_messages.size).to eq(1)
+    expect(karafka.produced_messages.first[:topic]).to eq('default')
+  end
+end
+```
+
+Two Pro cases differ (see [Enhanced Active Job](Pro-Consumer-Groups-Enhanced-Active-Job)):
+
+- A job that sets its own `:producer` in `karafka_options` produces with that producer. A variant of `Karafka.producer` still puts the job in `karafka.produced_messages`. A separate producer does not.
+- A job scheduled for a future time goes to its `scheduled_messages_topic` as a scheduled message, not to the queue name topic.
 
 ## See Also
 

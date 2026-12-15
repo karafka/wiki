@@ -33,6 +33,7 @@ You may want to assign a fully separate producer instance when:
 - Your default producer is transactional and heavy transaction usage in your code can stall the Web UI reporting. See [Web UI Transactions Support](Web-UI-Transactions) for details.
 - The Web UI should report to a different cluster or use different credentials than your application data.
 - You want the Web UI reporting to have its own delivery settings, buffers, and connection, fully isolated from your application traffic.
+- Your default producer is idempotent or transactional, and the Web UI reports trigger its fatal errors. A fatal error, such as [`Unable to reconstruct MessageSet`](Basics-FAQ-Errors-and-Troubleshooting#why-am-i-getting-an-unable-to-reconstruct-messageset-inconsistent-state-error-when-producing), applies to the whole producer, so it fails your application messages and the Web UI reports alike. How the shared producer recovers depends on its WaterDrop settings: see [Idempotence](WaterDrop-Idempotence-and-Acknowledgements#waterdrop-idempotence) and [Fatal Errors Recovery Strategy](WaterDrop-Transactions#fatal-errors-recovery-strategy).
 
 You can assign it during the Web UI configuration phase:
 
@@ -46,6 +47,10 @@ Karafka::Web.setup do |config|
 
     # Copy the kafka configuration hash
     kafka_config = karafka_app_config.kafka.dup
+    # Remove transactions (will do nothing if not configured in the first place)
+    kafka_config.delete(:'transactional.id')
+    # The Web UI data does not require idempotent delivery
+    kafka_config[:'enable.idempotence'] = false
 
     # Set the kafka configuration for the Web dedicated producer
     p_config.kafka = ::Karafka::Setup::AttributesMap.producer(kafka_config)

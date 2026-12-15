@@ -283,7 +283,8 @@ You can also use this ACL command to give all operations access for the brokers 
 
 ```shell
 ./bin/kafka-acls.sh \
-  --authorizer-properties zookeeper.connect=<ZOOKEEPER_CONNECTION_STRING> \
+  --bootstrap-server <BOOTSTRAP_SERVERS> \
+  --command-config <ADMIN_CLIENT_CONFIG_FILE> \
   --add \
   --allow-principal User:<USER_NAME> \
   --allow-host=* \
@@ -294,7 +295,7 @@ You can also use this ACL command to give all operations access for the brokers 
 
 !!! note "Run From a Client With Java and Kafka"
 
-    The above command must be run from a client machine with Java + Kafka installation, and the machine should also be able to communicate with the zookeeper nodes.
+    The above command must be run from a client machine with a Java + Kafka installation. That machine must reach the brokers, and it must authenticate as a principal that can manage ACLs. `--command-config` points to a file with the admin client properties. On a cluster that uses SASL + SSL, like MSK, this file carries the credentials used to connect.
 
 ## Heroku
 
@@ -463,6 +464,21 @@ class KarafkaApp < Karafka::App
 end
 ```
 
+### Shutdown Time Limit
+
+Heroku sends `SIGKILL` to a dyno process that is still running 30 seconds after `SIGTERM`. The default `shutdown_timeout` of 60 seconds does not fit in this limit. Lower it so that the [longest time a Karafka process needs to stop](#termination-grace-period) is below 30 seconds:
+
+```ruby
+class KarafkaApp < Karafka::App
+  setup do |config|
+    # other config options...
+
+    # 20 seconds plus up to 5 seconds of forceful shutdown cleanup and up to 1 second of log flush
+    config.shutdown_timeout = 20_000
+  end
+end
+```
+
 ### Heroku Retention Policy Impact on the Web UI
 
 Heroku's one-day default retention policy for Kafka may affect Karafka Web UI's functionality and reliability, leading to a lack of data and operational issues. The Web UI depends on continuous data flow and requires access to historical data for analytics. A one-day policy is insufficient for Web UI topics. To improve stability and reliability, we recommend configuring your Web UI topics according to our recommended defaults, which can be found [here](Web-UI-Getting-Started#manual-web-ui-topics-management).
@@ -516,9 +532,9 @@ Read the [Heroku Retention Policy Impact on the Web UI](#heroku-retention-policy
 
 ## Kubernetes
 
-Karafka can be easily deployed using Kubernetes. Since Karafka is often used for mission-critical applications that handle a high volume of messages, it is vital to ensure that the application stays healthy and responsive. Fortunately, Karafka supports liveness checks, which can be used to verify that the application is running correctly. With Kubernetes, it is easy to define liveness probes that periodically check the status of a Karafka application and restart the container if necessary. By using Kubernetes to deploy Karafka and configuring liveness probes, you can ensure that their mission-critical applications stay up and running, even in the face of unexpected failures.
+Karafka can be easily deployed using Kubernetes. Since Karafka is often used for mission-critical applications that handle a high volume of messages, it is vital to ensure that the application stays healthy and responsive. Fortunately, Karafka supports liveness and readiness checks, which can be used to verify that the application is running correctly and ready to consume. With Kubernetes, it is easy to define liveness probes that periodically check the status of a Karafka application and restart the container if necessary. By using Kubernetes to deploy Karafka and configuring liveness probes, you can ensure that their mission-critical applications stay up and running, even in the face of unexpected failures.
 
-### Basic deployment spec
+### Basic Deployment Spec
 
 Below you can find the basic deployment spec for a Karafka consumer process:
 
@@ -595,6 +611,26 @@ class KarafkaApp < Karafka::App
     }
   end
 end
+```
+
+### Termination Grace Period
+
+Kubernetes sends `SIGTERM` to the container and, when the pod is still running after `terminationGracePeriodSeconds`, kills it with `SIGKILL`. This value defaults to 30 seconds, which is shorter than the default `shutdown_timeout` of 60 seconds. With the defaults, Kubernetes can kill a Karafka process before it finishes its graceful shutdown or runs its [forceful shutdown](Infrastructure-Signals-and-States#forceful-shutdown).
+
+Set `terminationGracePeriodSeconds` above the longest time a Karafka process needs to stop:
+
+- A regular process: `shutdown_timeout` plus up to 5 seconds of the forceful shutdown cleanup (`forceful_shutdown_wait`) and up to 1 second of the log flush (`forceful_flush_timeout`), 66 seconds with the defaults.
+- A [Swarm](Infrastructure-Swarm-Multi-Process#behavior-on-shutdown) supervisor: `shutdown_timeout` plus 15 seconds before it kills the nodes still running, 75 seconds with the defaults.
+
+```yml
+spec:
+  template:
+    spec:
+      terminationGracePeriodSeconds: 90
+      containers:
+        - name: app-name
+          image: app-docker-image
+          command: ["bundle", "exec", "karafka", "server"]
 ```
 
 ### Liveness
@@ -780,7 +816,7 @@ To integrate the `SwarmLivenessListener` into your Karafka application, follow t
 
 By using the `SwarmLivenessListener`, you use a tool crafted explicitly for the complexities of Swarm Mode, ensuring that Kubernetes accurately reflects the health of your distributed Karafka application, thus safeguarding against premature process restarts and enhancing overall system reliability.
 
-#### Additional processes inside the same pod
+#### Additional Processes Inside the Same Pod
 
 The Liveness listener is configured to associate itself only with a running `karafka server` process in your container. This implies that if you intend to run a separate process like `rails console` within an active container, the listener will **not** attempt to associate with a port already in use.
 
@@ -789,6 +825,107 @@ require 'karafka/instrumentation/vendors/kubernetes/liveness_listener'
 
 listener = ::Karafka::Instrumentation::Vendors::Kubernetes::LivenessListener.new(
   # config goes here...
+)
+
+Karafka.monitor.subscribe(listener)
+```
+
+### Readiness
+
+The liveness listener tells Kubernetes when to restart a container. The readiness listener tells Kubernetes when a pod is ready for work. Use `ReadinessListener` for a `startupProbe` and a `readinessProbe`, and keep `LivenessListener` for the `livenessProbe`.
+
+The readiness listener reports the process as ready when both of these conditions are true:
+
+- Every active subscription group has started to poll (emitted at least one `connection.listener.fetch_loop` event).
+- The process is not quieting, quiet, stopping, stopped or terminated.
+
+After all subscription groups have polled once, a later rebalance does not make the process not-ready again. Karafka checks the second condition each time Kubernetes calls the probe. When the process starts to quiet or shut down, the probe reports not-ready, so Kubernetes can remove the pod from the Service endpoints before the process exits.
+
+If Karafka cannot determine the active subscription groups yet, one polled subscription group is enough for the first condition.
+
+Like the liveness listener, the readiness listener responds with:
+
+- `200` - The process is ready, with detailed JSON status information.
+- `500` - The process is not ready yet, or it is quieting or shutting down.
+
+!!! warning "`ReadinessListener` Does Not Support Swarm Mode"
+
+    Do not use `ReadinessListener` in Swarm Mode. The swarm supervisor never enters the running state, so the listener does not start its server there. Each forked node runs its own Karafka server, so each node tries to start its own readiness server on the same port. Karafka does not provide a readiness listener for Swarm Mode.
+
+The default port of the readiness listener is `3001`, one above the liveness listener default of `3000`, so you can subscribe both listeners without a port collision. When you embed Karafka in a web server process such as Puma, use a port that is different from Puma and from the liveness listener.
+
+1. Put the following code at the end of your `karafka.rb` file:
+
+    ```ruby
+    require 'karafka/instrumentation/vendors/kubernetes/liveness_listener'
+    require 'karafka/instrumentation/vendors/kubernetes/readiness_listener'
+
+    Karafka.monitor.subscribe(
+      ::Karafka::Instrumentation::Vendors::Kubernetes::LivenessListener.new(port: 3000)
+    )
+
+    Karafka.monitor.subscribe(
+      ::Karafka::Instrumentation::Vendors::Kubernetes::ReadinessListener.new(port: 3001)
+    )
+    ```
+
+1. Point the `startupProbe` and the `readinessProbe` at the readiness port and the `livenessProbe` at the liveness port:
+
+    ```yaml
+    startupProbe:
+      httpGet:
+        path: /
+        port: 3001
+      periodSeconds: 5
+      failureThreshold: 30
+    readinessProbe:
+      httpGet:
+        path: /
+        port: 3001
+      periodSeconds: 10
+      timeoutSeconds: 5
+    livenessProbe:
+      httpGet:
+        path: /
+        port: 3000
+      initialDelaySeconds: 30
+      periodSeconds: 10
+      timeoutSeconds: 5
+    ```
+
+The readiness response adds three fields to the base response: `ready`, `polled_subscription_groups` (the number of subscription groups that have polled) and `expected_subscription_groups` (the number of active subscription groups, or `null` when Karafka cannot determine it yet):
+
+```json
+{
+  "status": "healthy",
+  "timestamp": 1717251446,
+  "port": 3001,
+  "process_id": 12345,
+  "ready": true,
+  "polled_subscription_groups": 2,
+  "expected_subscription_groups": 2
+}
+```
+
+### Client Read Timeout
+
+`LivenessListener`, `SwarmLivenessListener` and `ReadinessListener` accept the `client_read_timeout` option. It sets the time in milliseconds that the listener waits for a client to send the HTTP request line. The default is `5_000` (5 seconds).
+
+The listener answers probes one at a time. It closes the connection without a response when the client:
+
+- does not send a full request line within `client_read_timeout`,
+- sends a request line longer than 8 KB,
+- disconnects.
+
+Because of this, an idle connection delays the probes that come after it by up to `client_read_timeout`.
+
+```ruby
+require 'karafka/instrumentation/vendors/kubernetes/liveness_listener'
+
+listener = ::Karafka::Instrumentation::Vendors::Kubernetes::LivenessListener.new(
+  port: 3000,
+  # Close connections that send no request line within 2 seconds
+  client_read_timeout: 2_000
 )
 
 Karafka.monitor.subscribe(listener)

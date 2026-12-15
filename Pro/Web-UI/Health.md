@@ -1,6 +1,16 @@
-The health views of the Web UI display the current status of all the running Karafka instances aggregated on a per-consumer-group basis. Those views allow users to monitor the health of their messages consumption and troubleshoot any issues that may arise including issues related to hanging transactions (LSO issues). It also allows quick identification of performance bottlenecks and can help with capacity planning.
+The health views of the Web UI display the status of your consumer groups: as the running Karafka processes report it, and as Kafka stores it for every consumer group in the cluster. Those views allow users to monitor the health of their messages consumption and troubleshoot any issues that may arise including issues related to hanging transactions (LSO issues). It also allows quick identification of performance bottlenecks and can help with capacity planning.
 
-![karafka web ui](https://karafka.io/assets/misc/printscreens/web-ui/pro-health.png)
+The Health section has three tabs:
+
+- **Topics**: the consumer groups and topics that your Karafka processes report, with drill-down to partitions.
+- **Cluster Lags**: lags as Kafka stores them, independent of the consumer processes. See [Cluster Lags](#cluster-lags).
+- **Consumer Groups**: every consumer group in the cluster. See [Consumer Groups](#consumer-groups).
+
+The **Trend** column of the Topics tab shows how much the **Total lag** of a topic changed. It compares the two latest statistics emissions of the consumer processes. The consumer processes emit statistics every `statistics.interval.ms` (5 seconds by default), so Trend does not cover a longer time window. A green badge means the lag decreased, yellow means it increased, and grey means the consumer processes reported no change. Partitions of [transactional consumers](Pro-Consumer-Groups-Transactions) report no change, so their lag counts in Total lag but not in Trend.
+
+<p align="center">
+  <img src="https://karafka.io/assets/misc/printscreens/web-ui/pro-health.png" alt="Karafka Web UI health view"/>
+</p>
 
 ## Per-Topic Aggregation
 
@@ -53,7 +63,7 @@ end
 
 ## Static Membership Identification
 
-When using Kafka's static membership feature (`group.instance.id`), the Web UI displays the static membership ID for each subscription group in consumer reports. This identifier appears in both the subscription views and the Health Overview, making it easier to identify specific consumer instances.
+When using Kafka's static membership feature (`group.instance.id`), the Web UI displays the static membership ID for each subscription group in consumer reports. This identifier appears in the consumer Subscriptions and Memberships tabs and next to the process in the Overview tab of each topic under **Health → Topics**.
 
 Static membership IDs are particularly useful for:
 
@@ -88,7 +98,9 @@ Karafka's Web UI has visual cues to indicate potential problems concerning the L
     - **Web UI Indication**: The partition will be highlighted in yellow.
     - **LSO State**: "at_risk"
 
-    ![karafka web ui LSO warning](https://karafka.io/assets/misc/printscreens/web-ui/pro-health-lso1.png)
+    <p align="center">
+      <img src="https://karafka.io/assets/misc/printscreens/web-ui/pro-health-lso1.png" alt="Karafka Web UI LSO At Risk state"/>
+    </p>
 
 1. **Stopped (Red Highlight)**
 
@@ -96,7 +108,9 @@ Karafka's Web UI has visual cues to indicate potential problems concerning the L
     - **Web UI Indication**: The partition will be highlighted in red, emphasizing that it is stopped.
     - **LSO State**: "stopped".
 
-    ![karafka web ui LSO error](https://karafka.io/assets/misc/printscreens/web-ui/pro-health-lso2.png)
+    <p align="center">
+      <img src="https://karafka.io/assets/misc/printscreens/web-ui/pro-health-lso2.png" alt="Karafka Web UI LSO Stopped state"/>
+    </p>
 
 These visual indicators allow immediate awareness of potential problems, ensuring quick identification and action.
 
@@ -117,20 +131,32 @@ This feature is handy in environments where:
 
 Focusing on the lag data directly from Kafka lets you gain insights into system performance and potential bottlenecks without relying solely on consumer process metrics.
 
-![karafka web ui cluster lags](https://karafka.io/assets/misc/printscreens/web-ui/pro-health-cluster-lags.png)
+<p align="center">
+  <img src="https://karafka.io/assets/misc/printscreens/web-ui/pro-health-cluster-lags.png" alt="Karafka Web UI cluster lags"/>
+</p>
 
 !!! warning "Lag Reporting Limitation for Paused Partitions"
 
-    When consumer partitions are paused, there is a known limitation in how lag information is reported in the Web UI (except for Cluster Lags). The lag data for paused partitions comes from consumer processes, and librdkafka does not refresh metadata for paused partitions. This means the lag value will remain static until the partition is resumed, even if new messages are being produced to that partition.
+    The Topics tab and other views built on consumer process reports show consumer-reported lag. By default, the lag of a paused partition in these views stays frozen until the partition resumes, even when your producers write new messages to it.
 
     **Important Notes:**
 
-    - **Consumer-reported lags** (visible in consumer views) will not grow for paused partitions
-    - **Cluster Lags** will continue to update correctly, as they reflect lag "as Kafka sees it" independent of consumer state
-    - This is a known limitation that will be mitigated in future versions of the Web UI
+    - **Cluster Lags** continue to update correctly, as they reflect lag "as Kafka sees it" independent of consumer state
+    - Karafka Pro refreshes the lag of long-paused partitions with [Lag Compensation](Pro-Consumer-Groups-Lag-Compensation). It is off by default: `config.internal.statistics.consumer_groups.lag_compensation.interval` is `0`. A value above `0` enables it and sets how often, in milliseconds, Karafka refreshes these lags at most
     - Remember that Web UI is designed for operational monitoring, not as an analytical platform like Datadog
 
-    For accurate lag information during consumer pauses, rely on the Cluster Lags view, which always reflects the true state from Kafka's perspective.
+## Consumer Groups
+
+The Consumer Groups tab lists every consumer group in the cluster with its state, as Kafka reports it. This includes groups that the Web UI does not track: groups of other applications, groups of applications that are down, and leftover `empty` groups. The Cluster Lags view links each consumer group to its page.
+
+A consumer group page has four tabs:
+
+- **Overview**: state, protocol, partition assignor and coordinator.
+- **Members**: member ID, client ID, host, static membership ID and assignment of each member. A member that runs in a Karafka process reporting to the Web UI links to that process. For `consumer` protocol ([KIP-848](Kafka-New-Rebalance-Protocol)) groups, the tab also has a Target assignment column with the partitions each member moves to during a rebalance.
+- **Topics**: total, maximum and average lag of each topic for which the group has committed offsets, with the Delete Offsets action.
+- **Committed Offsets**: committed offset and lag of each partition.
+
+The Delete Offsets action deletes the committed offsets of the group for one topic, after a confirmation. The deletion cannot be undone, so the `#delete_offsets?` policy of `ui.policies.consumer_groups` denies it by default. See [Consumer Groups Policies](Pro-Web-UI-Policies#consumer-groups-policies) for how to allow it.
 
 ## See Also
 

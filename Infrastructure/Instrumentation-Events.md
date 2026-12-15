@@ -35,9 +35,11 @@ Below is a list of the instrumentation events available in Karafka. Depending on
 ### Client Events
 
 - `client.events_poll`
+- `client.offsets.committed`
 - `client.pause`
 - `client.reset`
 - `client.resume`
+- `client.topics.unknown`
 
 ### Connection Events
 
@@ -49,6 +51,7 @@ Below is a list of the instrumentation events available in Karafka. Depending on
 - `connection.listener.quiet`
 - `connection.listener.quieting`
 - `connection.listener.running`
+- `connection.listener.shutdown.skipped`
 - `connection.listener.starting`
 - `connection.listener.stopped`
 - `connection.listener.stopping`
@@ -91,6 +94,7 @@ Below is a list of the instrumentation events available in Karafka. Depending on
 
 ### Filtering Events
 
+- `filtering.expired`
 - `filtering.seek`
 - `filtering.throttled`
 

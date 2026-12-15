@@ -207,7 +207,7 @@ This page exists because of our commitment to security, compliance, and transpar
       4.3.3
     </td>
     <td>
-      <a rel="nofollow noopener noreferrer" href="https://github.com/tailwindlabs/tailwindcss/blob/next/LICENSE">MIT</a>
+      <a rel="nofollow noopener noreferrer" href="https://github.com/tailwindlabs/tailwindcss/blob/main/LICENSE">MIT</a>
     </td>
     <td>Tailwind Labs, Inc.</td>
   </tr>
@@ -230,7 +230,7 @@ This page exists because of our commitment to security, compliance, and transpar
       daisyUI
     </td>
     <td>
-      5.7.44
+      5.7.50
     </td>
     <td>
       <a rel="nofollow noopener noreferrer" href="https://github.com/saadeghi/daisyui/blob/master/LICENSE">MIT</a>
@@ -394,6 +394,36 @@ This page exists because of our commitment to security, compliance, and transpar
     </td>
     <td>Jim Weirich</td>
   </tr>
+  <tr>
+    <td>
+      json
+    </td>
+    <td>
+      All
+    </td>
+    <td>
+      <a rel="nofollow noopener noreferrer" href="https://github.com/ruby/json/blob/master/COPYING">Ruby</a>
+      or
+      <a rel="nofollow noopener noreferrer" href="https://github.com/ruby/json/blob/master/BSDL">BSD-2-Clause</a>;
+      vendored C files under MIT and BSL-1.0 (see
+      <a rel="nofollow noopener noreferrer" href="https://github.com/ruby/json/blob/master/LEGAL">LEGAL</a>)
+    </td>
+    <td>Florian Frank</td>
+  </tr>
+  <tr>
+    <td>
+      logger
+    </td>
+    <td>
+      All
+    </td>
+    <td>
+      <a rel="nofollow noopener noreferrer" href="https://github.com/ruby/logger/blob/master/COPYING">Ruby</a>
+      or
+      <a rel="nofollow noopener noreferrer" href="https://github.com/ruby/logger/blob/master/BSDL">BSD-2-Clause</a>
+    </td>
+    <td>Yukihiro Matsumoto</td>
+  </tr>
 </tbody>
 </table>
 
@@ -413,7 +443,7 @@ This page exists because of our commitment to security, compliance, and transpar
     <td>
       librdkafka
     </td>
-    <td>2.15.1</td>
+    <td>2.16.0</td>
     <td>
       <a rel="nofollow noopener noreferrer" href="https://github.com/confluentinc/librdkafka/blob/master/LICENSE">BSD-2-Clause</a>
     </td>
@@ -582,8 +612,53 @@ This page exists because of our commitment to security, compliance, and transpar
   </tr>
 
   <tr>
+    <td>
+      LZ4 (including xxHash)
+    </td>
+    <td>
+      1.9.4
+    </td>
+    <td>
+      <a rel="nofollow noopener noreferrer" href="https://github.com/confluentinc/librdkafka/blob/master/LICENSE.lz4">BSD-2-Clause</a>
+    </td>
+    <td>
+      Yann Collet
+    </td>
+  </tr>
+
+  <tr>
+    <td>
+      nanopb
+    </td>
+    <td>
+      0.4.8-dev
+    </td>
+    <td>
+      <a rel="nofollow noopener noreferrer" href="https://github.com/confluentinc/librdkafka/blob/master/LICENSE.nanopb">Zlib</a>
+    </td>
+    <td>
+      Petteri Aimonen
+    </td>
+  </tr>
+
+  <tr>
+    <td>
+      opentelemetry-proto
+    </td>
+    <td>
+      N/A (upstream commit 81a296f)
+    </td>
+    <td>
+      <a rel="nofollow noopener noreferrer" href="https://github.com/confluentinc/librdkafka/blob/master/LICENSE.opentelemetry">Apache-2.0</a>
+    </td>
+    <td>
+      OpenTelemetry Authors
+    </td>
+  </tr>
+
+  <tr>
     <td>OpenSSL</td>
-    <td>3.5.8</td>
+    <td>3.5.10</td>
     <td><a rel="nofollow noopener noreferrer" href="https://github.com/openssl/openssl/blob/master/LICENSE.txt">Apache-2.0</a></td>
     <td>The OpenSSL Project</td>
   </tr>
@@ -597,7 +672,7 @@ This page exists because of our commitment to security, compliance, and transpar
 
   <tr>
     <td>MIT Kerberos (krb5)</td>
-    <td>1.22.2</td>
+    <td>1.22.3</td>
     <td><a rel="nofollow noopener noreferrer" href="https://github.com/krb5/krb5/blob/master/NOTICE">MIT</a></td>
     <td>
       Massachusetts Institute of Technology
@@ -606,14 +681,14 @@ This page exists because of our commitment to security, compliance, and transpar
 
   <tr>
     <td>zlib</td>
-    <td>1.3.2</td>
+    <td>1.4</td>
     <td><a rel="nofollow noopener noreferrer" href="https://github.com/madler/zlib/blob/master/LICENSE">Zlib</a></td>
     <td>Jean-loup Gailly and Mark Adler</td>
   </tr>
 
   <tr>
     <td>Zstandard (zstd)</td>
-    <td>1.5.7</td>
+    <td>1.6.0</td>
     <td><a rel="nofollow noopener noreferrer" href="https://github.com/facebook/zstd/blob/dev/LICENSE">BSD-3-Clause OR GPL-2.0</a></td>
     <td>Meta Platforms, Inc. and affiliates</td>
   </tr>

@@ -1,4 +1,4 @@
-Karafka uses a simple monitor with an API compatible with `dry-monitor` and `ActiveSupport::Notifications` to which you can easily hook up with your listeners. You can use it to develop your monitoring and logging systems (for example, NewRelic) or perform additional operations during certain phases of the Karafka framework lifecycle.
+Karafka uses a simple monitor with an API compatible with `dry-monitor` and `ActiveSupport::Notifications` to which you can easily hook up with your listeners. You can use it to develop your monitoring and logging systems or perform additional operations during certain phases of the Karafka framework lifecycle.
 
 The framework itself always subscribes a couple of internal listeners (for example `Instrumentation::CriticalErrorsListener` and `Instrumentation::AssignmentsTracker`). On top of those, the generated `karafka.rb` template wires up the Karafka logger listener (```Karafka::Instrumentation::LoggerListener```) for you by convention - it is not subscribed automatically by the framework itself. It is based on a standard [Ruby logger](https://ruby-doc.org/stdlib-3.1.2/libdoc/logger/rdoc/Logger.html) or Ruby on Rails logger when used with Rails. You can find it in your `karafka.rb` file:
 
@@ -283,7 +283,7 @@ end
 
 `librdkafka` updates watermark offsets and consumer lag only from fetch responses. A paused partition does **not** fetch, so once it has stayed paused for a while, its watermark offset and `consumer_lag` values stop changing in `statistics.emitted` and remain frozen for as long as the pause lasts. The growing `consumer_lag_fd` freeze duration described above makes this visible. Any dashboard, alert, or Web UI view built on those values then shows stale lag for the paused partition, even though the partition may be falling further behind.
 
-Karafka Pro can compensate for this. When enabled, it periodically refreshes the watermark offsets and lags of long-paused partitions through the running consumer connection (a single batched `ListOffsets` query) and overlays the refreshed values onto the emitted statistics, so long-paused partitions report an accurate, moving lag.
+Karafka Pro can compensate for this. When enabled, it periodically refreshes the watermark offsets and lags of long-paused partitions through the running consumer connection and overlays the refreshed values onto the emitted statistics, so long-paused partitions report an accurate, moving lag.
 
 The feature is disabled by default and controlled by two internal settings:
 
@@ -324,9 +324,53 @@ end
 
 When a partition resumes, the refreshing stops, but the last compensated values are kept until the post-resume `librdkafka` fetches catch up. This hands over to the live statistics only once the fresh fetch values are available, instead of the emitted lag snapping back to the frozen pre-resume value in the meantime. The kept values are dropped in bulk on the next rebalance.
 
-!!! warning "Compensated Lag Can Overstate `read_committed` Lag During a Transaction"
+## Tracking Offset Commits
 
-    The refresh uses the batched `ListOffsets` API, which resolves the end offset to the high watermark regardless of the consumer isolation level. While a transaction is in flight on a paused partition, the compensated lag can transiently overstate the `read_committed` lag by the number of uncommitted messages. It self-corrects once the transaction resolves. Non-transactional topics are unaffected.
+Karafka publishes each successful offset commit, sync and async, as the `client.offsets.committed` event. Failed commits go to `error.occurred` instead, except the results that Karafka handles itself, such as `no_offset` or a commit after the assignment was lost. See [Offset Commit Errors](Consumer-Groups-Error-Handling-and-Back-Off-Policy#offset-commit-errors).
+
+The event payload includes:
+
+<table>
+  <tr>
+    <th>Key</th>
+    <th>Description</th>
+  </tr>
+  <tr>
+    <td><code>:tpl</code></td>
+    <td>An <code>Rdkafka::Consumer::TopicPartitionList</code> with every partition assigned to the client and the offset this commit committed for it.</td>
+  </tr>
+  <tr>
+    <td><code>:client_id</code></td>
+    <td>ID of the client that committed the offsets.</td>
+  </tr>
+  <tr>
+    <td><code>:subscription_group_id</code>, <code>:subscription_group</code></td>
+    <td>The subscription group of the client and its ID.</td>
+  </tr>
+  <tr>
+    <td><code>:consumer_group_id</code>, <code>:consumer_group</code></td>
+    <td>The consumer group of the client and its ID.</td>
+  </tr>
+  <tr>
+    <td><code>:group_id</code>, <code>:group</code></td>
+    <td>Duplicate <code>:consumer_group_id</code> and <code>:consumer_group</code>.</td>
+  </tr>
+</table>
+
+A partition with nothing committed in this commit has a `nil` offset. A committed offset is the offset of the next message to consume.
+
+```ruby
+Karafka.monitor.subscribe('client.offsets.committed') do |event|
+  event[:tpl].to_h.each do |topic, partitions|
+    Array(partitions).each do |partition|
+      # Nothing was committed for this partition in this commit
+      next if partition.offset.nil?
+
+      puts "#{event[:consumer_group_id]} #{topic}/#{partition.partition}: #{partition.offset}"
+    end
+  end
+end
+```
 
 ## Web UI monitoring and error tracking
 
@@ -345,7 +389,9 @@ You can read more about its features [here](Web-UI-Features), and the installati
 
 Karafka's integration with [AppSignal](https://www.appsignal.com/) offers comprehensive support for error reporting and performance monitoring, making it a solution for monitoring your Kafka-based applications.
 
-![Example Karafka AppSignal dashboard](https://karafka.io/assets/misc/printscreens/karafka_appsignal_dashboard_example.png)
+<p align="center">
+  <img src="https://karafka.io/assets/misc/printscreens/karafka_appsignal_dashboard_example.png" alt="Example Karafka AppSignal dashboard"/>
+</p>
 
 The Karafka AppSignal integration provides an extensive set of metrics with both per-topic and per-partition resolution. This granularity allows you to drill down into specific aspects of your Kafka processing pipeline.
 
@@ -390,7 +436,9 @@ Karafka.producer.monitor.subscribe(appsignal_errors_listener)
 # setup the metrics listener here if you want
 ```
 
-![Example Karafka AppSignal Errors dashboard](https://karafka.io/assets/misc/printscreens/karafka_appsignal_dashboard_errors_example.png)
+<p align="center">
+  <img src="https://karafka.io/assets/misc/printscreens/karafka_appsignal_dashboard_errors_example.png" alt="Example Karafka AppSignal Errors dashboard"/>
+</p>
 
 ### Metrics Instrumentation
 
@@ -430,19 +478,19 @@ end
 
 ## Datadog and StatsD integration
 
-!!! info "Two DataDog Integration Options Available"
+!!! info "Two Datadog Integration Options Available"
 
-    Karafka offers two DataDog integration options: a native Karafka-maintained instrumentation (documented below) and DataDog's own Ruby APM integration. **You cannot use both simultaneously as they may conflict with each other.** The native Karafka integration provides Kafka-specific metrics and is maintained by us to ensure timely updates and compatibility with new Karafka releases, independent of DataDog's release cycles. DataDog's APM offers broader Ruby application monitoring. Choose the one that best fits your monitoring needs.
+    Karafka offers two Datadog integration options: a native Karafka-maintained instrumentation (documented below) and Datadog's own Ruby APM integration. **Do not trace consumer jobs with both:** the Karafka Datadog `LoggerListener` conflicts with dd-trace-rb's Karafka integration (see [Datadog Ruby APM Integration](#datadog-ruby-apm-integration)). The native Karafka integration provides Kafka-specific metrics and we maintain it for compatibility with new Karafka releases, independent of Datadog's release cycles. Datadog's APM offers broader Ruby application monitoring.
 
 !!! note "Enable WaterDrop Instrumentation Separately"
 
-    WaterDrop has a separate instrumentation layer that you need to enable if you want to monitor both the consumption and production of messages. Go [here](https://github.com/karafka/waterdrop#datadog-and-statsd-integration) for more details.
+    WaterDrop has a separate instrumentation layer that you need to enable if you want to monitor both the consumption and production of messages. See [WaterDrop Datadog and StatsD Integration](WaterDrop-Monitoring-and-Logging#datadog-and-statsd-integration) for more details.
 
 !!! info "Default Instrumentation Reporting Can Be Extensive"
 
     The default Datadog MetricsListener provides comprehensive metrics coverage, reporting rdkafka statistics, consumer events, worker metrics, and errors. While excellent for development and initial production monitoring, this can significantly increase Datadog costs in high-throughput environments. We recommend revisiting your instrumentation setup before deploying to production at scale. See the [Reducing Datadog Metrics to Lower Costs](#reducing-datadog-metrics-to-lower-costs) section below for guidance on customizing the listener to report only the metrics you need.
 
-### Karafka Native DataDog Integration
+### Karafka Native Datadog Integration
 
 Karafka comes with (optional) full Datadog and StatsD integration that you can use. To use it:
 
@@ -471,7 +519,9 @@ Karafka.monitor.subscribe(dd_listener)
 
 You can also find [here](https://github.com/karafka/karafka/blob/master/lib/karafka/instrumentation/vendors/datadog/dashboard.json) a ready-to-import Datadog dashboard configuration file that you can use to monitor your consumers.
 
-![Example Karafka DD dashboard](https://karafka.io/assets/misc/printscreens/karafka_dd_dashboard_example.png)
+<p align="center">
+  <img src="https://karafka.io/assets/misc/printscreens/karafka_dd_dashboard_example.png" alt="Example Karafka Datadog dashboard"/>
+</p>
 
 #### Extending Datadog Metrics with Custom Tags
 
@@ -632,8 +682,8 @@ end
 If you are interested in tracing your consumers' work with Datadog, you can use our Datadog logger listener:
 
 ```ruby
-# you need to add ddtrace to your Gemfile
-require 'ddtrace'
+# you need to add datadog to your Gemfile
+require 'datadog'
 require 'karafka/instrumentation/vendors/datadog/logger_listener'
 
 # Initialize the listener
@@ -645,7 +695,11 @@ end
 Karafka.monitor.subscribe(dd_logger_listener) if %w[staging production].include?(Rails.env)
 ```
 
-![Example Karafka DD dashboard](https://karafka.io/assets/misc/printscreens/karafka_dd_tracing.png)
+Do not use this listener together with dd-trace-rb's Karafka integration. See [Datadog Ruby APM Integration](#datadog-ruby-apm-integration).
+
+<p align="center">
+  <img src="https://karafka.io/assets/misc/printscreens/karafka_dd_tracing.png" alt="Example Karafka consumer trace in Datadog"/>
+</p>
 
 Tracing capabilities were added by [Bruno Martins](https://github.com/bruno-b-martins).
 
@@ -728,21 +782,85 @@ In these methods, the `#on_message_acknowledged` is responsible for finalizing t
 
 By using these mechanisms, you can maintain a continuous trace from the point of message consumption to its final acknowledgment in the production process, providing a comprehensive view of your data's lifecycle within the distributed system.
 
-### DataDog Ruby APM Integration
+### Datadog Ruby APM Integration
 
-DataDog also provides their own Ruby APM integration that can automatically instrument Karafka applications.
+Datadog also provides its own Ruby APM integration, dd-trace-rb, which can automatically instrument Karafka applications. `require 'datadog/auto_instrument'` alone enables its Karafka integration.
 
-This integration offers broader Ruby application monitoring capabilities beyond just Kafka metrics. However, since this instrumentation is maintained by DataDog, we do not control its release cycles or compatibility updates with new Karafka versions.
+This integration offers broader Ruby application monitoring capabilities beyond Kafka metrics. However, since Datadog maintains this instrumentation, we do not control its release cycles or compatibility updates with new Karafka versions.
 
-For setup instructions and configuration details, refer to the [DataDog Ruby APM documentation](https://docs.datadoghq.com/tracing/setup_overview/setup/ruby/).
+For setup instructions and configuration details, refer to the [Datadog Ruby APM documentation](https://docs.datadoghq.com/tracing/trace_collection/dd_libraries/ruby/).
 
-!!! warning "Do Not Use Both Integrations Simultaneously"
+!!! warning "Do Not Trace Consumer Jobs With Both Integrations"
 
-    Do not use this integration alongside the native Karafka DataDog integration as they may conflict with each other. Choose the one that best fits your monitoring needs.
+    dd-trace-rb's Karafka integration and the Karafka Datadog `LoggerListener` both trace consumer jobs, so each job gets duplicate spans. Use only one of them. The `MetricsListener` reports metrics only and does not conflict with dd-trace-rb.
+
+    When dd-trace-rb's Karafka integration is active, the `LoggerListener` logs this warning once through `Karafka.logger`, at `warn` level, on the first job it processes:
+
+    ```text
+    dd-trace-rb Karafka integration is active together with the Karafka Datadog LoggerListener. Both trace consumer jobs, which duplicates spans. Use only one of them.
+    ```
+
+## New Relic Metrics
+
+Karafka includes a New Relic metrics listener that publishes consumer, worker and librdkafka metrics as New Relic custom metrics with `NewRelic::Agent.record_metric`. The New Relic agent aggregates each metric (min, max, average and count) over its reporting interval.
+
+The listener requires the `newrelic_rpm` gem with a configured agent. Karafka does not load it by default:
+
+```ruby
+# First configure your app in karafka.rb
+class KarafkaApp < Karafka::App
+  setup do |config|
+    # setup goes here...
+  end
+end
+
+# require the New Relic metrics listener as it is not loaded by default
+require 'karafka/instrumentation/vendors/new_relic/metrics_listener'
+
+# Subscribe with your listener to Karafka and you should be ready to go!
+Karafka.monitor.subscribe(
+  Karafka::Instrumentation::Vendors::NewRelic::MetricsListener.new
+)
+```
+
+The listener publishes all metrics under `Custom/{namespace}/`, with `karafka` as the default namespace. To use a different namespace, set it in the setup block:
+
+```ruby
+Karafka.monitor.subscribe(
+  Karafka::Instrumentation::Vendors::NewRelic::MetricsListener.new do |config|
+    config.namespace = 'my_app'
+  end
+)
+```
+
+You can query the metrics with the New Relic metric timeslice API or use them in custom dashboard widgets. For the full list of published metrics and their names, see the [listener source code](https://github.com/karafka/karafka/blob/master/lib/karafka/instrumentation/vendors/new_relic/metrics_listener.rb).
+
+!!! note "Context Is Part of the Metric Name"
+
+    New Relic custom metrics do not support tags. The listener puts the context (consumer group, topic, partition and broker) into the metric name. For example, the stored consumer lag of partition `0` of the `orders` topic in the `app` consumer group is `Custom/karafka/consumer.lags.app.orders.0`.
+
+### Customizing librdkafka Statistics Metrics
+
+The `rd_kafka_metrics` setting holds the librdkafka statistics that the listener publishes on each `statistics.emitted` event. Metrics with the `_d` suffix in their statistics key (for example `rxmsgs_d`) are deltas that Karafka computes, not raw librdkafka values. To publish only the metrics you need, provide your own list:
+
+```ruby
+Karafka.monitor.subscribe(
+  Karafka::Instrumentation::Vendors::NewRelic::MetricsListener.new do |config|
+    # Only report the stored consumer lag per topic partition
+    config.rd_kafka_metrics = [
+      Karafka::Instrumentation::Vendors::NewRelic::MetricsListener::RdKafkaMetric.new(
+        :topics, 'consumer.lags', 'consumer_lag_stored'
+      )
+    ]
+  end
+)
+```
+
+Each `RdKafkaMetric` takes a scope (`:root`, `:brokers` or `:topics`), the metric name and the location of the value in the statistics. As with the [Datadog listener](#disabling-specific-event-handlers), you can subclass the listener and override its `#on_*` methods to stop publishing metrics of a given event.
 
 ## Kubernetes
 
-Kubernetes is an open-source platform for automating the deployment and management of containerized applications. For integrating Karafka with Kubernetes, including liveness probe setup, detailed guidance is provided in the [Deployment section](Infrastructure-Deployment#kubernetes).
+Kubernetes is an open-source platform for automating the deployment and management of containerized applications. For integrating Karafka with Kubernetes, including liveness and readiness probe setup, detailed guidance is provided in the [Deployment section](Infrastructure-Deployment#kubernetes).
 
 ## OpenTelemetry
 
@@ -750,9 +868,9 @@ Kubernetes is an open-source platform for automating the deployment and manageme
 
     WaterDrop has a separate instrumentation layer that you need to enable if you want to monitor both the consumption and production of messages. You can use the same approach as Karafka and WaterDrop share the same core monitoring library.
 
-OpenTelemetry does not support async tracing in the same way that Datadog does. Therefore it is impossible to create a tracer that will accept reporting without the code running from within a block nested inside the `#in_span` method.
+You can trace an event without the `#in_span` block of the OpenTelemetry tracer. Open a span with `Tracer#start_span` on the "before" event, for example `consumer.consume`. To make the span current, pass `OpenTelemetry::Trace.context_with_span(span)` to `OpenTelemetry::Context.attach`, which returns a token. On the matching "after" event, for example `consumer.consumed`, close the span with `Span#finish` and pass the token to `OpenTelemetry::Context.detach`. When `#consume` raises, Karafka does not publish `consumer.consumed`: close the span on the `error.occurred` event of type `consumer.consume.error` instead.
 
-Because of this, you need to subclass the default `Monitor` and inject the OpenTelemetry tracer into it. Below is an example that traces the `consumer.consumed` event. You can use this approach to trace any events Karafka publishes:
+Another way is to subclass the default `Monitor` and run the traced events inside the `#in_span` block of the OpenTelemetry tracer. Below is an example that traces the `consumer.consumed` event. You can use this approach to trace any events Karafka publishes:
 
 ```ruby
 class MonitorWithOpenTelemetry < ::Karafka::Instrumentation::Monitor
@@ -860,7 +978,7 @@ end
 
 ## Monitor Wrapping and Replacement
 
-Karafka's monitor can be replaced or wrapped to add custom instrumentation while preserving core functionality. This allows distributed tracing, custom metrics, or enhanced error tracking to be added in case async tracing is not available.
+You can replace or wrap Karafka's monitor to add custom instrumentation and keep its core functionality. Use this pattern for tracing, metrics, or error tracking tools that need the instrumented code to run inside a block. For tracing without a block, see the [OpenTelemetry](#opentelemetry) section.
 
 ```ruby
 class CustomMonitor < ::Karafka::Instrumentation::Monitor
@@ -893,7 +1011,7 @@ class KarafkaApp < Karafka::App
 end
 ```
 
-Such a custom monitor will intercept specific events while delegating to the parent monitor to maintain framework functionality. This pattern enables proper error handling, cleanup, and integration with external monitoring systems that require execution to be wrapped in a block.
+Such a custom monitor intercepts specific events and delegates to the parent monitor.
 
 !!! warning "Avoid Calling `super` Multiple Times in Custom Monitors"
 

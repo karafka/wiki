@@ -43,8 +43,8 @@ Resource types are entities within Kafka for which ACLs can be defined. They spe
       <td>Represents a single Kafka topic.</td>
     </tr>
     <tr>
-      <td class="nowrap"><code>:consumer_group</code></td>
-      <td>Represents a single Kafka consumer group.</td>
+      <td class="nowrap"><code>:group</code></td>
+      <td>Represents a single Kafka group, such as a consumer group.</td>
     </tr>
     <tr>
       <td class="nowrap"><code>:broker</code></td>
@@ -151,6 +151,13 @@ Operations are the actions that can be permitted or denied on Kafka resources, d
   </tbody>
 </table>
 
+`Karafka::Admin::Acl.operation_names` maps librdkafka ACL operation codes to these operation names, and returns `:unknown` for a code it does not map. The `include_authorized_operations: true` option of `Karafka::Admin.describe_cluster` and `Karafka::Admin.describe_topics` already returns the names. See the [Admin API](Infrastructure-Admin-API#describing-the-cluster) for details.
+
+```ruby
+Karafka::Admin::Acl.operation_names([Rdkafka::Bindings::RD_KAFKA_ACL_OPERATION_READ])
+# => [:read]
+```
+
 ### Permission Types
 
 Permission types indicate the nature of the access being granted or denied, essentially determining whether an operation is allowed.
@@ -192,7 +199,7 @@ When initializing an ACL in Karafka, you will use several parameters to define t
   <tbody>
     <tr>
       <td class="nowrap"><code>resource_type</code></td>
-      <td>Determines the type of Kafka resource you are securing, such as a topic (<code>:topic</code>) or consumer group (<code>:consumer_group</code>). You can specify this as a symbol from <code>RESOURCE_TYPES_MAP</code> for readability or use a direct numerical type from <code>rdkafka</code>. Choose the resource type that aligns with the item you wish to control access to.</td>
+      <td>Determines the type of Kafka resource you are securing, such as a topic (<code>:topic</code>) or consumer group (<code>:group</code>). You can specify this as a symbol from <code>RESOURCE_TYPES_MAP</code> for readability or use a direct numerical type from <code>rdkafka</code>.</td>
     </tr>
     <tr>
       <td class="nowrap"><code>resource_name</code></td>
@@ -220,6 +227,8 @@ When initializing an ACL in Karafka, you will use several parameters to define t
     </tr>
   </tbody>
 </table>
+
+A `resource_name`, `principal` or `host` with a null byte raises `Karafka::Errors::InvalidConfigurationError`. `.create`, `.delete` and `.describe` check these three fields before calling the broker.
 
 ### Creating an ACL
 
@@ -290,6 +299,8 @@ all_acls.each do |acl|
   puts acl.inspect
 end
 ```
+
+`.all`, `.describe` and `.delete` also return ACLs that Karafka cannot fully decode, for example rules on Kafka `USER` and `DELEGATION_TOKEN` resources or with the `CREATE_TOKENS` operation. Each field that Karafka cannot decode holds `:unknown`. `Karafka::Admin::Acl.new` does not accept `:unknown`. `.create`, `.delete` and `.describe` do not accept an ACL with an `:unknown` field. In both cases, Karafka raises `Karafka::Errors::UnsupportedCaseError`. So you cannot pass such an entry from `.all` to `.delete` or `.describe`, as the first [Deleting an ACL](#deleting-an-acl) example and the [Describing ACLs](#describing-acls) example do.
 
 ## Example Use Cases and When to Use It
 

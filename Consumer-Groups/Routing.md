@@ -6,20 +6,20 @@ Due to the dynamic nature of Kafka, you can use multiple configuration options; 
 
 Karafka uses consumer groups to subscribe to topics. Each consumer group needs to be subscribed to at least one topic (but you can subscribe with it to as many topics as you want). To replicate this concept in our routing DSL, Karafka allows you to configure settings on two levels:
 
-- settings level - root settings that will be used everywhere
+- settings level - root settings that apply to all topics
 - topic level - options that need to be set on a per topic level or overrides to options set on a root level
 
 !!! note "Most Settings Are Optional With Defaults"
 
-    Most of the settings (apart from the ```consumer```) are optional and if not configured, will use defaults provided during the [configuration](https://github.com/karafka/karafka/wiki/Basics-Configuration) of the app itself.
+    Most of the settings (apart from the `consumer`) are optional. Settings you do not configure take the defaults from the app [configuration](Basics-Configuration).
 
 Karafka provides two ways of defining topics on which you want to listen:
 
 ### Single Consumer Group with Multiple Topics Mode
 
-In this mode, Karafka will create a single consumer group to which all the topics will belong.
+In this mode, Karafka creates a single consumer group to which all the topics belong.
 
-It is recommended for most of the use-cases and can be changed later.
+We recommend this mode for most use cases. You can change it later.
 
 ```ruby
 class KarafkaApp < Karafka::App
@@ -41,7 +41,7 @@ end
 
 ### Multiple Consumer Groups Mode
 
-In this mode, Karafka will use a single consumer group per each of the topics defined within a single `#consumer_group` block.
+In this mode, each `#consumer_group` block defines a consumer group with the given name, and all topics defined in that block belong to it. Blocks with the same name share one consumer group.
 
 ```ruby
 class KarafkaApp < Karafka::App
@@ -75,7 +75,7 @@ Karafka uses a concept called `subscription groups` to organize topics into grou
 
 Each subscription group connection operates independently in a separate background thread. They do, however, share the workers pool for processing.
 
-All the subscription groups define within a single consumer group will operate within the same consumer group.
+By default, all subscription groups defined within one consumer group share its `group.id` and operate within that consumer group.
 
 !!! note "Pro Subscription Group Multiplexing"
 
@@ -140,6 +140,26 @@ Topics that do not declare a `subscription_group` explicitly all share the same 
       end
     end
     ```
+
+### New Partitions and Subscription Groups With Different Topics
+
+With the classic protocol, partitions added to a topic can stay unassigned when the subscription groups of one consumer group subscribe to different topics. This includes subscription groups that Karafka creates by itself, as described in [Subscription Group Membership Rules](#subscription-group-membership-rules). It affects eager assignors (`range` and `roundrobin`, including the default `range,roundrobin`), with or without static group membership.
+
+In the classic protocol, one member of the consumer group, the group leader, computes the partition assignment. Each subscription group joins as its own member, or as several members with [Multiplexing](Pro-Consumer-Groups-Multiplexing), and subscribes only to its own topics. Partitions added to a topic that the group leader does not subscribe to stay unassigned until the next membership change. Examples are a restart, a scale event, or any member that joins or leaves the group. This is librdkafka issue [#4533](https://github.com/confluentinc/librdkafka/issues/4533).
+
+Once the partitions are assigned, Karafka consumes them from the `initial_offset` of their topic. With `earliest`, the default, messages in these partitions are delayed, not lost, while they stay within the topic retention. With `latest`, Karafka skips the messages produced to these partitions before the assignment.
+
+The `cooperative-sticky` assignor and the [next-generation consumer group protocol (KIP-848)](Kafka-New-Rebalance-Protocol) with `group.protocol` set to `consumer` are not affected. To avoid unassigned new partitions, set `partition.assignment.strategy` to `cooperative-sticky`. Stop all consumers of the group before the change (see [Avoid Rolling Upgrades for Rebalance Protocol Changes](Infrastructure-Application-Development-vs-Production#avoid-rolling-upgrades-for-rebalance-protocol-changes)).
+
+!!! note "Cooperative-Sticky Can Delay a Rebalance"
+
+    A `cooperative-sticky` consumer that closes with no assigned partitions does not leave the group. The group coordinator keeps it as a member until `session.timeout.ms` expires (45 seconds by default), so a rebalance of that group can stall that long. A lower `session.timeout.ms` shortens the stall.
+
+Other options:
+
+- put all topics of the consumer group in one subscription group, with matching settings (see [Subscription Group Membership Rules](#subscription-group-membership-rules))
+- move the topics of each subscription group to their own consumer group
+- set `group.protocol` to `consumer`
 
 ### Partition Colocation Across Topics
 
@@ -212,11 +232,13 @@ For users using the advanced capabilities of Karafka Pro, the Routing Patterns f
 
 ## Overriding Defaults
 
-Almost all the default settings configured can be changed on either on the ```topic``` level. This means that you can provide each topic with some details in case you need a non-standard way of doing things (for example, you need batch consuming only for a single topic).
+A `topic` block can override root `setup` settings, such as `max_messages`, `max_wait_time` and `initial_offset`, for that topic only.
+
+`max_wait_time` must be an integer of at least 10 (milliseconds), both in `setup` and in a `topic` block. A lower value raises `Karafka::Errors::InvalidConfigurationError`.
 
 ## Shared Defaults
 
-This option allows you to define default settings that apply to all the topics defined in your routing unless those are defined explicitely when describing the appropriate topic. This not only simplifies configurations but also ensures consistency throughout your application.
+The routing `defaults` block defines default settings for all consumer-group topics in your routing. A topic that sets an option itself uses its own value. Topics inside a `share_group` block do not get these defaults.
 
 Here is how you can set up routing defaults and then define a topic that overrides one of those defaults:
 
@@ -256,7 +278,9 @@ end
 
 When you decide to override any default option for a topic within the `#topic` block, you must set **all** the arguments for that particular option. Partial updating of arguments is not supported.
 
-Karafka will not use the user-specified defaults you have defined in the defaults block if you attempt to update the arguments for an option partially. Instead, it will revert to the framework's internal defaults for the missing arguments. This could lead to unexpected behavior in your application if not considered.
+Karafka does not use the user-specified defaults you have defined in the `defaults` block if you try to update the arguments for an option partially. Instead, it reverts to the framework's internal defaults for the missing arguments.
+
+The standalone `declaratives.draw` DSL does not have this limitation. Values set in its `defaults` block apply to every topic, and a topic block overrides only the values it sets:
 
 ```ruby
 class KarafkaApp < Karafka::App
@@ -265,21 +289,26 @@ class KarafkaApp < Karafka::App
   end
 
   routes.draw do
+    consumer_group :videos_consumer do
+      topic :A do
+        consumer ConsumerA
+      end
+    end
+  end
+
+  declaratives.draw do
     defaults do
-      config(
-        # Ensure there are always 5 partitions by default
-        partitions: 5,
-        # Make sure that topic is replicated in production
-        replication_factor: Rails.env.production? ? 2 : 1
-      )
+      # Ensure there are always 5 partitions by default
+      partitions 5
+      # Make sure that topic is replicated in production
+      replication_factor Rails.env.production? ? 2 : 1
     end
 
+    # Declaring only `partitions` is safe here - unlike the routing `#config`
+    # partial redefinition from the previous example, the remaining values
+    # are still inherited from the defaults block
     topic :A do
-      consumer ConsumerA
-
-      # BAD idea because `replication_factor` is going to be set
-      # to `1` as it is the framework default
-      config(partitions: 2)
+      partitions 2
     end
   end
 end
@@ -313,7 +342,6 @@ class KarafkaApp < Karafka::App
   routes.draw do
     consumer_group :videos_consumer do
       topic :binary_video_details do
-        config(partitions: 2)
         consumer Videos::DetailsConsumer
         deserializers(
           payload: Serialization::Binary::Deserializer.new
@@ -321,13 +349,11 @@ class KarafkaApp < Karafka::App
       end
 
       topic :new_videos do
-        config(partitions: 5, replication_factor: 4)
         consumer Videos::NewVideosConsumer
       end
     end
 
     topic :events do
-      config(partitions: 1, 'cleanup.policy': 'compact')
       # Set to false because not for consumption.
       # Only inspection via admin API.
       active false
@@ -336,12 +362,28 @@ class KarafkaApp < Karafka::App
       )
     end
   end
+
+  declaratives.draw do
+    topic :binary_video_details do
+      partitions 2
+    end
+
+    topic :new_videos do
+      partitions 5
+      replication_factor 4
+    end
+
+    topic :events do
+      partitions 1
+      config('cleanup.policy': 'compact')
+    end
+  end
 end
 ```
 
 ## Kafka Scope Configuration Reuse
 
-Karafka uses the `inherit` flag to support partial Kafka routing reconfiguration at the topic level. This allows you to maintain a consistent base configuration while applying specific alterations to individual topics. When the inherit flag is `true`, the topic's Kafka settings will merge with the root-level defaults, enabling more granular and flexible configurations without redefining all settings.
+Karafka uses the `inherit` flag to support partial Kafka routing reconfiguration at the topic level. When `inherit` is `true`, the topic's Kafka settings merge with the root-level defaults, so you do not redefine all settings.
 
 This feature is handy in scenarios where most settings remain consistent across topics, but a few need to be customized. By using the inherit option, you can streamline your configurations, reduce redundancy, and ensure that only the necessary changes are applied on a per-topic basis.
 
@@ -393,15 +435,15 @@ end
 
 A Modular Monolith architecture focuses on separating a monolith application into well-defined, loosely coupled modules. These modules can evolve and scale independently but still operate as part of a single unit. With Karafka, embracing this architecture becomes efficient due to its flexible routing mechanism.
 
-One of Karafka's routing beauties is the ability to call the #draw method multiple times. In a Modular Monolith architecture context, each of your application's modules can define its own set of topic routes.
+You can call the `#draw` method multiple times. In a Modular Monolith architecture context, each of your application's modules can define its own set of topic routes.
 
 - **Decoupling**: Each module can define and manage its message routing without interfering with others.
 
 - **Scalability**: As modules grow, they can independently evolve their messaging strategies.
 
-- **Maintainability**: Changes to routing in one module will not impact others, making it easier to manage and refactor.
+- **Maintainability**: Changes to routing in one module do not affect others, making it easier to manage and refactor.
 
-Within each module, you can define a Karafka routing block using the #draw method:
+Within each module, you can define a Karafka routing block using the `#draw` method:
 
 ```ruby
 # app/modules/orders/karafka_routes.rb

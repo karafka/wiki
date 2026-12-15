@@ -1,6 +1,6 @@
 # Filtering
 
-Karafka Pro adds a keyword filter (search) box to nearly every data-heavy listing in the Web UI: consumers, controls, jobs (including per-consumer job lists), routing, cluster (brokers, broker/topic configs, replication), recurring tasks, all health views, and the Explorer, DLQ, Scheduled Messages, and Topics Management topic lists.
+Karafka Pro adds a keyword filter (search) box to nearly every data-heavy listing in the Web UI: consumers, controls, jobs (including per-consumer job lists), routing, cluster (brokers, broker/topic configs, replication, [ACLs](Web-UI-Features#cluster)), recurring tasks, all health views, and the Explorer, DLQ, Scheduled Messages, and Topics Management topic lists.
 
 !!! info "Filtering Is a Karafka Pro Feature"
 
@@ -15,9 +15,13 @@ Karafka Pro adds a keyword filter (search) box to nearly every data-heavy listin
 "Flat" listings (consumers, controls, jobs, cluster, configs, recurring tasks) additionally get a Pro-only field selector next to the search box, letting you scope the search to one specific attribute instead of matching across all of them. For example:
 
 - **Consumers**: filter by Process ID, Subscriptions, or Tags
-- **Cluster**: filter by Node ID/name or by broker/topic config name and value
+- **Cluster**: filter by Node ID/name, by broker/topic config name and value, or by ACL fields such as Principal and Resource Name
 
 The field selector always accompanies the input on listings that support it, so every search looks consistent, even on single-field listings.
+
+<p align="center">
+  <img src="https://karafka.io/assets/misc/printscreens/web-ui/pro-filtering.png" alt="Karafka Web UI consumers listing with the field selector"/>
+</p>
 
 ## See Also
 

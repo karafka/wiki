@@ -44,11 +44,15 @@ Use `TSTP` + `TERM` to guarantee shut down within a period. The best practice is
 
 ### TERM and QUIT
 
-Send `TERM` or `QUIT` signal to a Karafka process to shut it down. It will stop accepting new work but continue working on current messages.  Workers who do not finish within the `shutdown_timeout` are forcefully terminated.
+Send `TERM`, `INT` or `QUIT` signal to a Karafka process to shut it down. It will stop accepting new work but continue working on current messages.  Workers who do not finish within the `shutdown_timeout` are forcefully terminated.
+
+!!! warning "On JRuby, Stop Karafka With `TERM`"
+
+    On JRuby, `QUIT` does not stop Karafka. The JVM handles `QUIT` itself and prints a thread dump, so the Karafka handler never runs. Use `TERM` to stop the process. `INT` also works in an interactive terminal, but a process started with `INT` ignored (for example, with `&` in a non-interactive shell) never reacts to it. Process managers, Docker and Kubernetes send `TERM` by default.
 
 #### Forceful Shutdown
 
-When Karafka cannot shut down gracefully within the `shutdown_timeout`, it escalates to a forceful shutdown: it terminates the still-running workers and listeners, closes the Kafka clients, and then exits immediately with [exit code](Infrastructure-Exit-codes) `2`.
+When Karafka cannot shut down gracefully within the `shutdown_timeout`, it escalates to a forceful shutdown: it terminates the still-running workers and listeners, closes the Kafka clients of the listeners that ended, and then exits immediately with [exit code](Infrastructure-Exit-codes) `2`.
 
 A forceful shutdown is triggered by either of two conditions:
 
@@ -58,7 +62,9 @@ A forceful shutdown is triggered by either of two conditions:
 
 !!! tip "Identifying What Blocks a Forceful Shutdown"
 
-    Since Karafka `2.5.7`, when a forceful shutdown occurs, Karafka logs detailed blocking information - the active listeners, alive workers, and in-processing jobs - instead of only aggregate counts. Inspect this log line to determine whether a long-running job or a stuck listener is holding the process. If workers are still processing, the culprit is your consumer code; if instead a listener cannot close while nothing is actively processing, the delay is in the client teardown - most often an unresolved rebalance.
+    When a forceful shutdown occurs, Karafka logs blocking information - the active listeners, alive workers, and in-processing jobs. Before the process exits, Karafka flushes the default `Karafka::Instrumentation::Logger`, so this line reaches stdout and `log/<env>.log` also when stdout is a pipe or a file. With the Rails logger or another logger set in `config.logger`, Karafka flushes only `$stdout` and `$stderr`. Inspect this log line to determine whether a long-running job or a stuck listener is holding the process. If workers are still processing, the cause is your consumer code. If a listener cannot close while nothing is actively processing, the delay is in the client teardown - most often an unresolved rebalance.
+
+    `Karafka::Instrumentation::LoggerListener` also logs a listener still running after termination as a warning: `Listener <listener id> for <subscription group name> is still running after termination, its client will not be shut down`.
 
 A forceful shutdown is a **last resort**, and it is **expected that in-flight data may be lost**. Because the process ends with an immediate `exit!`, the regular `ensure`-based cleanup is skipped and the producer is **not** flushed: any async-buffered messages that have not yet been delivered - for example user `produce_async` calls or Dead Letter Queue copies - may be discarded.
 
@@ -66,9 +72,15 @@ This is intentional. Flushing the producer during a forceful shutdown would be r
 
 The blocking cleanup that Karafka does perform on this path (stopping the listeners' underlying clients) is time-boxed by the `forceful_shutdown_wait` setting - it defaults to `5_000` (milliseconds) and can be adjusted via `config.internal.forceful_shutdown_wait` - so that a hung resource cannot delay the forceful exit indefinitely.
 
+The cleanup first waits up to half of `forceful_shutdown_wait` for the terminated listener threads to end, so that no client is used from two threads at once. It then shuts down the client of each listener whose thread ended. A listener whose thread is still running keeps its client open, and Karafka instruments the `connection.listener.shutdown.skipped` event for it, with `caller`, `listener` and `subscription_group` in the payload. See [Instrumentation Events](Infrastructure-Instrumentation-Events) for the full list of events.
+
+The log flush before the exit is time-boxed too, by the `forceful_flush_timeout` setting - it defaults to `1_000` (milliseconds) and can be adjusted via `config.internal.forceful_flush_timeout`. A stalled stdout pipe cannot hang the forceful exit, but the lines not yet written to it are lost.
+
 !!! note "Preventing Data Loss on Shutdown"
 
     If losing in-flight buffered data on shutdown is unacceptable for your workload, do not rely on the forceful path. Make sure jobs finish within `shutdown_timeout` - extend it to match your processing patterns, or investigate what is running longer than expected - so that shutdown completes gracefully and the producer is flushed normally.
+
+A platform whose [grace period](Infrastructure-Deployment#termination-grace-period) is shorter than `shutdown_timeout` can kill a process that is still shutting down with `SIGKILL` before the forceful shutdown starts. Karafka then does not publish `app.stopping.error` on `error.occurred`, does not close the Kafka clients that are still open, and does not exit with code `2`.
 
 ## States
 

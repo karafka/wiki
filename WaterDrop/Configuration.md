@@ -35,27 +35,100 @@ end
 
 Some of the options are:
 
-| Option                                    | Description                                                                    |
-| ----------------------------------------- | ------------------------------------------------------------------------------ |
-| `id`                                      | id of the producer for instrumentation and logging                             |
-| `logger`                                  | Logger that we want to use                                                     |
-| `client_class`                            | Client class for creating the underlying client used to dispatch messages      |
-| `deliver`                                 | Should we send messages to Kafka or just fake the delivery                     |
-| `max_wait_timeout`                        | Waits that long for the delivery report or raises an error                     |
-| `wait_on_queue_full`                      | Should be wait on queue full or raise an error when that happens               |
-| `wait_backoff_on_queue_full`              | Waits that long before retry when queue is full                                |
-| `wait_timeout_on_queue_full`              | If back-offs and attempts that that much time, error will not be retried more  |
-| `wait_backoff_on_transaction_command`     | How long to wait before retrying a retryable transaction related error         |
-| `max_attempts_on_transaction_command`     | How many times to retry a retryable transaction related error before giving up |
-| `reload_on_idempotent_fatal_error`        | Automatically reload producer after fatal errors on idempotent producers       |
-| `wait_backoff_on_idempotent_fatal_error`  | Time to wait (ms) before retrying after an idempotent fatal error reload       |
-| `max_attempts_on_idempotent_fatal_error`  | Maximum number of reload attempts for idempotent fatal errors                  |
-| `reload_on_transaction_fatal_error`       | Automatically reload producer after fatal errors in transactions               |
-| `wait_backoff_on_transaction_fatal_error` | Time to wait (ms) before continuing after a transactional fatal error reload   |
-| `max_attempts_on_transaction_fatal_error` | Maximum number of reload attempts for transactional fatal errors               |
-| `wait_timeout_on_transaction_abort`       | Max time to wait (ms) for the first delivery before aborting a transaction     |
-| `instrument_on_wait_queue_full`           | Should we instrument when `queue_full` occurs                                  |
-| `statistics_decorator`                    | Custom decorator for controlling which statistics keys get `_d`/`_fd` deltas   |
+<table>
+  <thead>
+    <tr>
+      <th>Option</th>
+      <th>Description</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>id</code></td>
+      <td>ID of the producer for instrumentation and logging</td>
+    </tr>
+    <tr>
+      <td><code>logger</code></td>
+      <td>Logger to use</td>
+    </tr>
+    <tr>
+      <td><code>client_class</code></td>
+      <td>Client class for creating the underlying client used to produce messages</td>
+    </tr>
+    <tr>
+      <td><code>deliver</code></td>
+      <td>Whether to send messages to Kafka or only fake the delivery</td>
+    </tr>
+    <tr>
+      <td><code>max_wait_timeout</code></td>
+      <td>Waits that long for the delivery report or raises an error</td>
+    </tr>
+    <tr>
+      <td><code>wait_on_queue_full</code></td>
+      <td>Whether to wait on a full queue or raise an error</td>
+    </tr>
+    <tr>
+      <td><code>wait_backoff_on_queue_full</code></td>
+      <td>Waits that long before a retry when the queue is full</td>
+    </tr>
+    <tr>
+      <td><code>wait_timeout_on_queue_full</code></td>
+      <td>Total wait time on a full queue before the error is raised</td>
+    </tr>
+    <tr>
+      <td><code>wait_backoff_on_transaction_command</code></td>
+      <td>How long to wait before retrying a retryable transaction related error</td>
+    </tr>
+    <tr>
+      <td><code>max_attempts_on_transaction_command</code></td>
+      <td>How many times to retry a retryable transaction related error before giving up</td>
+    </tr>
+    <tr>
+      <td><code>reload_on_idempotent_fatal_error</code></td>
+      <td>Automatically reload producer after fatal errors on idempotent producers</td>
+    </tr>
+    <tr>
+      <td><code>wait_backoff_on_idempotent_fatal_error</code></td>
+      <td>Time to wait (ms) before retrying after an idempotent fatal error reload</td>
+    </tr>
+    <tr>
+      <td><code>max_attempts_on_idempotent_fatal_error</code></td>
+      <td>Maximum number of reload attempts for idempotent fatal errors</td>
+    </tr>
+    <tr>
+      <td><code>reload_on_transaction_fatal_error</code></td>
+      <td>Automatically reload producer after fatal errors in transactions</td>
+    </tr>
+    <tr>
+      <td><code>wait_backoff_on_transaction_fatal_error</code></td>
+      <td>Time to wait (ms) before continuing after a transactional fatal error reload</td>
+    </tr>
+    <tr>
+      <td><code>max_attempts_on_transaction_fatal_error</code></td>
+      <td>Maximum number of reload attempts for transactional fatal errors</td>
+    </tr>
+    <tr>
+      <td><code>non_reloadable_errors</code></td>
+      <td>Fatal error codes that do not start a reload (idempotent and transactional)</td>
+    </tr>
+    <tr>
+      <td><code>wait_timeout_on_transaction_abort</code></td>
+      <td>Max time to wait (ms) for the first delivery before aborting a transaction</td>
+    </tr>
+    <tr>
+      <td><code>instrument_on_wait_queue_full</code></td>
+      <td>Whether to instrument when <code>queue_full</code> occurs</td>
+    </tr>
+    <tr>
+      <td><code>partition_count_cache_ttl_ms</code></td>
+      <td>Process-wide <a href="/docs/WaterDrop-Usage/#partition-key">partition count cache</a> TTL (ms); <code>nil</code> (default) keeps the karafka-rdkafka value</td>
+    </tr>
+    <tr>
+      <td><code>statistics_decorator</code></td>
+      <td>Custom decorator for controlling which statistics keys get <code>_d</code>/<code>_fd</code> deltas</td>
+    </tr>
+  </tbody>
+</table>
 
 The full list of the root configuration options is available [here](https://github.com/karafka/waterdrop/blob/master/lib/waterdrop/config.rb#L25).
 
@@ -160,12 +233,84 @@ end
 
 The following options are available under the `config.polling` namespace:
 
-| Option                              | Description                                                                                                                                                  | Default |
-| ----------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------- |
-| `polling.mode`                      | Polling mode to use: `:fd` (`IO.select` multiplexing) or `:thread` (dedicated thread per producer)                                                           | `:fd`   |
-| `polling.fd.max_time`               | Maximum time in milliseconds spent polling a single producer per cycle in FD mode                                                                            | `100`   |
-| `polling.fd.periodic_poll_interval` | Maximum time in milliseconds an idle producer can go without being polled in FD mode, so its OAuth token refresh and statistics callbacks still fire on time | `1000`  |
-| `polling.poller`                    | Custom `WaterDrop::Polling::Poller` instance for callback isolation                                                                                          | `nil`   |
+<table>
+  <thead>
+    <tr>
+      <th>Option</th>
+      <th>Description</th>
+      <th>Default</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>polling.mode</code></td>
+      <td>Polling mode to use: <code>:fd</code> (<code>IO.select</code> multiplexing) or <code>:thread</code> (dedicated thread per producer)</td>
+      <td><code>:fd</code></td>
+    </tr>
+    <tr>
+      <td><code>polling.fd.max_time</code></td>
+      <td>Maximum time in milliseconds spent polling a single producer per cycle in FD mode</td>
+      <td><code>100</code></td>
+    </tr>
+    <tr>
+      <td><code>polling.fd.periodic_poll_interval</code></td>
+      <td>Maximum time in milliseconds an idle producer can wait between polls in FD mode. This keeps its OAuth token refresh and statistics callbacks on time.</td>
+      <td><code>1000</code></td>
+    </tr>
+    <tr>
+      <td><code>polling.poller</code></td>
+      <td>Custom <code>WaterDrop::Polling::Poller</code> instance for callback isolation</td>
+      <td><code>nil</code></td>
+    </tr>
+  </tbody>
+</table>
+
+### Global Poller Configuration
+
+The poller that runs FD-mode producers has its own settings. They are global: they apply to all FD-mode producers, also those with a [dedicated poller](#dedicated-poller). Set them with `WaterDrop::Polling::Config.setup`, not inside the producer configuration:
+
+```ruby
+WaterDrop::Polling::Config.setup do |config|
+  config.thread_priority = -1
+  config.poll_timeout = 500
+end
+```
+
+Run this setup before you create the first FD-mode producer. A later change does not affect the thread priority or poll timeout of a poller that already runs.
+
+<table>
+  <thead>
+    <tr>
+      <th>Option</th>
+      <th>Description</th>
+      <th>Default</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>thread_priority</code></td>
+      <td>Ruby thread priority of the poller thread. An integer from <code>-3</code> to <code>3</code>; a higher value gives a higher priority.</td>
+      <td><code>0</code></td>
+    </tr>
+    <tr>
+      <td><code>poll_timeout</code></td>
+      <td>Timeout in milliseconds of the <code>IO.select</code> wait. It sets how often the poller wakes up when no FD events occur. A lower value makes OAuth token refresh and statistics callbacks more responsive but uses more CPU.</td>
+      <td><code>1000</code></td>
+    </tr>
+    <tr>
+      <td><code>backoff_min</code></td>
+      <td>Time in milliseconds the poller waits after the first error in its polling loop before it polls again. Each next consecutive error doubles the wait, up to <code>backoff_max</code>. After a poll that completes, the next error waits <code>backoff_min</code> again.</td>
+      <td><code>100</code></td>
+    </tr>
+    <tr>
+      <td><code>backoff_max</code></td>
+      <td>Upper limit in milliseconds of the wait after consecutive errors in the polling loop. It must be greater than or equal to <code>backoff_min</code>. When a producer closes during a wait, the poller ends that wait early.</td>
+      <td><code>30000</code></td>
+    </tr>
+  </tbody>
+</table>
+
+All four values must be integers, and `poll_timeout`, `backoff_min` and `backoff_max` must be `1` or more. An invalid value makes `WaterDrop::Polling::Config.setup` raise `WaterDrop::Errors::ConfigurationInvalidError`.
 
 ### Priority Differentiation
 
@@ -293,7 +438,7 @@ Below you can find examples where each of the validations layers fails:
     # Topic limit 1MB
     # Payload too big
     producer.produce_async(topic: 'test', payload: '1' * 1024 * 1024)
-    # {:payload=>"is more than `max_payload_size` config value"}
+    # {payload: "is more than `max_payload_size` config value"}
     ```
 
 1. librdkafka raising an error because of the message being too large:

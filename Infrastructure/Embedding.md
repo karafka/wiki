@@ -20,6 +20,10 @@ There are two embedding API calls that you need to connect to your main process 
 
 ### Usage with Puma
 
+!!! note "Puma on JRuby Runs Only in Single Mode"
+
+    Puma cluster mode (`workers`) forks, so it does not run on JRuby: Puma stops at boot with `ERROR: worker mode not supported on jruby on this platform`. On JRuby, use the single node mode configuration below. See [JRuby Support](Infrastructure-JRuby-Support) for other JRuby limits.
+
 In a cluster mode:
 
 **For Puma < 7:**
@@ -86,12 +90,12 @@ end
 
 preload_app!
 
-@config.options[:events].after_booted do
+@config.events.after_booted do
   ::Karafka::Embedded.start
 end
 
 # There is no `before_worker_shutdown` equivalent for single mode
-@config.options[:events].after_stopped do
+@config.events.after_stopped do
   ::Karafka::Embedded.stop
 end
 ```
@@ -107,7 +111,7 @@ Sidekiq.configure_server do |config|
   end
 
   config.on(:quiet) do
-    # You may or may not want to have it here on quiet, depending on your use-case.
+    # You may or may not want to have it here on quiet, depending on your use case.
     ::Karafka::Embedded.stop
   end
 

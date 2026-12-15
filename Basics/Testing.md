@@ -6,7 +6,7 @@ By focusing solely on consumer and producer interactions, `karafka-testing` prov
 
     `karafka-testing` does not support testing of all Kafka functionalities.
 
-    Specifically, `karafka-testing` does not facilitate testing of the Admin API or any web UI interactions.  Additionally, testing consumers does not trigger instrumentation events, so any instrumentation-based logging or monitoring will not be covered during tests.
+    Specifically, `karafka-testing` does not support testing of the Admin API or any Web UI interactions. Testing consumers also does not trigger instrumentation events, so tests do not cover instrumentation-based logging or monitoring. Pro filters, such as delayed topics and parallel segments, are not applied either (see [Limitations](#limitations)).
 
 ## Setting Up Karafka Testing with RSpec
 
@@ -43,9 +43,9 @@ Once included in your RSpec setup, this library will provide you with a special 
 
 - `#consumer_for` - the method creates a consumer instance for the desired topic.
 - `#produce` - the method sends message to the consumer instance.
-- `#produce_to` - the method sends a message to a specific consumer instance (useful when multiple consumer groups listen to the same topic).
+- `#produce_to` - the method sends a message to the consumer instance you pass, also in a topic of several consumer groups.
 - `#produced_messages` - the method contains all the messages "sent" to Kafka during spec execution.
-- `#consumer_messages` - the method returns the array of messages used to build the consumer's batch.
+- `#consumer_messages` - the method returns all messages delivered to consumers in the spec. With one consumer, this array builds the consumer's batch, so changing it changes the batch. When several consumers receive messages in one spec, each consumer's batch holds only its own messages, and changing this array does not change any batch.
 
 !!! warning "Message Buffering"
 
@@ -53,7 +53,11 @@ Once included in your RSpec setup, this library will provide you with a special 
 
 !!! note "Consumer Delivery"
 
-    Messages that target the topic built using the `karafka#consumer_for` method are additionally delivered to the consumer that you want to test.
+    `#produce` gives a message no consumer group. `#produce_to` gives it the consumer group of the consumer you pass. The consumer you test is `consumer`, for example `subject(:consumer)`. An unnamed `subject` built with `#consumer_for` also counts when `described_class` is a consumer.
+
+    The consumer you test gets a message when the topic matches and, for `#produce_to`, the consumer group matches. Otherwise, the message goes to the consumer of its topic that you built with `#consumer_for`. Build this consumer before you produce to it, for example by referencing its `let`. When no consumer of the topic is built, the message is not delivered and is only in `karafka.produced_messages`. For a topic of several consumer groups, see [Testing Multiple Consumer Groups on the Same Topic](#testing-multiple-consumer-groups-on-the-same-topic).
+
+    Without the `topic:` option, `#produce` sends the message to the topic of the consumer. When you give no `topic:` and build no consumer, `#produce` raises `Karafka::Testing::Errors::TopicNotDefinedError`.
 
 ### Testing Messages Consumption (Consumers)
 
@@ -85,7 +89,11 @@ RSpec.describe InlineBatchConsumer do
 end
 ```
 
-If your consumers use `producer` to dispatch messages, you can check its operations as well:
+!!! note "The First Message Sets the Consumer Partition"
+
+    The `partition:` option of `#produce` and `#produce_to` sets the partition of the message (`message.partition`), the batch (`messages.metadata.partition`), and the consumer (`consumer.partition`). The default partition is `0`. A real consumer works on one partition, so the first message produced to a consumer sets the batch and consumer partition. Later messages with another partition keep their own `message.partition`, but they do not change the batch or consumer partition, and no error is raised. In the example above, the first message has no `partition:`, so the batch and consumer partition stay `0`, and only the second message has partition `2`. When you use several consumers in one spec, each consumer takes the partition from its own first message.
+
+If your consumers use `producer` to produce messages, you can check its operations as well:
 
 ```ruby
 RSpec.describe InlineBatchConsumer do
@@ -93,10 +101,163 @@ RSpec.describe InlineBatchConsumer do
 
   before { karafka.produce({ 'number' => 1 }.to_json) }
 
-  it 'expects to dispatch async message to messages topic with value bigger by 1' do
+  it 'expects to produce async message to messages topic with value bigger by 1' do
     consumer.consume
 
     expect(karafka.produced_messages.last[:payload]).to eq({ number: 2 }.to_json)
+  end
+end
+```
+
+### Testing Consumers That Produce to Other Consumers
+
+When your consumer produces messages to the topic of another consumer, build both consumers in one spec. After `consumer.consume`, the other consumer has the produced messages in `#messages`, and you can call its `#consume` to process them.
+
+```ruby
+class OrdersConsumer < Karafka::BaseConsumer
+  def consume
+    messages.each do |message|
+      producer.produce_sync(topic: 'orders_audit', payload: message.raw_payload)
+    end
+  end
+end
+```
+
+```ruby
+RSpec.describe OrdersConsumer do
+  subject(:consumer) { karafka.consumer_for(:orders) }
+
+  let(:audit_consumer) { karafka.consumer_for(:orders_audit) }
+
+  before do
+    # Build the target consumer before the messages are produced to its topic
+    audit_consumer
+
+    karafka.produce({ 'id' => 1 }.to_json)
+  end
+
+  it 'delivers the produced message to the audit consumer' do
+    consumer.consume
+
+    expect(audit_consumer.messages.map(&:payload)).to eq([{ 'id' => 1 }])
+  end
+end
+```
+
+### Testing Pausing
+
+If your consumer calls [`#pause`](Consumer-Groups-Pausing-Seeking-and-Rate-Limiting), check the pause with the pause tracker of the consumer coordinator. The testing client accepts `#pause` and `#resume` without contacting Kafka, and the consumer still records the pause in `coordinator.pause_tracker`.
+
+```ruby
+class PausingConsumer < Karafka::BaseConsumer
+  def consume
+    pause(messages.last.offset, 5_000) if messages.size > 2
+  end
+end
+```
+
+```ruby
+RSpec.describe PausingConsumer do
+  subject(:consumer) { karafka.consumer_for(:pausing_topic) }
+
+  before { 3.times { |i| karafka.produce({ 'i' => i }.to_json) } }
+
+  it 'pauses the partition' do
+    consumer.consume
+
+    expect(consumer.coordinator.pause_tracker).to be_paused
+  end
+
+  it 'records the pause' do
+    consumer.consume
+
+    expect(karafka.pauses).to eq([{ topic: 'pausing_topic', partition: 0, offset: 2, timeout: 5_000 }])
+    expect(karafka.resumes).to be_empty
+  end
+end
+```
+
+The testing client records each pause and resume of the current test:
+
+- `karafka.pauses` lists the pauses, each with the `topic`, `partition`, `offset` and `timeout`.
+- `karafka.resumes` lists the resumes of paused partitions, each with the `topic` and `partition`. A `#resume` call on a partition that is not paused adds no entry.
+
+### Testing Marking as Consumed
+
+The testing client does not store offsets. It records the `#mark_as_consumed` and `#mark_as_consumed!` marks of the current test in `karafka.marks`, each with the `topic`, `partition`, `offset` and `metadata`. `metadata` holds the offset metadata of the mark, a Karafka Pro feature: the value given to the mark or stored with [`#store_offset_metadata`](Pro-Consumer-Groups-Offset-Metadata-Storage#storing-offset-metadata-for-the-upcoming-marking). Without Pro, or when the mark has no metadata, it is `nil`.
+
+```ruby
+class MarkingConsumer < Karafka::BaseConsumer
+  def consume
+    messages.each { |message| mark_as_consumed(message) }
+  end
+end
+```
+
+```ruby
+RSpec.describe MarkingConsumer do
+  subject(:consumer) { karafka.consumer_for(:marking_topic) }
+
+  before { 2.times { |i| karafka.produce({ 'i' => i }.to_json) } }
+
+  it 'records the marks' do
+    consumer.consume
+
+    expect(karafka.marks).to eq(
+      [
+        { topic: 'marking_topic', partition: 0, offset: 0, metadata: nil },
+        { topic: 'marking_topic', partition: 0, offset: 1, metadata: nil }
+      ]
+    )
+  end
+end
+```
+
+Marks made inside a consumer [`#transaction`](Pro-Consumer-Groups-Transactions) block go to `karafka.marks` only when the transaction commits. An aborted transaction adds no marks. Outside a transaction, a repeated mark of the offset marked last adds no entry, because the consumer skips it.
+
+#### Testing Offset Metadata
+
+With Karafka Pro, `karafka.offset_metadata=` sets the committed [offset metadata](Pro-Consumer-Groups-Offset-Metadata-Storage) that your consumer reads. Give it the raw value, as Kafka stores it. `#offset_metadata` passes this value through the `deserializer` of the topic, as in a real run. When you set no value, the deserializer gets `nil`, and the default deserializer then returns an empty string.
+
+```ruby
+class OrdersStatesConsumer < Karafka::BaseConsumer
+  def consume
+    state = offset_metadata
+
+    return unless state
+
+    count = state.fetch('count', 0) + messages.size
+
+    mark_as_consumed(messages.last, { 'count' => count }.to_json)
+  end
+end
+
+class KarafkaApp < Karafka::App
+  setup do |config|
+    # config stuff...
+  end
+
+  routes.draw do
+    topic :orders_states do
+      consumer OrdersStatesConsumer
+      offset_metadata(deserializer: ->(raw) { raw ? JSON.parse(raw) : {} })
+    end
+  end
+end
+```
+
+```ruby
+RSpec.describe OrdersStatesConsumer do
+  subject(:consumer) { karafka.consumer_for(:orders_states) }
+
+  before { 2.times { |i| karafka.produce({ 'i' => i }.to_json) } }
+
+  it 'continues from the committed state' do
+    karafka.offset_metadata = { 'count' => 5 }.to_json
+
+    consumer.consume
+
+    expect(karafka.marks.last[:metadata]).to eq({ 'count' => 7 }.to_json)
   end
 end
 ```
@@ -129,7 +290,7 @@ subject(:consumer) { karafka.consumer_for(:visits) }
 
 ### Testing Multiple Consumer Groups on the Same Topic
 
-When multiple consumer groups listen to the same Kafka topic, you need to use the `#produce_to` method to explicitly target a specific consumer. This is necessary because the standard `#produce` method cannot determine which consumer should receive the message when multiple consumers subscribe to the same topic.
+When you build consumers of one topic in several consumer groups, `#produce` delivers a message only to the consumer you test. When the consumer you test is not one of them, no consumer gets the message. To send a message to one of these consumers, use `#produce_to`.
 
 Consider the following routing configuration where two consumer groups listen to the same `events` topic:
 
@@ -155,32 +316,27 @@ class KarafkaApp < Karafka::App
 end
 ```
 
-To test each consumer independently, use the `#produce_to` method which sends messages directly to a specific consumer instance:
+Use `#produce` for the consumer you test and `#produce_to` for the consumer of the other consumer group:
 
 ```ruby
 RSpec.describe AnalyticsEventsConsumer do
   subject(:consumer) { karafka.consumer_for(:events, :analytics) }
 
+  let(:notifications_consumer) { karafka.consumer_for(:events, :notifications) }
+
   before do
-    # Use produce_to to send messages directly to this specific consumer
-    karafka.produce_to(consumer, { 'event_type' => 'page_view' }.to_json)
+    # Only the consumer you test gets this message
+    karafka.produce({ 'event_type' => 'page_view' }.to_json)
+    # Only the notifications consumer gets this message
+    karafka.produce_to(notifications_consumer, { 'event_type' => 'user_signup' }.to_json)
   end
 
   it 'processes analytics events' do
     expect { consumer.consume }.to change { AnalyticsRecord.count }.by(1)
   end
-end
-
-RSpec.describe NotificationsEventsConsumer do
-  subject(:consumer) { karafka.consumer_for(:events, :notifications) }
-
-  before do
-    # Use produce_to to target this specific consumer
-    karafka.produce_to(consumer, { 'event_type' => 'user_signup' }.to_json)
-  end
 
   it 'sends notification for signup events' do
-    expect { consumer.consume }.to change { Notification.count }.by(1)
+    expect { notifications_consumer.consume }.to change { Notification.count }.by(1)
   end
 end
 ```
@@ -189,7 +345,7 @@ The `#produce_to` method accepts the same parameters as `#produce` for message m
 
 ```ruby
 karafka.produce_to(
-  consumer,
+  notifications_consumer,
   payload,
   key: 'message-key',
   partition: 0,
@@ -197,9 +353,18 @@ karafka.produce_to(
 )
 ```
 
-!!! note "When to Use `#produce_to`"
+### Testing Parallel Segments Consumers
 
-    Use `#produce_to` when you have multiple consumer groups subscribing to the same topic. For single-consumer scenarios, the standard `#produce` method works as expected.
+[Parallel Segments](Pro-Consumer-Groups-Parallel-Segments) create one consumer group per segment, so each topic of such a group is in many consumer groups. Pass the name of the segment consumer group to `#consumer_for`. With the default [`merge_key`](Pro-Consumer-Groups-Parallel-Segments#configuration-options), this name is `<group>-parallel-<segment>`. Without the group name, `#consumer_for` raises `Karafka::Testing::Errors::TopicInManyConsumerGroupsError`.
+
+```ruby
+RSpec.describe UserEventsConsumer do
+  # Segment 0 of the parallel segments of the analytics consumer group
+  subject(:consumer) { karafka.consumer_for(:user_events, 'analytics-parallel-0') }
+end
+```
+
+This consumer also gets the messages of other segments, because `karafka-testing` does not apply Pro filters (see [Limitations](#limitations)).
 
 ### Testing Abstract and Base Consumer Classes
 
@@ -280,7 +445,7 @@ end
 
 ### Testing Messages Production (Producer)
 
-When running RSpec, Karafka will not dispatch messages to Kafka using `Karafka.producer`, but will buffer them internally.
+When running RSpec, Karafka does not produce messages to Kafka using `Karafka.producer`, but buffers them internally.
 
 This allows you to verify your application flow, ensuring that your logic functions as expected:
 
@@ -310,6 +475,10 @@ RSpec.describe UsersBuilder do
   it { expect(karafka.produced_messages.first[:key]).to eq(created_user.id.to_s) }
 end
 ```
+
+!!! note "Producing From Several Threads in One Test Is Safe"
+
+    Code under test can produce from several threads at once, for example a consumer that hands work to a thread pool. `karafka-testing` buffers every message. Within one consumer's batch, each message gets a different offset, unless you set the offset yourself with `karafka.produce(payload, offset: 10)`.
 
 #### Testing Transactions
 
@@ -359,7 +528,7 @@ end
 
 ### Testing Consumer Groups and Topics Structure
 
-When designing your Karafka application, you may need to verify your consumer groups and topics configuration. Karafka provides a straightforward way to examine this structure through the Karafka:```Karafka::App.routes``` array and check everything you need. Here is an example of a RSpec spec that ensures a custom ```XmlDeserializer``` is being used to a ```xml_data``` topic from the ```batched_group``` consumer group:
+You can check your consumer groups and topics configuration in a spec through the `Karafka::App.routes` array. This RSpec spec checks that the `xml_data` topic from the `batched_group` consumer group uses a custom `XmlDeserializer`:
 
 ```ruby
 RSpec.describe Karafka::App.routes do
@@ -373,7 +542,7 @@ RSpec.describe Karafka::App.routes do
     describe 'xml_data topic' do
       let(:topic) { group.topics.find('xml_data') }
 
-      it { expect(topic.deserializers.payload).to eq XmlDeserializer }
+      it { expect(topic.deserializers.payload).to be_a XmlDeserializer }
     end
   end
 end
@@ -381,7 +550,7 @@ end
 
 ## Setting Up Karafka Testing with Minitest
 
-Alternative testing framework supported by Karafaka is Minitest. While the previous section demonstrated how to verify routing configurations with RSpec, this section explains how to integrate Karafka's testing capabilities with Minitest. The karafka-testing gem provides specialized helpers that simplify consumer testing regardless of your preferred testing framework.
+Karafka also supports Minitest.
 
 ### Installation
 
@@ -420,9 +589,9 @@ Your Minitest environment is configured with Karafka testing capabilities. You h
 
 - `#consumer_for` - Creates a consumer instance for the desired topic.
 - `#produce` - "Sends" messages to the consumer instance.
-- `#produce_to` - "Sends" a message to a specific consumer instance (useful when multiple consumer groups listen to the same topic).
+- `#produce_to` - "Sends" a message to the consumer instance you pass, also in a topic of several consumer groups.
 - `#produced_messages` - Contains all messages "sent" to Kafka during test execution.
-- `#consumer_messages` - Returns the array of messages used to build the consumer's batch.
+- `#consumer_messages` - Returns all messages delivered to consumers in the test. With one consumer, this array builds the consumer's batch, so changing it changes the batch. When several consumers receive messages in one test, each consumer's batch holds only its own messages, and changing this array does not change any batch.
 
 !!! warning "Message Buffering"
 
@@ -430,11 +599,13 @@ Your Minitest environment is configured with Karafka testing capabilities. You h
 
 !!! info "Consumer Testing Behavior"
 
-    Messages that target the topic built using the `karafka#consumer_for` method will additionally be delivered to the consumer you want to test.
+    `#produce` gives a message no consumer group. `#produce_to` gives it the consumer group of the consumer you pass. `@consumer` gets a message when the topic matches and, for `#produce_to`, the consumer group matches. Otherwise, the message goes to the consumer of its topic that you built with `#consumer_for`. `#consumer_for` sets `@consumer` to the last consumer it builds, so build the consumer you test last. For a topic of several consumer groups, see [Testing Multiple Consumer Groups on the Same Topic](#testing-multiple-consumer-groups-on-the-same-topic).
+
+    Without the `topic:` option, `#produce` sends the message to the topic of the consumer. When you give no `topic:` and build no consumer, `#produce` raises `Karafka::Testing::Errors::TopicNotDefinedError`.
 
 ### Testing Messages Consumption (Consumers) - Minitest
 
-This section demonstrates how to write effective tests for your Karafka consumers using the testing helpers.The following example shows a complete test case for an inline batch consumer that processes numeric data:
+The following example shows a test case for an inline batch consumer that processes numeric data:
 
 ```ruby
 class InlineBatchConsumerTest < ActiveSupport::TestCase
@@ -465,10 +636,14 @@ class InlineBatchConsumerTest < ActiveSupport::TestCase
 end
 ```
 
-If your consumers use `producer` to dispatch messages, you can check its operations as well:
+!!! note "The First Message Sets the Consumer Partition"
+
+    The `partition:` option of `#produce` and `#produce_to` sets the partition of the message (`message.partition`), the batch (`messages.metadata.partition`), and the consumer (`@consumer.partition`). The default partition is `0`. A real consumer works on one partition, so the first message produced to a consumer sets the batch and consumer partition. Later messages with another partition keep their own `message.partition`, but they do not change the batch or consumer partition, and no error is raised. In the example above, the first message has no `partition:`, so the batch and consumer partition stay `0`, and only the second message has partition `2`. When you use several consumers in one test, each consumer takes the partition from its own first message.
+
+If your consumers use `producer` to produce messages, you can check its operations as well:
 
 ```ruby
-test 'it dispatches async message to messages topic with value bigger by 1' do
+test 'it produces async message to messages topic with value bigger by 1' do
   @karafka.produce({ 'number' => 1 }.to_json)
   @consumer.consume
 
@@ -476,39 +651,114 @@ test 'it dispatches async message to messages topic with value bigger by 1' do
 end
 ```
 
+### Testing Consumers That Produce to Other Consumers - Minitest
+
+The example uses the `OrdersConsumer` from [Testing Consumers That Produce to Other Consumers](#testing-consumers-that-produce-to-other-consumers) for RSpec.
+
+```ruby
+class OrdersConsumerTest < ActiveSupport::TestCase
+  include Karafka::Testing::Minitest::Helpers
+
+  def setup
+    @audit_consumer = @karafka.consumer_for(:orders_audit)
+    # Built last, so @consumer references this consumer
+    @consumer = @karafka.consumer_for(:orders)
+  end
+
+  test 'it delivers the produced message to the audit consumer' do
+    @karafka.produce({ 'id' => 1 }.to_json)
+
+    @consumer.consume
+
+    assert_equal [{ 'id' => 1 }], @audit_consumer.messages.map(&:payload)
+  end
+end
+```
+
+### Testing Pausing - Minitest
+
+Check a [`#pause`](Consumer-Groups-Pausing-Seeking-and-Rate-Limiting) call through `@consumer.coordinator.pause_tracker`, and the recorded pauses and resumes through `@karafka.pauses` and `@karafka.resumes`, as in [Testing Pausing](#testing-pausing) for RSpec. The example uses the `PausingConsumer` from that section.
+
+```ruby
+class PausingConsumerTest < ActiveSupport::TestCase
+  include Karafka::Testing::Minitest::Helpers
+
+  def setup
+    @consumer = @karafka.consumer_for(:pausing_topic)
+  end
+
+  test 'it pauses the partition' do
+    3.times { |i| @karafka.produce({ 'i' => i }.to_json) }
+
+    @consumer.consume
+
+    assert_predicate @consumer.coordinator.pause_tracker, :paused?
+  end
+
+  test 'it records the pause' do
+    3.times { |i| @karafka.produce({ 'i' => i }.to_json) }
+
+    @consumer.consume
+
+    assert_equal [{ topic: 'pausing_topic', partition: 0, offset: 2, timeout: 5_000 }], @karafka.pauses
+    assert_empty @karafka.resumes
+  end
+end
+```
+
+### Testing Marking as Consumed - Minitest
+
+Check the recorded marks through `@karafka.marks` and set the committed offset metadata (Pro) with `@karafka.offset_metadata =`, as in [Testing Marking as Consumed](#testing-marking-as-consumed) for RSpec. The example uses the `OrdersStatesConsumer` from that section.
+
+```ruby
+class OrdersStatesConsumerTest < ActiveSupport::TestCase
+  include Karafka::Testing::Minitest::Helpers
+
+  def setup
+    @consumer = @karafka.consumer_for(:orders_states)
+  end
+
+  test 'it continues from the committed state' do
+    2.times { |i| @karafka.produce({ 'i' => i }.to_json) }
+    @karafka.offset_metadata = { 'count' => 5 }.to_json
+
+    @consumer.consume
+
+    assert_equal(
+      [{ topic: 'orders_states', partition: 0, offset: 1, metadata: { 'count' => 7 }.to_json }],
+      @karafka.marks
+    )
+  end
+end
+```
+
 ### Testing Multiple Consumer Groups on the Same Topic - Minitest
 
-When multiple consumer groups listen to the same Kafka topic, use the `#produce_to` method to explicitly target a specific consumer:
+Use `#produce` for `@consumer` and `#produce_to` for the other consumer, as in [Testing Multiple Consumer Groups on the Same Topic](#testing-multiple-consumer-groups-on-the-same-topic) for RSpec:
 
 ```ruby
 class AnalyticsEventsConsumerTest < ActiveSupport::TestCase
   include Karafka::Testing::Minitest::Helpers
 
   def setup
+    @notifications_consumer = @karafka.consumer_for(:events, :notifications)
+    # Built last, so @consumer references this consumer
     @consumer = @karafka.consumer_for(:events, :analytics)
   end
 
   test 'processes analytics events' do
-    @karafka.produce_to(@consumer, { 'event_type' => 'page_view' }.to_json)
+    @karafka.produce({ 'event_type' => 'page_view' }.to_json)
 
     assert_difference 'AnalyticsRecord.count', 1 do
       @consumer.consume
     end
   end
-end
-
-class NotificationsEventsConsumerTest < ActiveSupport::TestCase
-  include Karafka::Testing::Minitest::Helpers
-
-  def setup
-    @consumer = @karafka.consumer_for(:events, :notifications)
-  end
 
   test 'sends notification for signup events' do
-    @karafka.produce_to(@consumer, { 'event_type' => 'user_signup' }.to_json)
+    @karafka.produce_to(@notifications_consumer, { 'event_type' => 'user_signup' }.to_json)
 
     assert_difference 'Notification.count', 1 do
-      @consumer.consume
+      @notifications_consumer.consume
     end
   end
 end
@@ -518,7 +768,7 @@ The `#produce_to` method accepts the same parameters as `#produce` for message m
 
 ```ruby
 @karafka.produce_to(
-  @consumer,
+  @notifications_consumer,
   payload,
   key: 'message-key',
   partition: 0,
@@ -532,7 +782,7 @@ The `#produce_to` method accepts the same parameters as `#produce` for message m
 
 ### Testing Messages Production (Producer)
 
-When running Minitest, Karafka will not dispatch messages to Kafka using `Karafka.producer` but will buffer them internally.
+When running Minitest, Karafka does not produce messages to Kafka using `Karafka.producer`, but buffers them internally.
 
 This allows you to review your application flow, ensuring your logic functions as intended:
 
@@ -546,17 +796,16 @@ class UsersBuilderTest < ActiveSupport::TestCase
   end
 
   test 'should produce messages' do
-    Karafka.producer.produce_sync(
-      topic: 'users_changes',
-      payload: { user_id: user.id, type: 'user.created' },
-      key: user.id.to_s
-      )
     assert_equal 1, @karafka.produced_messages.size
     assert_equal 'users_changes', @karafka.produced_messages.first[:topic]
     assert_equal @created_user.id.to_s, @karafka.produced_messages.first[:key]
   end
 end
 ```
+
+!!! note "Producing From Several Threads in One Test Is Safe"
+
+    Code under test can produce from several threads at once, for example a consumer that hands work to a thread pool. `karafka-testing` buffers every message. Within one consumer's batch, each message gets a different offset, unless you set the offset yourself with `@karafka.produce(payload, offset: 10)`.
 
 !!! note "Minitest Transaction Testing Mirrors RSpec"
 
@@ -577,6 +826,8 @@ However, keep in mind the following limitations of `karafka-testing`:
 1. **Transactional Testing**: While `karafka-testing` supports transactional message production, it may not fully capture all the intricacies of Kafka transactions in a real cluster environment. It is important to be mindful of potential discrepancies between mocked transactions and their real-world counterparts.
 
 1. **Batch Size Ignored**: The `karafka-testing` library does not respect the `max_messages` setting configured for topics in the `karafka.rb` routes. It simply accumulates and consumes all messages sent to it during testing, bypassing the actual fetching engine of Karafka. This means that batch processing behavior may not be accurately reflected in your tests, as the library will consume all messages produced regardless of the configured batch size.
+
+1. **Pro Filters Not Applied**: `karafka-testing` does not run the filters of a topic. This covers the [Filtering API](Pro-Consumer-Groups-Filtering-API) and the features built on it. These are [Delayed Topics](Pro-Consumer-Groups-Delayed-Topics) (`delay_by`), [Expiring Messages](Pro-Consumer-Groups-Expiring-Messages) (`expire_in`), [Rate Limiting](Pro-Consumer-Groups-Rate-Limiting) (`throttle`), [Parallel Segments](Pro-Consumer-Groups-Parallel-Segments), and [Enhanced Inline Insights](Pro-Consumer-Groups-Enhanced-Inline-Insights) with `required: true`. The consumer gets every message you produce to it, also the messages that a real run delays, drops, or gives to another segment. You cannot test the filter or segment logic through the `karafka-testing` helpers.
 
 ## See Also
 

@@ -20,10 +20,6 @@ If you plan to implement action-altering filters, you need to define two additio
 
     When implementing filters with action-altering capabilities, ensure that the `#timeout` method **always returns `nil`** for non-`:pause` actions.
 
-    **Do not set `0` as a default value for `#timeout`**, as this may interfere with the behavior of other filters when multiple filters are in use. Returning `nil` explicitly prevents unintended interactions between filters and ensures the correct application of pause logic in scenarios where multiple filters contribute to action selection.
-
-    Always validate your filters to confirm that `#timeout` behaves as expected to avoid unexpected delays or conflicts.
-
 Remember that post-processing actions may also be applied when no data is left after filtering.
 
 Below is an example implementation of a filter that continuously removes messages with odd offsets. This filter sets the `@applied` in case even one message has been removed.
@@ -111,6 +107,8 @@ This algorithm ensures that all the expectations and constraints from any of the
 After applying filters to the messages batch, no data may be left to process. In such cases, Karafka may run an idle job to apply proper action and perform housekeeping work. The idle job will initialize the consumer instance and may invoke `#pause` or `seek` commands if needed.
 
 Idle jobs **do not** run any end-user code except strategy applications based on the Filtering API.
+
+Karafka publishes the [`consumer.idle`](Infrastructure-Instrumentation-Events) event for each idle run. An error raised in an idle run is published on `error.occurred` with the `consumer.idle.error` type.
 
 ### Filters Based Marking
 

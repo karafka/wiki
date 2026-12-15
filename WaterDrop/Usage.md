@@ -34,22 +34,166 @@ producer.produce_many_async(
 producer.close
 ```
 
+Each `_async` and `_sync` method has a shorter alias. The alias with `!` is the sync one:
+
+```ruby
+producer.produce!(topic: 'my-topic', payload: 'my message')
+producer.produce(topic: 'my-topic', payload: 'my message')
+```
+
+<table>
+  <thead>
+    <tr>
+      <th>Method</th>
+      <th>Alias</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>#produce_async</code></td>
+      <td><code>#produce</code></td>
+    </tr>
+    <tr>
+      <td><code>#produce_sync</code></td>
+      <td><code>#produce!</code></td>
+    </tr>
+    <tr>
+      <td><code>#produce_many_async</code></td>
+      <td><code>#produce_many</code></td>
+    </tr>
+    <tr>
+      <td><code>#produce_many_sync</code></td>
+      <td><code>#produce_many!</code></td>
+    </tr>
+    <tr>
+      <td><code>#tombstone_async</code></td>
+      <td><code>#tombstone</code></td>
+    </tr>
+    <tr>
+      <td><code>#tombstone_sync</code></td>
+      <td><code>#tombstone!</code></td>
+    </tr>
+    <tr>
+      <td><code>#tombstone_many_async</code></td>
+      <td><code>#tombstone_many</code></td>
+    </tr>
+    <tr>
+      <td><code>#tombstone_many_sync</code></td>
+      <td><code>#tombstone_many!</code></td>
+    </tr>
+    <tr>
+      <td><code>#flush_async</code></td>
+      <td><code>#flush</code></td>
+    </tr>
+    <tr>
+      <td><code>#flush_sync</code></td>
+      <td><code>#flush!</code></td>
+    </tr>
+  </tbody>
+</table>
+
+The aliases behave as the methods they alias and emit the same instrumentation events. [Variants](WaterDrop-Variants) have them too.
+
 Each message that you want to publish, will have its value checked.
 
 Here are all the things you can provide in the message hash:
 
-| Option          | Required | Value type    | Description                                              |
-|-----------------|----------|---------------|----------------------------------------------------------|
-| `topic`         | true     | String        | The Kafka topic that should be written to                |
-| `payload`       | true     | String        | Data you want to send to Kafka                           |
-| `key`           | false    | String        | The key that should be set in the Kafka message          |
-| `partition`     | false    | Integer       | A specific partition number that should be written to    |
-| `partition_key` | false    | String        | Key to indicate the destination partition of the message |
-| `timestamp`     | false    | Time, Integer | The timestamp that should be set on the message          |
-| `headers`       | false    | Hash          | Headers for the message                                  |
-| `label`         | false    | Object        | Anything you want to use as a label                      |
+<table>
+  <thead>
+    <tr>
+      <th>Option</th>
+      <th>Required</th>
+      <th>Value type</th>
+      <th>Description</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>topic</code></td>
+      <td>true</td>
+      <td>String</td>
+      <td>The Kafka topic that should be written to</td>
+    </tr>
+    <tr>
+      <td><code>payload</code></td>
+      <td>true</td>
+      <td>String</td>
+      <td>Data you want to send to Kafka</td>
+    </tr>
+    <tr>
+      <td><code>key</code></td>
+      <td>false</td>
+      <td>String</td>
+      <td>The key that should be set in the Kafka message</td>
+    </tr>
+    <tr>
+      <td><code>partition</code></td>
+      <td>false</td>
+      <td>Integer</td>
+      <td>A specific partition number that should be written to</td>
+    </tr>
+    <tr>
+      <td><code>partition_key</code></td>
+      <td>false</td>
+      <td>String</td>
+      <td>Key to indicate the destination partition of the message (see <a href="#partition-key">Partition Key</a>)</td>
+    </tr>
+    <tr>
+      <td><code>timestamp</code></td>
+      <td>false</td>
+      <td>Time, Integer</td>
+      <td>The timestamp that should be set on the message. An Integer is the number of milliseconds since the epoch. Prefer <code>Time</code></td>
+    </tr>
+    <tr>
+      <td><code>headers</code></td>
+      <td>false</td>
+      <td>Hash</td>
+      <td>Headers for the message</td>
+    </tr>
+    <tr>
+      <td><code>label</code></td>
+      <td>false</td>
+      <td>Object</td>
+      <td>Anything you want to use as a label</td>
+    </tr>
+  </tbody>
+</table>
 
 The message you want to send should be either binary or stringified (to_s, to_json, etc).
+
+## Partition Key
+
+WaterDrop uses `partition_key` to compute the destination partition in the Ruby process. For this, it needs the topic partition count. The produce call reads it inline from a partition count cache. All the producers in the process share this cache, and `#partition_count` reads from it too.
+
+The cache works as follows:
+
+- By default, a cached count stays valid for 30 seconds. After that, the next produce call with `partition_key` refreshes it with a metadata request.
+- When any producer or consumer in the process emits librdkafka statistics, the statistics also update the cache.
+- A topic that does not exist is cached too, so produce calls to it do not run a metadata request for each message.
+- The produce call that refreshes an expired count blocks while the metadata request and its retries run. Other produce calls get the known count during this time.
+- If the refresh fails on a transient error (`transport`, `timed_out`, `all_brokers_down` or `resolve`), the cache keeps the last known count and runs the next refresh after 10 seconds. Produce calls with `partition_key` continue to buffer messages in librdkafka during a cluster outage, but one produce call blocks for each refresh attempt. If the refresh fails on another error (except a missing topic), the produce call raises an error.
+- If the cache has no count for the topic, the produce call blocks while the metadata request and its retries run. This also applies to `#produce_async`. When the request fails, the produce call raises an error before WaterDrop queues the message. See [Error Handling](WaterDrop-Error-Handling#error-types).
+
+In both failure cases, karafka-rdkafka raises `Rdkafka::Producer::PartitionCountError`. It is an `Rdkafka::RdkafkaError` with the `code` of the failed metadata request, and `#topic_name` returns the topic. WaterDrop raises `WaterDrop::Errors::ProduceError` with this error as its `#cause` (`WaterDrop::Errors::ProduceManyError` for `#produce_many_sync` and `#produce_many_async`).
+
+To change the cache TTL, set `partition_count_cache_ttl_ms` in milliseconds when you configure a producer:
+
+```ruby
+producer = WaterDrop::Producer.new do |config|
+  config.kafka = { 'bootstrap.servers': 'localhost:9092' }
+  config.partition_count_cache_ttl_ms = 60_000
+end
+```
+
+The TTL is process-wide, so the last producer set up with a non-`nil` value wins. With the default `nil`, the producer does not change the TTL, so a value set by another producer or by `Rdkafka::Config.partition_count_cache_ttl_ms=` stays. The value must be `nil` or a positive Integer, else the setup raises `WaterDrop::Errors::ConfigurationInvalidError`.
+
+You can also set the TTL directly in karafka-rdkafka:
+
+```ruby
+Rdkafka::Config.partition_count_cache_ttl_ms = 60_000
+```
+
+This setter raises `ArgumentError` when the value is not a positive Integer. A change keeps the cached counts, so you can change the TTL at any time. A lower value makes produce calls pick up partition count changes sooner and run metadata requests more often.
 
 ## Headers
 
@@ -403,7 +547,7 @@ WaterDrop.monitor.subscribe('connection_pool.created') do |event|
 end
 
 WaterDrop.monitor.subscribe('connection_pool.shutdown') do |event|
-  puts "Connection pool shutting down"
+  puts "Connection pool shut down"
 end
 ```
 
@@ -539,7 +683,7 @@ end
 # config/puma.rb
 
 # There is no `before_worker_shutdown` equivalent for single mode
-@config.options[:events].after_stopped do
+@config.events.after_stopped do
   MY_PRODUCER.close
 end
 ```
@@ -805,7 +949,9 @@ If you work with forked processes, make sure you **do not** use the producer bef
 
     Only producers that were **never used and never closed** before forking can be safely used in the child process without reinitialization, as WaterDrop detects their unconnected state and establishes a fresh connection in the forked process.
 
-To tackle this [obstacle](https://github.com/appsignal/rdkafka-ruby/issues/15) related to rdkafka, WaterDrop adds finalizer to each of the producers to close the rdkafka client before the Ruby process is shutdown. Due to the [nature of the finalizers](https://www.mikeperham.com/2010/02/24/the-trouble-with-ruby-finalizers/), this implementation prevents producers from being GCed (except upon VM shutdown) and can cause memory leaks if you do not use persistent/long-lived producers in a long-running process or if you do not use the `#close` method of a producer when it is no longer needed. Creating a producer instance for each message is anyhow a rather bad idea, so we recommend not to.
+WaterDrop adds a finalizer to each producer. The finalizer closes the rdkafka client before the Ruby process shuts down, which prevents an rdkafka [segfault](https://github.com/karafka/rdkafka-ruby/issues/15). Because of how [finalizers work](https://www.mikeperham.com/2010/02/24/the-trouble-with-ruby-finalizers/), the garbage collector does not free a producer until the VM shuts down, unless you call `#close` on it. `#close` removes the finalizer. In a long-running process, short-lived producers that you do not close cause memory leaks.
+
+Do not create a producer instance for each message.
 
 ## See Also
 

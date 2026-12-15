@@ -12,8 +12,8 @@
 1. [What can be done to log why the `produce_sync` has failed?](#what-can-be-done-to-log-why-the-produce_sync-has-failed)
 1. [Can I use a Karafka producer without setting up a consumer?](#can-i-use-a-karafka-producer-without-setting-up-a-consumer)
 1. [Where can I find producer idempotence settings?](#where-can-i-find-producer-idempotence-settings)
-1. [Can I use `Karafka.producer` to produce messages that will then be consumed by ActiveJob jobs?](#can-i-use-karafkaproducer-to-produce-messages-that-will-then-be-consumed-by-activejob-jobs)
-1. [Can I use `Karafka.producer` from within ActiveJob jobs running in the karafka server?](#can-i-use-karafkaproducer-from-within-activejob-jobs-running-in-the-karafka-server)
+1. [Can I use `Karafka.producer` to produce messages that will then be consumed by Active Job jobs?](#can-i-use-karafkaproducer-to-produce-messages-that-will-then-be-consumed-by-active-job-jobs)
+1. [Can I use `Karafka.producer` from within Active Job jobs running in the karafka server?](#can-i-use-karafkaproducer-from-within-active-job-jobs-running-in-the-karafka-server)
 1. [Do you recommend using the singleton producer in Karafka for all apps/consumers/jobs in a system?](#do-you-recommend-using-the-singleton-producer-in-karafka-for-all-appsconsumersjobs-in-a-system)
 1. [Is it acceptable to declare short-living producers in each app/jobs as needed?](#is-it-acceptable-to-declare-short-living-producers-in-each-appjobs-as-needed)
 1. [What are the consequences if you call a `#produce_async` and immediately close the producer afterward?](#what-are-the-consequences-if-you-call-a-produce_async-and-immediately-close-the-producer-afterward)
@@ -49,7 +49,7 @@ Rdkafka::RdkafkaError (Local: Timed out (timed_out)
 It may mean one of four things:
 
 1. High probability: Broker cannot keep up with the produce rate.
-1. High probability if you use `partition_key`: Broker is temporarily overloaded and cannot return info about the topic structure. A retry mechanism has been implemented in WaterDrop `2.4.4` to mitigate this.
+1. High probability if you use `partition_key`: Broker is temporarily overloaded and cannot return the topic metadata, and WaterDrop has no known partition count for this topic. In this case, WaterDrop raises `WaterDrop::Errors::ProduceError` with `Rdkafka::Producer::PartitionCountError` as its `#cause`, an `Rdkafka::RdkafkaError` with the `timed_out` code. Once WaterDrop knows the count, it keeps it when a refresh fails on a transient error. See [Partition Key](WaterDrop-Usage#partition-key).
 1. Low probability: Slow network connection.
 1. Low probability: SSL configuration issue. In this case, no messages would reach the broker.
 
@@ -150,7 +150,7 @@ You can find the `SpecProducerClient` API [here](https://karafka.io/docs/code/ka
 
 In the WaterDrop gem, `partition_key` and `key` are two distinct options that can be used to set message keys, but they have different purposes and work slightly differently.
 
-- `partition_key` is used to determine the partition to which a message is sent and computes the destination partition in the Ruby process using the configured `partitioner` algorithm. The partitioner calculates a hash value based on the partition_key value and uses this hash value to select a partition for the message.
+- `partition_key` is used to determine the partition to which a message is sent and computes the destination partition in the Ruby process using the configured `partitioner` algorithm. The partitioner calculates a hash value based on the partition_key value and uses this hash value to select a partition for the message. For this, WaterDrop reads the topic partition count inline from a process-wide cache (see [Partition Key](WaterDrop-Usage#partition-key)).
 - `key` is an optional property that can be set for a message. The Kafka broker uses the message key for log compaction, which ensures that only the latest message for a specific key is retained in the topic. Unless partition is explicitly provided via `partition` or `partition_key`, the `key` value will also be used for partition assignment.
 
 ## How can I make sure, that `Karafka.producer` does not block/delay my processing?
@@ -159,7 +159,7 @@ To ensure that Karafka.producer does not block or delay your processing, you can
 
 By default, if the queue is full, Karafka will enter a backoff state and wait for a specified time before retrying. The `wait_backoff_on_queue_full` and `wait_timeout_on_queue_full` settings in your Karafka configuration file control this behavior. If you want to disable the waiting behavior altogether, you can set the `wait_on_queue_full` option to `false`.
 
-Additionally, you can adjust the `message.timeout.ms` setting in `librdkafka` settings to potentially ignore the delivery handles of dispatched messages. By appropriately setting this value, you can reduce the time spent waiting for delivery confirmation, thus avoiding potential delays in your processing pipeline.
+Additionally, you can adjust the `message.timeout.ms` setting in `librdkafka` settings to potentially ignore the delivery handles of produced messages. By appropriately setting this value, you can reduce the time spent waiting for delivery confirmation, thus avoiding potential delays in your processing pipeline.
 
 When `wait_on_queue_full` is disabled and the queue becomes full, the producer will raise an exception. It is important to catch and handle this exception appropriately. You can ignore the exception if you do not want it to disrupt the execution flow of your program.
 
@@ -187,7 +187,7 @@ You can read more about this [here](Basics-Producing-Messages#producer-shutdown)
 
 WaterDrop's `max_payload_size` and librdkafka's `message.max.bytes` are both settings related to message size in Kafka, but they play distinct roles and operate at different stages.
 
-WaterDrop's `max_payload_size` is a configuration parameter employed for internal validation within the WaterDrop producer library. This setting is used to limit the size of the messages before they are dispatched. If a message exceeds the `max_payload_size`, an error is raised, preventing the dispatch attempt. This setting helps ensure that you do not send messages larger than intended.
+WaterDrop's `max_payload_size` is a configuration parameter employed for internal validation within the WaterDrop producer library. This setting is used to limit the size of the messages before they are produced. If a message exceeds the `max_payload_size`, an error is raised, preventing the message from being produced. This setting helps ensure that you do not send messages larger than intended.
 
 On the other hand, librdkafka's `message.max.bytes` configuration is concerned with the Kafka protocol's message size. It represents the maximum permissible size of a message in line with the Kafka protocol, and the librdkafka library validates it. It determines the maximum size of a ProduceRequest in Kafka.
 
@@ -338,7 +338,7 @@ Remember, if you are using Karafka without a consumer and encounter errors, ensu
 
 They are located in the WaterDrop wiki [idempotence section](WaterDrop-Configuration#idempotence).
 
-## Can I use `Karafka.producer` to produce messages that will then be consumed by ActiveJob jobs?
+## Can I use `Karafka.producer` to produce messages that will then be consumed by Active Job jobs?
 
 You cannot use `Karafka#producer` to produce messages that will then be consumed by Active Job jobs. The reason is that when integrating Active Job with Karafka, you should use Active Job's scheduling API, specifically `Job.perform_later`, and not the Karafka producer methods.
 
@@ -346,7 +346,7 @@ Attempting to use the Karafka producer to send messages for Active Job consumpti
 
 When you want to consume a message produced by an external source, it is not the domain of Active Job anymore. That would be regular Karafka consuming, which is different from job scheduling and execution with Active Job.
 
-## Can I use `Karafka.producer` from within ActiveJob jobs running in the karafka server?
+## Can I use `Karafka.producer` from within Active Job jobs running in the karafka server?
 
 **Yes**, any Active Job job running in the karafka server can access and use the `Karafka.producer`.
 
@@ -494,6 +494,7 @@ The `partition_key` parameter is only used to determine which partition the mess
 - Is used solely for the partitioning algorithm
 - Is not stored with the message in Kafka
 - Allows you to control message distribution across partitions without affecting the message key
+- Needs the topic partition count, which WaterDrop reads inline from a process-wide cache (see [Partition Key](WaterDrop-Usage#partition-key))
 
 When only `key` is provided, WaterDrop uses it for both purposes - as the stored message key and for partition determination. When both are specified, `partition_key` precedes partition selection, while `key` is still stored with the message.
 

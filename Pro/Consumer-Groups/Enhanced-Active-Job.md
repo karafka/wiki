@@ -4,18 +4,16 @@ Enhanced Active Job adapter provides extra capabilities to regular Active Job to
 
 ## Enabling Enhanced Active Job
 
-No action needs to be taken. Follow the [Active Job setup](Consumer-Groups-Active-Job#active-job-setup) instructions, and the moment you enable Karafka Pro, it will use the Enhanced Active Job components.
+No action needs to be taken. Follow the [Active Job setup](Consumer-Groups-Active-Job#active-job-setup) instructions, and the moment you enable Karafka Pro, it uses the Enhanced Active Job components.
 
 ## Ordered Jobs
 
-With the Karafka Enhanced Active Job adapter, you can ensure jobs processing order. This means that with proper `partitioner` usage, you can ensure that for a given resource, only one job runs at a time and that jobs will run in the order in which they were enqueued.
+The Enhanced Active Job adapter can keep jobs in order. Use a `partitioner` that sends every job of a resource to the same partition. Without [Virtual Partitions](Pro-Consumer-Groups-Virtual-Partitions), these jobs then run one at a time, in the order in which they were enqueued. This is useful when you must apply updates to an object sequentially, without concurrent changes.
 
 You can tell Karafka to which partition send a given job based on the job arguments. For it to work, Karafka provides two `karafka_options` options you can set:
 
 - `partitioner` - a callable that accepts the job as the argument
 - `partition_key_type` - either `:key` (default), `:partition_key` or `:partition`
-
-Jobs sent to the same partition will always be processed in the order. This can be useful when you process data of objects for which you need to apply your logic sequentially without risking any concurrency problems. For example for applying updates in a consistent order.
 
 ```ruby
 # An example job that updates user attributes in the background job
@@ -23,7 +21,7 @@ class Job < ActiveJob::Base
   queue_as TOPIC
 
   karafka_options(
-    # Make sure that all jobs related to a given user are always dispatched to the same partition
+    # Make sure that all jobs related to a given user are always produced to the same partition
     partitioner: ->(job) { job.arguments.first },
     partition_key_type: :key
   )
@@ -33,8 +31,6 @@ class Job < ActiveJob::Base
   end
 end
 ```
-
-The above code will ensure that jobs related to the same user will always be dispatched to the same consumer.
 
 We recommend using the `:key` as then it can be used for combining Enhanced Active Job with [Virtual Partitions](Pro-Consumer-Groups-Virtual-Partitions).
 
@@ -80,9 +76,9 @@ This integration not only simplifies the management of timed tasks but also enha
 
 ## Custom Producer/Variant Usage
 
-When using Active Job with Karafka, you can customize the dispatch of Active Jobs by using custom producers or [producer variants](WaterDrop-Variants). This customization allows for more granular control over how jobs are produced and managed within Kafka, which can be crucial for applications with specific performance, scalability, or reliability requirements.
+You can customize how Active Jobs are produced by using custom producers or [producer variants](WaterDrop-Variants).
 
-To use a custom producer or variant with Active Job, specify a `:producer` option within the `#karafka_options`. This option should be set to a callable object (such as a lambda or a proc) that accepts the job as an argument. This callable is expected to return a producer or a variant that will be used to dispatch the job's message to Kafka.
+To use a custom producer or variant with Active Job, specify a `:producer` option within the `.karafka_options`. Set it to a callable object (such as a lambda or a proc) that accepts the job as an argument. The callable returns the producer or variant that Karafka uses to produce the job's message to Kafka.
 
 Here is an example that demonstrates how to integrate a custom producer variant within an Active Job setup:
 
@@ -111,11 +107,11 @@ Allowing each job class to specify its producer offers the flexibility to tailor
 
 ## Routing Patterns
 
-Pro Active Job adapter supports the Routing Patterns capabilities. You can read more about it [here](Pro-Routing-Patterns#activejob-routing-patterns).
+Pro Active Job adapter supports the Routing Patterns capabilities. You can read more about it [here](Pro-Routing-Patterns#active-job-routing-patterns).
 
-## ActiveJob Continuation
+## Active Job Continuation
 
-Karafka Pro provides enhanced support for Rails 8.1+ Active Job Continuation feature with additional capabilities beyond the OSS version. With Pro, you can use delayed resumption and partitioning within continuation jobs for advanced workflow management.
+Karafka Pro adds delayed resumption and partitioning to jobs that use the Rails Active Job Continuation feature.
 
 !!! note "Scheduled Messages Not Required for Immediate Resumption"
 
@@ -252,31 +248,31 @@ To use Active Job Continuation in Pro with **delayed resumption**:
 
 ### OSS Compatibility
 
-For details on using Active Job Continuation in the OSS version with immediate resumption, see [Active Job Continuation](Consumer-Groups-Active-Job#activejob-continuation).
+For details on using Active Job Continuation in the OSS version with immediate resumption, see [Active Job Continuation](Consumer-Groups-Active-Job#active-job-continuation).
 
 ## Execution Warranties
 
 Same execution warranties apply as for standard [Active Job adapter](Consumer-Groups-Active-Job#execution-warranties).
 
-## Behaviour on Errors
+## Behavior on Errors
 
-When using the Active Job adapter with Virtual Partitions, upon any error in any of the Virtual Partitions, all the not-started work in any of the Virtual Partitions will not be executed. The not-executed work will be then executed upon the retry. This behavior minimizes the number of jobs that must be re-processed upon an error.
+When using the Active Job adapter with Virtual Partitions, an error in one Virtual Partition does not stop the work in the other Virtual Partitions. Karafka uses [Virtual Offset Management](Pro-Consumer-Groups-Virtual-Partitions#virtual-offset-management) for these jobs, so upon the retry it skips the jobs that already finished. This behavior minimizes the number of jobs that must be re-processed upon an error.
 
-For non-VP setup, same error behaviors apply as for standard [Active Job adapter](Consumer-Groups-Active-Job#behaviour-on-errors).
+For non-VP setup, same error behaviors apply as for standard [Active Job adapter](Consumer-Groups-Active-Job#behavior-on-errors).
 
-!!! note "Virtual Partitions Mark Jobs Only After All Finish"
+!!! note "Virtual Partitions Mark Each Job as Consumed"
 
-    If you use it in combination with [Virtual Partitions](Pro-Consumer-Groups-Virtual-Partitions), marking jobs as consumed (done) will happen only **after** all virtually partitioned consumers finished their work collectively. There is **no** intermediate marking in between jobs in that scenario.
+    If you use it in combination with [Virtual Partitions](Pro-Consumer-Groups-Virtual-Partitions), Karafka marks each job as consumed after it finishes. Kafka receives the highest offset up to which all the Virtual Partitions finished their jobs.
 
-## Behaviour on Revocation
+## Behavior on Revocation
 
-Enhanced Active Job adapter has revocation awareness. That means that Karafka will stop processing other pre-buffered jobs upon discovering that a given partition has been revoked. In a scenario of a longer job where the revocation happened during the job execution, only at most one job per partition will be processed twice. You can mitigate this scenario with static group memberships.
+Enhanced Active Job adapter has revocation awareness: Karafka stops processing other pre-buffered jobs upon discovering that a given partition has been revoked. Without Virtual Partitions, when the revocation happens during a longer job, at most one job per partition is processed twice. You can mitigate this scenario with static group memberships.
 
-## Behaviour on Shutdown
+## Behavior on Shutdown
 
-When using the Active Job adapter with Virtual Partitions, Karafka will **not** early break processing and will continue until all the work is done. This is needed to ensure that all the work is done before committing the offsets.
+When using the Active Job adapter with Virtual Partitions, Karafka does **not** stop processing early on shutdown.
 
-For a non-VP setup, the same shutdown behavior applies as for standard [Active Job adapter](Consumer-Groups-Active-Job#behaviour-on-shutdown).
+For a non-VP setup, the same shutdown behavior applies as for standard [Active Job adapter](Consumer-Groups-Active-Job#behavior-on-shutdown).
 
 ## See Also
 

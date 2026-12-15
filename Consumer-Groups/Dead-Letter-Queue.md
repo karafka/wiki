@@ -260,14 +260,17 @@ If skipping batches is something you would use, get in touch with us so we can u
 
 ## Compacting Limitations
 
-Karafka does **not** publish the `key` value for DLQ messages. This means that if you set your `log.cleanup.policy` to `compact`, newer messages will overwrite the older ones when the log compaction process kicks in.
+Karafka does **not** set the `key` value on DLQ messages. Kafka refuses messages without a key on a topic with `cleanup.policy` set to `compact` and reports `invalid_record` ("Broker failed to validate record"). What you see depends on `dispatch_method`:
 
-Karafka Pro preserves the original message `key` on the DLQ dispatch and sets a separate `partition_key` based on the errored message's source partition, ensuring consistent partition delivery for consecutive errors from the same original partition without discarding the original key.
+- `:produce_async` (default): Karafka emits the `dead_letter_queue.dispatched` event on `Karafka.monitor` (see [Monitoring and Instrumentation](#monitoring-and-instrumentation)) and, unless `mark_after_dispatch` is `false`, marks the offset as consumed. The failure arrives later on the producer monitor (`Karafka.producer.monitor`) as the `error.occurred` event with type `librdkafka.dispatch_error` and `invalid_record`. The DLQ topic stays empty, and the message is lost.
+- `:produce_sync`: the dispatch raises `Rdkafka::RdkafkaError` with `invalid_record`. The dispatch fails on each attempt and Karafka never moves past the message, so the partition stops progressing.
+
+Karafka Pro copies the original message `key` to the DLQ message and selects the DLQ partition with a separate `partition_key` based on the source partition. A source message without a key produces a DLQ message without a key, and Kafka refuses it as well. With a transactional producer and the `transactional` option left at `true`, the dispatch and the offset marking run in one transaction. The refused message makes the transaction fail, so Karafka does not mark the offset and retries the message, as with `:produce_sync`. See [Disabling Transactions During DLQ Dispatches](Pro-Consumer-Groups-Enhanced-Dead-Letter-Queue#disabling-transactions-during-dlq-dispatches).
 
 We recommend either:
 
 - Enhancing the DLQ messages with a proper `key` value using the [Enhanced Dead Letter Queue custom details](Pro-Consumer-Groups-Enhanced-Dead-Letter-Queue#dlq-message-key-enhancements-for-a-compacted-dlq-topic) feature.
-- Not using a `compact` policy and relying on `log.retention.ms` instead to make sure that the given DLQ topic does not grow beyond expectations.
+- Using the `delete` policy instead of `compact` and relying on `retention.ms` to make sure that the given DLQ topic does not grow beyond expectations.
 - Enhancing the DLQ dispatched message by forking Karafka and making needed enhancements to the code.
 
 ## Using Dead Letter Queue with a Multi-Cluster Setup
@@ -357,15 +360,15 @@ The Dead Letter Queue (DLQ) topics in Karafka are Kafka topics like any other. M
 
     Setting `topic:` in `dead_letter_queue` only tells Karafka where to dispatch failed messages. It does not register that topic with [Declarative Topics](Infrastructure-Declarative-Topics). Unless you also declare the DLQ topic, as shown below, `karafka topics create` and `karafka topics migrate` will skip it.
 
-    If the DLQ topic does not exist and auto-creation is disabled on the broker, dispatch fails with an error instead of creating the topic. Production clusters often disable it. See [this FAQ entry](Basics-FAQ-Error-Handling-and-DLQ#what-will-happen-when-a-message-is-dispatched-to-a-dead-letter-queue-topic-that-does-not-exist) for the exact failure behavior.
+    If the DLQ topic does not exist and auto-creation is disabled on the broker, producing fails with an error instead of creating the topic. Production clusters often disable it. See [this FAQ entry](Basics-FAQ-Error-Handling-and-DLQ#what-will-happen-when-a-message-is-produced-to-a-dead-letter-queue-topic-that-does-not-exist) for the exact failure behavior.
 
-    Set `config.strict_declarative_topics` to `true` to make Karafka refuse to boot when a DLQ topic has no declaration.
+    Set `config.strict_declarative_topics` to `true` to make Karafka refuse to boot when a DLQ topic has no active declarative definition. With this flag, the DLQ topic also needs its own `topic` entry in `routes.draw`. See [Strict Declarative Topics Validation](Infrastructure-Declarative-Topics#strict-declarative-topics-validation).
 
 To manage the configuration of the DLQ topic, you need to declare it separately, specifying the desired configurations, such as the number of partitions, replication factor, retention policies, and more.
 
 ### Declaring the DLQ Topic via Declarative Topics
 
-Use the standalone `declaratives.draw` DSL to declare the DLQ topic. Because declarative topics are independent of routing, you do not need a matching `routes.draw` entry for a topic you only produce to, such as a DLQ topic:
+Use the standalone `declaratives.draw` DSL to declare the DLQ topic. Because declarative topics are independent of routing, you do not need a matching `routes.draw` entry for a topic you only produce to, such as a DLQ topic, unless `config.strict_declarative_topics` is enabled:
 
 ```ruby
 class KarafkaApp < Karafka::App
@@ -375,7 +378,7 @@ class KarafkaApp < Karafka::App
       replication_factor 2
       config(
         'retention.ms': 604_800_000, # 7 days in milliseconds
-        'cleanup.policy': 'compact'
+        'cleanup.policy': 'delete'
       )
     end
 
@@ -413,6 +416,10 @@ We highly recommend you check out the [Enhanced Dead Letter Queue](Pro-Consumer-
 - want to alter `payload`, `headers`, `key` or any other attributes of the DLQ message.
 - want to delay processing of data dispatched to the DLQ topic.
 
+## Replaying DLQ Messages
+
+Karafka Pro can copy messages from a DLQ topic so that your consumers process them again. Messages moved by the [Enhanced Dead Letter Queue](Pro-Consumer-Groups-Enhanced-Dead-Letter-Queue) can go back to the topics they came from. Other messages need a target topic. See the [Admin Dead Letter Queues API](Infrastructure-Admin-Dead-Letter-Queues-API) for details.
+
 ## Example Use Cases
 
 - Payment processing: In payment processing systems, DLQs can be used to capture failed payment transactions due to network issues, invalid payment information, or other issues. These transactions can be reviewed and processed later, ensuring no payment is lost.
@@ -434,6 +441,7 @@ The Karafka Dead Letter Queue is worth using because it provides a way to handle
 - [Enhanced Dead Letter Queue](Pro-Consumer-Groups-Enhanced-Dead-Letter-Queue) - Pro version with ordering preservation and advanced features
 - [Error Handling and Back-Off Policy](Consumer-Groups-Error-Handling-and-Back-Off-Policy) - Understanding Karafka's error handling workflow
 - [Delayed Topics](Pro-Consumer-Groups-Delayed-Topics) - Delaying DLQ message reprocessing for transient failures
+- [Admin Dead Letter Queues API](Infrastructure-Admin-Dead-Letter-Queues-API) - Replaying DLQ messages (Pro)
 - [Virtual Partitions](Pro-Consumer-Groups-Virtual-Partitions) - How DLQ behaves with parallel processing
 - [Declarative Topics](Infrastructure-Declarative-Topics) - Declare and manage the DLQ topic as code
 - [Topic Auto Creation](Infrastructure-Topic-Auto-Creation) - Why the DLQ topic may not exist when you need it

@@ -49,7 +49,7 @@ Traditional consumer rebalancing requires **all** consumers to stop processing d
 
 - karafka-rdkafka with librdkafka 2.12.0+
 - Karafka 2.4+
-- Ruby 3.2+ recommended
+- Ruby 3.3+ recommended
 
 !!! note "No Code Changes Required"
 
@@ -123,6 +123,8 @@ config.kafka = {
     - `heartbeat.interval.ms`
 
     when using `group.protocol=consumer` will cause request rejection.
+
+You set the session and heartbeat timing for each consumer group with its `consumer.session.timeout.ms` and `consumer.heartbeat.interval.ms` configs through the [Admin Configs API](Infrastructure-Admin-Configs-API#usage).
 
 ## Migration Guide
 

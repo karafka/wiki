@@ -1,8 +1,8 @@
 Rate Limiting mechanism that allows controlling the speed at which messages are consumed from a Kafka topic. By limiting the consumption rate, Karafka can reduce the impact of high message throughput on the CPU and other resources, preventing a potential bottleneck in the processing pipeline.
 
-The Rate Limiting mechanism in Karafka is implemented using a window throttler that monitors the number of messages consumed and pauses the consumption of a given topic partition when the configured limit is reached. The window throttler maintains a sliding window of the last processed messages and keeps a running count of how many were consumed within it. No rate is computed - the count is compared directly against the configured limit (an absolute cap, for example "at most 100 messages in a 60 second window"). If the count would exceed the configured limit, the throttler pauses the consumption of the topic for some time until enough of the window has elapsed to fall back under the limit.
+Rate Limiting uses a window throttler. The throttler counts the consumed messages and pauses the topic partition when the count reaches the configured limit. It keeps a sliding window of the last processed messages and a running count of the messages in it. No rate is computed. The throttler compares the count directly against the configured limit, an absolute cap such as "at most 100 messages in a 60 second window". If the count would exceed the limit, the throttler pauses that topic partition. The pause lasts until enough of the window has elapsed to fall back under the limit.
 
-The Rate Limiting feature in Karafka can be configured on a per-topic basis. This means that different topics can have different consumption limits depending on the message volume and processing requirements. For example, a high-priority topic can have a lower limit than a low-priority topic to ensure that important messages are processed faster.
+You configure Rate Limiting per topic. Each partition of the topic gets its own throttler, so the limit applies to each partition separately, not to the topic as a whole. Different topics can have different limits, depending on their message volume and processing requirements.
 
 ## Enabling Rate Limiting
 
@@ -18,28 +18,28 @@ class KarafkaApp < Karafka::App
     topic :orders do
       consumer OrdersConsumer
       # Allow for processing of at most 100 messages
-      # in a 60 second rolling window
+      # per partition in a 60 second rolling window
       throttle(limit: 100, interval: 60_000)
     end
   end
 end
 ```
 
-!!! warning "Rate Limiting Impact on Internal Queues"
+!!! warning "Rate Limiting Impact on the librdkafka Prefetch Buffer"
 
-    When using Rate Limiting, be aware it uses `#pause`, which will purge your internal message queue. This occurs because `#pause` is a fencing mechanism, invalidating all messages in the queue. To mitigate excessive network traffic due to re-fetching of messages, consider lowering the `queued.max.messages.kbytes` value. You can read more about this [here](Consumer-Groups-Pausing-Seeking-and-Rate-Limiting#pause-and-seek-usage-potential-networking-impact).
+    Rate Limiting uses `#pause` with an explicit offset, which purges the librdkafka prefetch buffer of the paused partition. To mitigate excessive network traffic due to re-fetching of messages, consider lowering the `queued.max.messages.kbytes` value. For details, see [`#pause` and `#seek` Usage Potential Networking Impact](Consumer-Groups-Pausing-Seeking-and-Rate-Limiting#pause-and-seek-usage-potential-networking-impact).
 
-## Behaviour on errors
+## Behavior on Errors
 
-When an error occurs during message processing in Karafka, the Rate Limiting feature behaves in a way that ensures that the same message is not re-processed immediately. Instead, Karafka waits for a configurable period (known as the "backoff") before retrying the message.
+On errors, Rate Limiting follows the general [runtime error handling](Consumer-Groups-Error-Handling-and-Back-Off-Policy#runtime): Karafka retries the message after a backoff. If you use a [Dead Letter Queue](Consumer-Groups-Dead-Letter-Queue), it limits the number of retries.
 
-During this retry interval, the message is not counted towards the rate limiting, so it does not contribute to the overall message processing rate. Once the retry interval has elapsed, Karafka will attempt to process the message again, and it will count towards the overall rate limiting as usual.
+Rate Limiting does not count the message during this retry interval. Once the retry interval has elapsed, Karafka attempts to process the message again, and Rate Limiting counts it.
 
 ## Limitations
 
-While a powerful tool, the Rate Limiting API in Karafka has a few limitations and nuances worth knowing:
+The Rate Limiting API has these limitations:
 
-- Due to its reliance on the `#pause` method, especially for short durations, usage of the Rate Limiting API can inadvertently lead to significant network traffic. This arises because Karafka tries to replenish its internal buffer after resuming from a pause. When this behavior is frequent, it results in redundant fetching of the same data repeatedly, creating unnecessary network load. For a more detailed explanation of the impact of the `#pause` method on networking and its potential consequences, you can read more [here](Consumer-Groups-Pausing-Seeking-and-Rate-Limiting#pause-and-seek-usage-potential-networking-impact).
+- Short, frequent pauses increase the re-fetching and network traffic that the warning in [Enabling Rate Limiting](#enabling-rate-limiting) describes.
 
 - Rebalance in the Kafka cluster will reset the Rate Limiting mechanism in Karafka. This happens because rebalancing can cause a redistribution of partitions between the consumer group members, affecting the consumption rate. However, Karafka provides an advanced filtering API that allows extending the throttler to prevent reset on rebalancing as long as the same process will receive the same assignment back. This feature can be helpful in scenarios where the consumer group members are frequently rebalanced, and the Rate Limiting mechanism needs to maintain its state across rebalances.
 

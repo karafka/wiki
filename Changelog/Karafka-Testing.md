@@ -3,8 +3,35 @@
 
 # Karafka Testing Changelog
 
-## 2.6.3 (Unreleased)
+## 2.6.6 (Unreleased)
+- [Maintenance] Package only the runtime files (`lib/`, `CHANGELOG.md`, `MIT-LICENSE` and `README.md`) in the gem to reduce the package size.
+- [Fix] Deliver messages produced to another consumer's topic, including with `produce_to`, to that consumer. A spec consumer (`subject(:consumer)` or `@consumer`) no longer drops them.
+- [Fix] Let a consumer produce to another consumer from inside `messages.each` in specs. It no longer loops forever on the messages it produces.
+- [Fix] Let a consumer produce to its own topic from inside `messages.each` in specs. It no longer loops forever on the messages it produces.
+
+## 2.6.5 (2026-11-25)
+- [Feature] Record marks with their offset metadata. Assert them with `karafka.marks` (#214).
+- [Feature] Set the Pro offset metadata that consumers read with `karafka.offset_metadata = "..."`.
+- [Maintenance] Publish with a Sigstore attestation again. 2.6.3 and 2.6.4 were published without one: signing failed in the release workflow (the signer does not work with json 3.x, the default of Ruby 4.0) and the attestation patch then pushed the gems unsigned.
+- [Maintenance] Sign the gem with `sigstore-cli` and push it with `gem push --attestation` (the `gem-push` action of `karafka/misc`), so a failed signing stops the release instead of publishing the gem without an attestation.
+- [Fix] Make Pro `#offset_metadata` work in specs. It no longer fails with `NoMethodError: undefined method '[]' for false`.
+- [Fix] Raise `Karafka::Testing::Errors::TopicNotDefinedError` from `karafka.produce` when no topic can be resolved. It no longer fails with a confusing `WaterDrop::Errors::MessageInvalidError` when no `topic:` is given and no consumer is defined (#227).
+
+## 2.6.4 (2026-11-04)
+- [Feature] Record consumer pauses and resumes. Assert them with `karafka.pauses` and `karafka.resumes` (#214).
+- [Maintenance] Declare `rake` in the `Gemfile`. It came only through `karafka-rdkafka`, which will stop depending on it for precompiled platform gems.
+- [Fix] Give each consumer in one test a batch of only its own messages. Several consumers no longer share one batch, and offsets count per consumer.
+- [Fix] Stub `pause` and `resume` on the spec consumer client. Consumers that call `#pause` no longer fail with `NoMethodError`.
+- [Fix] Make `Minitest::Spec.include(Karafka::Testing::Minitest::Helpers)` work. Specs no longer fail with `ArgumentError: wrong number of arguments`.
+- [Fix] Make producing in a test safe from many threads. On JRuby, messages produced from 2+ threads at once were lost or got duplicate offsets.
+
+## 2.6.3 (2026-10-25)
 - **[EOL]** Drop Ruby 3.2 support; require Ruby 3.3+.
+- [Maintenance] Align internal naming and YARD docs with the Karafka ecosystem conventions.
+- [Maintenance] Drop `ostruct` from the test dependencies.
+- [Fix] Make the Minitest helpers work without Mocha. They no longer fail with `undefined method 'stubs'` when Mocha is not loaded, and still use Mocha when it is.
+- [Fix] Set `metadata.message` on test messages and give `headers: nil` empty `raw_headers`, as a real run does.
+- [Fix] Make `produce(partition: N)` set N as the batch and consumer partition, not only the message one. With mixed partitions the first message decides.
 
 ## 2.6.2 (2026-08-13)
 - [Fix] Read the `strategy_selector` and `expansions_selector` settings from their new `consumer_groups` location. Requires Karafka `>= 2.6.0`.
@@ -24,8 +51,8 @@
 - [Fix] Fix consumer mapping collision when multiple consumer groups listen to the same topic.
 
 ## 2.5.4 (2025-10-03)
-- [Fix] Topic present in second dynamically built subscription group not available for dispatch (#291).
 - **[EOL]** Remove Ruby `3.1` according to the EOL schedule.
+- [Fix] Topic present in second dynamically built subscription group not available for dispatch (#291).
 
 ## 2.5.3 (2025-08-12)
 - [Fix] Allow testing consumers with Pro expansions (i.e. Piping).

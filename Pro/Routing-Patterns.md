@@ -119,7 +119,7 @@ class KarafkaApp < Karafka::App
 end
 ```
 
-### ActiveJob Routing Patterns
+### Active Job Routing Patterns
 
 In the case of Active Job, a new method is available called `#active_job_pattern` that allows you to define pattern matchings for Active Job jobs. Its API is similar to the `#pattern` one and works the same way:
 
@@ -275,7 +275,7 @@ You can limit the process operations to only specific patterns:
 ```shell
 # This code will not run topics and patterns other than `dlqs_pattern`
 #
-# You can use space to provide more patterns
+# Separate multiple patterns with commas
 bundle exec karafka server --include-topics dlqs_pattern
 ```
 
@@ -284,9 +284,11 @@ as well as you can exclude patterns from being part of the operations:
 ```shell
 # This code will run ony topics and patterns other than `dlqs_pattern`
 #
-# You can use space to provide more patterns
+# Separate multiple patterns with commas
 bundle exec karafka server --exclude-topics dlqs_pattern
 ```
+
+These flags also accept wildcard patterns that match pattern names, so one wildcard can include or exclude several patterns. See [Using Wildcard Patterns](Infrastructure-CLI#using-wildcard-patterns) for details.
 
 ## Limitations
 
@@ -300,7 +302,7 @@ There are key aspects to consider to ensure efficient and consistent behavior:
 
 1. **Potential Regexp Differences**: The regular expressions in Ruby and `librdkafka` in C might not work identically. Always test the matching behaviors before deploying to production.
 
-1. **Runtime Topic Detection Is Not Immediate**: When a new topic emerges, its detection is not real-time. It is influenced by the cache TTL, governed by the `topic.metadata.refresh.interval.ms` setting. The default is 5 seconds in development and 5 minutes in production. For most production scenarios, sticking to the 5-minute default is advised as it strikes a good balance between operational responsiveness and system load.
+1. **Runtime Topic Detection Is Not Immediate**: When a new topic emerges, its detection is not real-time. It is influenced by the cache TTL, governed by the `topic.metadata.refresh.interval.ms` setting. The default is 5 seconds in every environment except `production` and 5 minutes in `production`. For most production scenarios, sticking to the 5-minute default is advised as it strikes a good balance between operational responsiveness and system load.
 
 1. **Internal Regular Expression Requirements of `librdkafka`**: The library requires regular expression strings to start with `^`. Karafka's Routing Patterns adapt Ruby's regular expressions to fit this format internally. Remembering this transformation and thoroughly testing your patterns before deploying is important. You can find the adjusted regular expression in the Web UI under the routing page topic details view if you wish to review the adjusted regular expression.
 

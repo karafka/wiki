@@ -191,8 +191,9 @@ class OrdersApp < Karafka::App
  setup do |config|
    config.client_id = "orders_app-#{Process.pid}-#{Socket.gethostname}"
 
-   # Unique group ID for this application
-   config.consumer_group_id = 'orders_app_schedules_group'
+   # Unique scheduler consumer group for this application
+   # (default: 'karafka_scheduled_messages')
+   config.scheduled_messages.group_id = 'orders_app_schedules_group'
    # Other config here...
  end
 
@@ -205,8 +206,8 @@ end
 class BillingApp < Karafka::App
  setup do |config|
    config.client_id = "billing_app-#{Process.pid}-#{Socket.gethostname}"
-   # Different group ID for this application
-   config.consumer_group_id = 'billing_app_schedules_group'
+   # Different scheduler consumer group for this application
+   config.scheduled_messages.group_id = 'billing_app_schedules_group'
    # Other config here...
  end
 
@@ -290,6 +291,8 @@ Below, you can find exact details on how to do this:
     ```
 
 This call places the wrapped message into the designated scheduling topic, which remains until the specified epoch time is reached. At that time, Karafka's internal scheduling mechanism automatically processes and dispatches the message to its intended destination.
+
+`Karafka::Pro::ScheduledMessages.schedule` merges the `envelope` hash over the envelope it builds. If you set `headers` in the `envelope`, they replace the generated headers and must include all four schedule headers listed in [External Producers Support](#external-producers-support). When one is missing, `.schedule` raises `Karafka::Errors::InvalidConfigurationError`.
 
 ### Message Key Uniqueness and Ordering Management
 
@@ -587,7 +590,9 @@ When using external producers to schedule messages, follow a specific header for
 
 - `schedule_target_topic`: Defines the Kafka topic to which the message should be dispatched when its scheduled time arrives.
 
-Karafka recognizes a message as a valid schedule only if it carries at least 4 of these required headers. Additional optional headers can include:
+Karafka does not check that messages from external producers carry all four headers. Karafka's scheduled message consumer checks only `schedule_schema_version`: a version higher than the one it supports halts dispatching, as described in [Error Handling and Retries](#error-handling-and-retries). It treats a message as a schedule only when `schedule_source_type` is `schedule` and reads the other headers to dispatch it, so set all four.
+
+Additional optional headers can include:
 
 - `schedule_target_key`: A unique identifier for the message within its target topic. This key is crucial for ensuring that messages are uniquely identified and managed within the scheduling system.
 
@@ -652,7 +657,7 @@ Use Cases:
 
 - **Piping with Delayed Topics**: Ideal when you need time-bucketed delays for messages (e.g., 5 minutes, 30 minutes, 1 hour) and want messages to be forwarded to a final destination after their respective delays.
 
-## Example Use-Cases
+## Example Use Cases
 
 - **Regulatory Compliance Reports**: Schedule a message to deliver a critical compliance report right before the audit deadline, ensuring all data is fresh and the submission is timely without last-minute rushes.
 

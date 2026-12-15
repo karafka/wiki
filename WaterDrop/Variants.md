@@ -1,17 +1,17 @@
 # WaterDrop Variants
 
-WaterDrop variants can manage different configuration settings per topic using the same Kafka producer with shared TCP connections. This feature allows optimal utilization of a producer's TCP connections while enabling tailored dispatch requirements for individual topics. Variants are beneficial when working with topics with varying levels of importance or different throughput and latency requirements.
+WaterDrop variants can manage different configuration settings per topic using the same Kafka producer with shared TCP connections. Variants are beneficial when working with topics with varying levels of importance or different throughput and latency requirements.
 
 ## Creating and Using Variants
 
-To use variants in WaterDrop, you initialize a standard producer with default settings that apply broadly to all topics for which you intend to produce messages. Then, you can create variants of this producer with configurations specific to particular topics. These variants allow for topic-specific adjustments without needing multiple producer instances, thus conserving system resources and maintaining high performance.
+To use variants, initialize a producer with default settings that apply to all topics you produce to. Then create variants of this producer with settings for particular topics.
 
-Variants are created using the `#with` and `#variant` methods. It is critical in enabling topic-specific configurations through variants while using a single producer instance. The `#with` and `#variant` methods are designed to accept two types of arguments:
+You create variants with the `#with` method or its alias `#variant`. It accepts two types of arguments:
 
-- `max_wait_timeout`: This is a root-scoped setting.
-- `topic_config` hash: This is where all topic-specific configurations are defined.
+- `max_wait_timeout`: This is a root-scoped setting. Omit it to use the `max_wait_timeout` of the default variant. Setting it to `nil` raises `WaterDrop::Errors::VariantInvalidError`.
+- `topic_config` hash: This hash holds all topic-specific settings. Any value other than a hash, including `nil`, raises `WaterDrop::Errors::VariantInvalidError`.
 
-Attributes placed inside the `topic_config` hash during variant creation are referred to as `topic_config` scoped. Conversely, settings like `max_wait_timeout`, which reside outside the `topic_config hash`, are considered root-scoped.
+Attributes inside the `topic_config` hash are `topic_config` scoped. Settings outside it, such as `max_wait_timeout`, are root-scoped.
 
 Here is a simple example to demonstrate how to define and use variants with WaterDrop:
 
@@ -28,7 +28,7 @@ end
 low_importance = producer.with(topic_config: { acks: 1 })
 high_importance = producer.with(topic_config: { acks: 'all' })
 
-# Use variants like regular producers
+# Variants expose the same produce methods as the producer
 low_importance.produce_async(topic: 'low_priority_events', payload: event.to_json)
 high_importance.produce_async(topic: 'critical_events', payload: event.to_json)
 ```
@@ -53,7 +53,7 @@ Variants allow you to modify several Kafka and producer-specific settings to bet
       <td class="nowrap">
         <code>max_wait_timeout</code>
       </td>
-      <td>Controls how long the producer waits for the dispatch result before raising an error.</td>
+      <td>Controls how long the producer waits for the produce result before raising an error.</td>
     </tr>
     <tr>
       <td class="nowrap">
@@ -116,42 +116,36 @@ Variants allow you to modify several Kafka and producer-specific settings to bet
 
 ## Inspecting the Active Variant
 
-When you dispatch through a variant, the variant in effect is tracked per dispatch and is fiber-local. The `#current_variant` method lets you read the variant that is active for the dispatch currently running on the present fiber. When called outside of a variant-wrapped dispatch, it returns the producer's default variant.
+When you call a method on a variant (such as `#produce_sync`, `#buffer`, `#flush_sync` or `#transaction`), the variant in effect is tracked per call and is fiber-local. The `#current_variant` method lets you read the variant that is active for the call currently running on the present fiber. Outside of a call on a variant, it returns the producer's default variant.
 
-This is primarily useful for [middleware](WaterDrop-Middleware) and instrumentation listeners that run synchronously within a dispatch and need to read the effective per-dispatch settings, such as `topic_config`, `max_wait_timeout`, or whether the default variant is in use via `#default?`:
+This is primarily useful for [middleware](WaterDrop-Middleware) and instrumentation listeners that run synchronously within a produce call and need to read the effective per-call settings, such as `topic_config`, `max_wait_timeout`, or whether the default variant is in use via `#default?`:
 
 ```ruby
 high_importance = producer.with(topic_config: { acks: 'all' })
 
-# Inside synchronous middleware or instrumentation running during the dispatch:
+# Inside synchronous middleware or instrumentation running during the produce call:
 variant = producer.current_variant
 
-variant.default?         # => false when dispatching through a variant
+variant.default?         # => false when producing through a variant
 variant.topic_config     # => { acks: 'all' }
 variant.max_wait_timeout # => the variant's root-scoped timeout
 
 high_importance.produce_async(topic: 'critical_events', payload: event.to_json)
 ```
 
-!!! warning "Fiber-Local and Scoped to a Single Dispatch"
+!!! warning "Fiber-Local and Scoped to a Single Call on a Variant"
 
-    `#current_variant` is fiber-local and scoped to a single dispatch; it does not represent a producer-wide setting. It is not meaningful from asynchronous delivery callbacks (such as `message.acknowledged`), which run on the poller thread - a different fiber - where it always returns the default variant rather than the variant the acknowledged message was dispatched with.
+    `#current_variant` is fiber-local and scoped to a single call on a variant; it does not represent a producer-wide setting. It is not meaningful from asynchronous delivery callbacks (such as `message.acknowledged`), which run on the poller thread - a different fiber - where it always returns the default variant rather than the variant the acknowledged message was produced with.
 
 ## Edge-Cases and Details
 
-When using variants in WaterDrop, there are specific edge cases and operational nuances that you should be aware of to ensure optimal performance and behavior:
+- **Buffering Behavior Across Variants**: All variants share the [buffer](WaterDrop-Usage#buffering) of their producer. A call made directly on the producer uses the default variant. One variant adds messages with `#buffer` or `#buffer_many`, and any variant can flush them with `#flush_sync` or `#flush_async`. Each message keeps the `topic_config` of the variant that buffered it. `#flush_sync` waits for delivery with the `max_wait_timeout` of the variant that calls it.
 
-- **Buffering Behavior Across Variants**: While `topic_config` specific settings are preserved per message, the `max_wait_timeout` applied during the flush operation will correspond to the variant that starts the flushing. This means that messages from other variants that were buffered may be dispatched using the `max_wait_timeout` of the variant currently flushing the data. Since variants share a single producer buffer, this can affect how messages are processed.
+- **Inconclusive Error Messages**: If you set `max_wait_timeout` lower than `message.timeout.ms`, `#wait` can raise a wait timeout error before the delivery result is final. By default, `max_wait_timeout` (`180_000` ms) exceeds `message.timeout.ms` (`150_000` ms). See [Error Handling](WaterDrop-Error-Handling) for details.
 
-- **Inconclusive Error Messages**: Redefining `max_wait_timeout` without aligning it with other librdkafka settings can lead to inconclusive error. This issue arises because the timeout settings may not synchronize well with other operational parameters, potentially leading to errors that are difficult to diagnose. For a deeper understanding of this issue and how it might affect your Kafka operations, refer to the [Error Handling](WaterDrop-Error-Handling) documentation.
+- **Invalid `topic_config` Values**: `#with` checks only the keys of `topic_config`. librdkafka checks the values when the variant produces a message, so an invalid value, such as `acks: 'bogus'`, raises an error on each produce through that variant, not when you create it. A message buffered through such a variant makes each `#flush_sync` or `#flush_async` fail and stop at it: that message and every message buffered after it stay in the buffer (for a transactional producer, the whole flushed batch). `#purge` discards the whole buffer. `#close` runs one more flush, which stops at that message in the same way, and then closes the producer without delivering the messages left in the buffer.
 
-- **Immutable acks for Idempotent and Transactional Producers**: When working with idempotent or transactional producers, the `acks` setting is immutable and automatically set to `all`. This configuration cannot be altered through variants, as ensuring exactly-once semantics requires a fixed acknowledgment policy. Attempting to change the acks setting for these producers will result in an error.
-
-These details are critical in effectively managing and troubleshooting your Kafka message production environment, especially when using the flexibility of variants for different topic configurations.
-
-## Conclusion
-
-Variants address the need for dynamic, topic-specific configurations in applications interacting with Kafka. By enabling variations per topic within a single producer, WaterDrop helps streamline resource usage and enhance message dispatch efficiency, making it an essential tool for sophisticated Kafka-based messaging systems.
+- **Immutable `acks` for Idempotent and Transactional Producers**: For idempotent producers (`enable.idempotence` set to `true`, see [WaterDrop Idempotence](WaterDrop-Idempotence-and-Acknowledgements#waterdrop-idempotence)) and transactional producers, `acks` is set to `all` and variants cannot change it. Creating a variant that sets `acks` or `request.required.acks` in `topic_config` for these producers raises `WaterDrop::Errors::VariantInvalidError`.
 
 ## See Also
 

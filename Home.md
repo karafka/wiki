@@ -110,12 +110,14 @@
 - [Embedding](Infrastructure-Embedding)
 - [Swarm / Multi Process](Infrastructure-Swarm-Multi-Process)
 - [Forking](Infrastructure-Forking)
+- [JRuby Support](Infrastructure-JRuby-Support)
 - [Auto reload of code changes in development](Infrastructure-Auto-reload-of-code-changes-in-development)
 - [Admin API](Infrastructure-Admin-API)
 - [ACLs API](Infrastructure-Admin-Acls-API)
 - [Configs API](Infrastructure-Admin-Configs-API)
 - [Replication API](Infrastructure-Admin-Replication-API)
 - [Recovery API](Infrastructure-Admin-Recovery-API)
+- [Dead Letter Queues API](Infrastructure-Admin-Dead-Letter-Queues-API)
 
 ### Reliability
 

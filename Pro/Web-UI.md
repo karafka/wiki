@@ -32,23 +32,35 @@ Enhanced consumer view reports all of the metrics available in the OSS version b
 
 Those metrics can allow you to identify bottlenecks (CPU vs. IO) in your Karafka consumers.
 
+<p align="center">
+  <img src="https://karafka.io/assets/misc/printscreens/web-ui/pro-consumers-performance.png" alt="Karafka Web UI consumers performance view"/>
+</p>
+
 ### Consumer Process Inspection
 
 Consumer process inspection view provides real-time visibility into the performance and behavior of a given consumer process and its Kafka subscriptions.
 
-![karafka web ui](https://karafka.io/assets/misc/printscreens/web-ui/pro-consumer-subscriptions.png)
+<p align="center">
+  <img src="https://karafka.io/assets/misc/printscreens/web-ui/pro-consumer-subscriptions.png" alt="Karafka Web UI consumer process subscriptions view"/>
+</p>
+
+The Memberships tab lists one row per subscription group of the process, with its consumer group, member ID, static membership ID, state and join state. The member ID is the one that the Members tab of the [Health Consumer Groups](Pro-Web-UI-Health#consumer-groups) view lists for the group.
 
 ### Consumer Jobs Inspection
 
 The consumer jobs inspection view provides real-time visibility into the jobs running at the current moment on a given consumer instance.
 
-![karafka web ui](https://karafka.io/assets/misc/printscreens/web-ui/pro-consumer-jobs.png)
+<p align="center">
+  <img src="https://karafka.io/assets/misc/printscreens/web-ui/pro-consumer-jobs.png" alt="Karafka Web UI consumer jobs view"/>
+</p>
 
 ### Consumer Details Inspection
 
 This feature offers users a detailed look into each process's current state report. It is a valuable tool for thorough debugging and precise per-process inspection.
 
-![karafka web ui](https://karafka.io/assets/misc/printscreens/web-ui/pro-consumer-details.png)
+<p align="center">
+  <img src="https://karafka.io/assets/misc/printscreens/web-ui/pro-consumer-details.png" alt="Karafka Web UI consumer details view"/>
+</p>
 
 ### Commanding
 
@@ -56,7 +68,7 @@ This feature has its own dedicated documentation that you can access [here](Pro-
 
 ## Health
 
-This dashboard views show Karafka consumers' groups' health states with their lag aggregated information and basic trends.
+This dashboard shows the health and lags of consumer groups, as Karafka processes report them and as Kafka stores them.
 
 [Here](Pro-Web-UI-Health) you can learn more about the health information available in this dashboard view.
 
@@ -78,17 +90,19 @@ A keyword filter box is added to nearly every data-heavy listing (consumers, job
 
 ## Recurring Tasks
 
-In the Karafka Pro Web UI, you can manage and monitor [recurring tasks](Pro-Recurring-Tasks) with ease:
+You can manage and monitor [recurring tasks](Pro-Recurring-Tasks):
 
 - **Inspect Tasks**: View detailed information on each task, including status, next execution, and last execution result.
 - **Control Tasks**: Enable, disable, or trigger tasks directly from the UI.
 - **View Logs**: Access and explore execution logs to track task performance and troubleshoot issues.
 
-![karafka web ui](https://karafka.io/assets/misc/printscreens/web-ui/recurring-tasks.png)
+<p align="center">
+  <img src="https://karafka.io/assets/misc/printscreens/web-ui/recurring-tasks.png" alt="Karafka Web UI recurring tasks view"/>
+</p>
 
 ## Scheduled Messages
 
-Karafka Pro's Enhanced Web UI provides detailed insights into scheduled messages, enabling efficient management and monitoring:
+You can monitor and manage scheduled messages:
 
 - **Daily Dispatch Estimates**: View estimates of messages scheduled for dispatch across partitions, aiding in operational planning.
 - **Loading State Monitoring**: Monitor the loading state of partitions to ensure readiness, especially after nightly reloads.
@@ -104,16 +118,21 @@ Enhanced Web UI errors provide a few enhancements:
 
 - Supports error tracking on a high-scale due to the support of multiple partitions for the error topic.
 - Supports errors backtrace reporting in the dashboard.
+- Links the `Origin` badge on the errors list to the Explorer: to the last offset of the failed batch when it is known, else to the partition, else to the topic.
 
 It allows for easier debuggability and error exploration, enabling users to perform real-time data analysis and troubleshoot issues faster.
 
 Errors list:
 
-![karafka web ui](https://karafka.io/assets/misc/printscreens/web-ui/pro-errors1.png)
+<p align="center">
+  <img src="https://karafka.io/assets/misc/printscreens/web-ui/pro-errors1.png" alt="Karafka Web UI errors list"/>
+</p>
 
 Error details:
 
-![karafka web ui](https://karafka.io/assets/misc/printscreens/web-ui/pro-errors2.png)
+<p align="center">
+  <img src="https://karafka.io/assets/misc/printscreens/web-ui/pro-errors2.png" alt="Karafka Web UI error details"/>
+</p>
 
 ## DLQ / Dead
 
@@ -123,13 +142,17 @@ Dead insights allowing to navigate through DLQ topics and messages that were dis
 
     Web UI will automatically classify any topics that contain `dlq` or `dead_letter` in their names - irrespective of case - as Dead Letter Queue (DLQ) topics. This means topics labeled with variations such as `DLQ`, `dlq`, `Dead_Letter`, or `DEAD_LETTER` will be viewed and managed under the DLQ view.
 
-DLQ dispatched messages view:
+Dead Letter Queue Topics list:
 
-![karafka web ui](https://karafka.io/assets/misc/printscreens/web-ui/pro-dead1.png)
+<p align="center">
+  <img src="https://karafka.io/assets/misc/printscreens/web-ui/pro-dead1.png" alt="Karafka Web UI DLQ topics list"/>
+</p>
 
 DLQ dispatched per message view:
 
-![karafka web ui](https://karafka.io/assets/misc/printscreens/web-ui/dlq2.png)
+<p align="center">
+  <img src="https://karafka.io/assets/misc/printscreens/web-ui/dlq2.png" alt="Karafka Web UI DLQ per message view"/>
+</p>
 
 ## Branding
 
@@ -137,11 +160,13 @@ This feature allows you to set an environment-specific notice and a menu label t
 
 This feature has its own dedicated documentation that you can access [here](Pro-Web-UI-Branding).
 
-![karafka web ui](https://karafka.io/assets/misc/printscreens/web-ui/branding1.png)
+<p align="center">
+  <img src="https://karafka.io/assets/misc/printscreens/web-ui/branding1.png" alt="Karafka Web UI with a production branding label and notice"/>
+</p>
 
 ## Policies
 
-Karafka's Web UI includes a policies engine that provides granular control over user actions across all UI components. This engine allows administrators to define and enforce policies on what specific users can view and do within the Web UI, ensuring compliance with data protection and privacy standards.
+Karafka's Web UI includes a policies engine that provides granular control over user actions across all UI components. This engine allows administrators to define and enforce policies on what specific users can view and do within the Web UI.
 
 This feature has its own dedicated documentation that you can access [here](Pro-Web-UI-Policies).
 
@@ -171,6 +196,12 @@ Both `custom.css` and `custom.js` settings accept either:
 - A string containing inline CSS or JavaScript code
 - `false` to disable custom styling (default)
 
+Example result of a custom stylesheet that adds an environment banner:
+
+<p align="center">
+  <img src="https://karafka.io/assets/misc/printscreens/web-ui/pro-custom-styling.png" alt="Karafka Web UI with a custom stylesheet environment banner"/>
+</p>
+
 ### CSS Targeting by Controller and Action
 
 To facilitate more granular styling, the Web UI automatically adds special CSS classes to the `<body>` element:
@@ -197,6 +228,33 @@ body.controller-errors {
 }
 ```
 
+### Custom Navigation Links
+
+You can add your own items to the Web UI sidebar navigation with the `config.ui.custom.nav_erb` setting. The Web UI renders them below the default menu items. This is useful for "Back to app" links or other quick access actions.
+
+```ruby
+Karafka::Web.setup do |config|
+  # Path to an ERB template file
+  config.ui.custom.nav_erb = '/path/to/your/custom_nav.erb'
+  # or an inline ERB template
+  config.ui.custom.nav_erb = <<~ERB
+    <li>
+      <a class="sidebar-nav-item" href="/">
+        <span class="sidebar-nav-item-label">Back to app</span>
+      </a>
+    </li>
+  ERB
+end
+```
+
+The `custom.nav_erb` setting accepts either:
+
+- A file path to an ERB template
+- A string containing an inline ERB template
+- `false` to disable custom navigation links (default)
+
+If the value is not a path to an existing file, the Web UI renders it as an inline ERB template.
+
 ### Compatibility Notes
 
 - Custom CSS and JavaScript are loaded after the default styles and scripts
@@ -212,7 +270,9 @@ The "Topics Management" feature in Karafka Web UI allows you to create, delete, 
 
 This feature has dedicated documentation that you can access [here](Pro-Web-UI-Topics-Management).
 
-![karafka web ui](https://karafka.io/assets/misc/printscreens/web-ui/pro-topics-management-configuration.png)
+<p align="center">
+  <img src="https://karafka.io/assets/misc/printscreens/web-ui/pro-topics-management-configuration.png" alt="Karafka Web UI topic configuration view"/>
+</p>
 
 ## See Also
 

@@ -46,6 +46,12 @@ Swarm Mode in Karafka brings several advantages, especially for applications dea
 
 Karafka's Swarm Mode supports both Linux and macOS.
 
+!!! warning "Swarm Mode Needs `Process.fork` and Does Not Run on JRuby"
+
+    Swarm Mode forks its nodes with `Process.fork`. JRuby, and any other Ruby without `fork`, cannot run it. On such a Ruby, `karafka swarm` fails at boot with `Karafka::Errors::UnsupportedOptionError` and starts nothing.
+
+    Use `karafka server` instead. It runs one process with many threads. JRuby has no GIL, so these threads run in parallel.
+
 ## Getting Started with Swarm Mode
 
 The startup command deviates slightly from the traditional server start command to activate Swarm Mode. Instead of starting your Karafka application with the usual `bundle exec karafka server`, you will invoke Swarm Mode using:
@@ -185,7 +191,7 @@ Upon identifying a node that requires a shutdown, either due to delayed health r
 
 - **KILL Signal**: If the node fails to shut down within the specified `shutdown_timeout` period, the supervisor escalates its intervention by sending a KILL signal. This forcefully terminates the node, ensuring the system can recover from the situation but at the risk of abrupt process termination.
 
-Following a node's shutdown - graceful or forceful - Karafka imposes a mandatory delay of at least 5 seconds before attempting to restart the node. This deliberate pause serves a crucial purpose:
+Following a node's shutdown - graceful or forceful - Karafka waits `config.internal.swarm.node_restart_timeout` (5 seconds by default) before it restarts the node. This pause serves a crucial purpose:
 
 - **Preventing System Overload**: By waiting before restarting a node, Karafka mitigates the risk of entering a rapid, endless loop of immediate process death and restart. Such scenarios can arise from external factors that instantaneously cause a newly spawned process to fail. The delay ensures that the system has a brief period to stabilize, assess the environment, and apply any necessary corrections before reintroducing the node into the swarm.
 
@@ -259,7 +265,7 @@ Below, you can find a few examples of resources worth preparing and cleaning bef
 
 Given the potential complexities and dangers associated with preloading the entire application, Karafka makes this feature opt-in. This cautious approach enables developers to enable preloading when effectively managing the related resources.
 
-In addition to preloading for substantial memory savings, Karafka introduces a crucial phase known as "Process Warmup" right before the process starts. It occurs only in the supervisor. This phase is designed to optimize the application's readiness for forking and operation, using Ruby 3.3's `Process.warmup` feature and similar techniques in previous Ruby versions. This method signals Ruby that the application has completed booting and is now ready for forking, triggering actions such as garbage collection and memory compaction to enhance the efficiency of Copy-On-Write (CoW) mechanics in child forks.
+In addition to preloading for memory savings, Karafka runs a "Process Warmup" phase right before the process starts. It occurs only in the supervisor. In this phase, Karafka calls Ruby's `Process.warmup`. This method signals Ruby that the application has completed booting and is now ready for forking. Ruby then runs actions such as garbage collection and memory compaction, so child forks share more memory through Copy-On-Write (CoW).
 
 Before the warmup phase, Karafka emits an `app.before_warmup` notification, providing an ideal opportunity to eager load the application code and perform other preparatory tasks. This hook is pivotal for loading any code that benefits from being loaded once and shared across forks, thereby reducing memory usage and startup time for each child process.
 
@@ -532,42 +538,49 @@ This approach ensures that:
 Complete reconfiguration is significant when:
 
 1. You need to set node-specific client IDs
-1. You are using transactional producers (which require unique transactional IDs)
 1. You want to customize producer behavior based on node characteristics
 1. You need to modify connection or authentication settings per node
 
 ## Transactional Producer Handling in Swarm Mode
 
-When operating in Swarm Mode, each forked node inherits the Karafka producer configuration from the parent process. This inheritance mechanism helps maintain consistency across nodes while reducing configuration overhead. However, special consideration is needed when working with transactional producers, as certain configuration parameters require unique values per node to ensure proper operation.
+When operating in Swarm Mode, each forked node inherits the Karafka producer configuration from the parent process. The `transactional.id` is the exception: it needs a unique value per node.
 
-The transactional.id configuration parameter requires special attention in Swarm Mode. While other configuration parameters can be safely inherited, using the same `transactional.id` across multiple producer instances will cause transaction fencing issues. When a producer instance begins a transaction, it receives an epoch number from the transaction coordinator. If another producer instance with the same `transactional.id` starts a transaction, it will receive a higher epoch number and fence off (invalidate) the previous producer instance.
+Producer instances that share a `transactional.id` fence each other off. When a producer instance begins a transaction, it receives an epoch number from the transaction coordinator. If another producer instance with the same `transactional.id` starts a transaction, it receives a higher epoch number and fences off (invalidates) the previous producer instance.
 
-To prevent fencing issues, you must ensure each node's producer has a unique `transactional.id`. Here is an example of how to properly configure transactional producers in Swarm Mode:
+When Karafka builds the default producer of a node at fork, it gives this producer its own `transactional.id` in the `<transactional.id>_<node id>` format, as it does with `group.instance.id`. The id stays the same when a node restarts, so Kafka can finish the transactions of the previous node instance. With `swarm.nodes` set to `1`, the configured `transactional.id` stays unchanged. You do not need to replace the producer in `swarm.node.after_fork` to get unique ids.
 
 ```ruby
-# In your karafka.rb after all other setup
+class KarafkaApp < Karafka::App
+  setup do |config|
+    config.kafka = {
+      'bootstrap.servers': '127.0.0.1:9092',
+      # Nodes get my-app-tx_0, my-app-tx_1, and so on
+      'transactional.id': 'my-app-tx'
+    }
 
-Karafka.monitor.subscribe('swarm.node.after_fork') do
-  # Assign fresh instance that takes all the configuration details except the transactional.id
-  Karafka::App.config.producer = ::WaterDrop::Producer.new do |p_config|
-    p_config.logger = Karafka::App.config.logger
-
-    p_config.kafka = ::Karafka::Setup::AttributesMap.producer(Karafka::App.config.kafka.dup)
-    # Use a unique transactional.id and do not re-use the parent one
-    p_config.kafka[:'transactional.id'] = SecureRandom.uuid
+    config.swarm.nodes = 2
   end
 end
 ```
 
-This approach will ensure that:
+When you run Swarm with 2 or more nodes, check two things:
 
-1. Each node gets a unique `transactional.id`
-1. Transactions from different nodes will not interfere with each other
-1. The producer can maintain proper transaction isolation and exactly once semantics
+1. The base `transactional.id` must be unique per swarm. Two swarms with the same base id, on the same host or on different hosts, produce the same `<transactional.id>_<node id>` values and fence each other off.
+1. If your cluster uses ACLs, the `TransactionalId` ACL must allow the `<transactional.id>_<node id>` values, for example with a prefixed ACL on `<transactional.id>_`.
 
-!!! warning "Transactional ID Conflicts"
+Karafka does not change the `transactional.id` of a producer that you set in `swarm.node.after_fork`. If this producer is transactional, give it a unique `transactional.id` per node yourself. To keep the id stable across node restarts, use the node id:
 
-    Failing to set unique `transactional.id` values for each node will result in producers fencing each other off, leading to failed transactions and potential data consistency issues. Always ensure each node's producer has a unique transactional ID.
+```ruby
+Karafka.monitor.subscribe('swarm.node.after_fork') do
+  Karafka::App.config.producer = ::WaterDrop::Producer.new do |p_config|
+    p_config.logger = Karafka::App.config.logger
+    p_config.kafka = ::Karafka::Setup::AttributesMap.producer(Karafka::App.config.kafka.dup)
+    p_config.kafka[:'transactional.id'] = "my-app-tx_#{Karafka::App.config.swarm.node.id}"
+  end
+end
+```
+
+If you replace the default producer in `swarm.node.after_fork`, the Pro [Scheduled Messages](Pro-Scheduled-Messages) and [Recurring Tasks](Pro-Recurring-Tasks) that use the default producer also use your new producer. If you set `config.scheduled_messages.producer` or `config.recurring_tasks.producer` to another producer in the same hook, Karafka keeps it.
 
 ## Example Use Cases
 

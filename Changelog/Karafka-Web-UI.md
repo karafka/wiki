@@ -6,28 +6,59 @@
 ## 1.1.0 (Unreleased)
 - **[EOL]** Drop Ruby 3.2 support; require Ruby 3.3+.
 - **[Feature]** Add a **Publish message** capability to the Explorer (Pro) to produce new messages with an optional key, headers and a typed, uploaded or tombstone payload. Gated by the new `#publish?` policy, enabled by default (#956).
+- **[Feature]** Add a **Delete messages up to this offset** action to the Explorer message view (Pro), with a confirmation showing the offset range that goes. Gated by the new `#delete_records?` policy, denied by default. Requires karafka `2.6.2`.
 - **[Feature]** Aggregate the Health views per topic with drill-down to partitions, so they stay usable at scale. Thresholds are configurable under `config.ui.health.lags` (#112).
+- **[Feature]** Add a **Delete Offsets** action (Pro) to the Health consumer group Topics page that deletes a consumer group's committed offsets for a topic. Gated by the new `ui.policies.consumer_groups` `#delete_offsets?` policy, denied by default. Requires karafka `2.6.2`.
+- **[Feature]** Add a read-only Cluster **ACLs** tab (Pro) listing the ACL rules of the cluster with filtering and sorting by resource, pattern, principal, host, operation and permission.
+- [Enhancement] Add a Health **Consumer Groups** view (Pro) listing every consumer group in the cluster with its state, also untracked ones. Each has overview, members (with Karafka process links and KIP-848 target assignments), topics (lags, offsets deletion) and committed offsets pages, linked from Cluster Lags.
+- [Enhancement] Report the group member id of each subscription group and list it on a new consumer **Memberships** tab (Pro), one row per subscription group with its consumer group, member id, static membership id and state. Bumps the consumers reports schema to `1.8.0` and migrates older reports.
+- [Enhancement] Show the source of each config value (dynamic topic, dynamic broker, static broker, default, ...) on the topic and broker configuration pages (Pro). Requires karafka `2.6.2`.
+- [Enhancement] Show the Explorer publish, republish, download, export and delete actions disabled, with the reason in their title, when a policy denies them or the payload cannot be exported, instead of hiding them.
+- [Enhancement] Explain every disabled action button (topics management, commanding, read-only configs, recurring tasks, process state) with the reason in its title, which a disabled button could not show before.
+- [Enhancement] Keep every navigation and row action that cannot be used visible but disabled, with the reason in its title, instead of hiding it (e.g. Resume when nothing is paused, or the Consumers Controls and Commands tabs when commanding is off). Disabled tabs no longer link to a forbidden page.
+- [Enhancement] Show the time and timestamp selectors on the Errors partition view, and scope its search to the partition, as in the Explorer.
+- [Enhancement] Show a notice on the OSS Errors page when the errors topic has more than one partition, with the partition count, as it lists only partition 0.
+- [Enhancement] Show the delivery outcome (persisted, possibly persisted or not persisted), latency and broker of failed producer deliveries in the error details, so it is clear whether a retry may duplicate the message. Requires karafka-rdkafka `0.31.0` or newer.
 - [Enhancement] Produce scheduled-message cancellations with `acks: 1` so the broker confirms receipt.
 - [Enhancement] Produce consumer commanding requests with `acks: 1` so the broker confirms receipt, and add a `Karafka::Web.producers` facade (#1241).
 - [Enhancement] After republishing, redirect to the partition that received the copy (#1239).
 - [Enhancement] Add `Karafka::Web.producer.acked`, an `acks: 1` producer variant, so user-initiated produces report the assigned offset (#956).
 - [Enhancement] Add a per-broker partition **Distribution** view to the Cluster section (Pro) that flags over and under-loaded brokers (#962).
-- [Enhancement] Inject Web UI kafka settings through `Karafka::Web::Config::DefaultsInjector`, following the Karafka pattern (#653). Requires karafka-core `>= 2.6.3`.
 - [Enhancement] Read the Pro commands and scheduled-messages topics with the same Web UI kafka settings as the rest of the UI.
 - [Enhancement] Tighten compaction on the `karafka_consumers_states` and `karafka_consumers_metrics` topics so superseded versions are removed sooner.
-- [Maintenance] Fix a recurring `/topics` link-validator flake in specs.
-- [Maintenance] Reorganize the Pro UI `Lib` pipelines into domain namespaces. No behavior change.
-- [Maintenance] Extract the consumer commanding forms into `Lib::Commands` and validate offset and pause values server-side (#1241).
-- [Maintenance] Extract the topic configuration edit flow into `Lib::Configuring` and reject empty values (#1241).
-- [Maintenance] Extract topic creation and repartitioning into `Lib::TopicCreation` and `Lib::Repartitioning` with server-side validation (#1241).
-- [Maintenance] Extract the Explorer republish flow into `Lib::Republishing` and validate the form before producing (#1244).
-- [Maintenance] Retry transient 5xx responses in the test link validator.
+- [Enhancement] Skip the consumer commanding partition and topic checks in each fetch loop when no command is pending, avoiding a full assignment scan per loop (Pro).
+- [Enhancement] Evict outdated per-job tracking samples without scanning the whole 60 s window, so each processed job holds the tracking lock for a constant time.
+- [Enhancement] Lower the overhead of tracking worker utilization. Each job's processing time now leaves the 60 s window up to one second earlier, so the reported utilization may be slightly lower (about 1.7% under steady load).
+- [Enhancement] Link the Health lag counters worst-first: the Dashboard "Total lag" opens the Health topics sorted by lag, and each topic's "Max lag" shows the hot partition id and opens its partitions sorted by lag (Pro).
+- [Enhancement] Show an informational Status page check when the Web UI reports through an idempotent or transactional `Karafka.producer` shared with the application, with a link to configuring a custom Web UI producer.
+- [Enhancement] Speed up Web UI sorting on large data, most of all when sorting on an attribute the rows do not have.
+- [Enhancement] Show error and thread backtraces as plain text instead of JSON-highlighted, with gem and Ruby frames muted so the application frames stand out.
+- [Enhancement] Collapse the directory prefix shared by the absolute application paths of error and thread backtraces behind an ellipsis, with a toggle to show the full paths.
+- [Enhancement] Link the Origin badge on the Pro Errors list to the Explorer: to the last offset of the failed batch when known, else to the partition, else to the topic.
+- [Enhancement] Validate the Explorer republish form before producing: the target topic must exist, the target partition must be in range and the payload must suit the target topic's deserializer (skippable). Errors re-render the form (Pro) (#1244).
+- [Enhancement] Read the watermark offsets of all the partitions shown on a Pro Explorer topic or Errors page in one admin call instead of one per partition.
+- [Enhancement] Cache the errors topic partition count used for the errors count estimate, instead of fetching topic metadata on every Dashboard and consumers page view (#1458).
+- [Change] Move the Pro Dead Letter Queue Topics view from `/dlq` to `/dead_letter_queues`. Old `/dlq` links redirect to the new path. Label its navigation item `DLQ`.
+- [Change] Rename the `config.ui.dlq_patterns` setting to `config.ui.dead_letter_queue_patterns`. `config.ui.dlq_patterns` stays as an alias.
 - [Maintenance] Update the vendored `AirDatepicker` CSS to `3.6.0` to match the JS.
+- [Maintenance] Stop the release when gem signing fails, instead of publishing the gem without a Sigstore attestation.
+- [Maintenance] Package only the runtime files (`lib/`, `config/`, `bin/karafka-web`, `CHANGELOG.md`, `LICENSE` and `README.md`) in the gem to reduce the package size.
+- [Fix] Stop `karafka server` with the Web UI from crashing at boot, and Web UI pages from failing, with `unknown keyword: quirks_mode` on Rails 7.2.0-7.2.3 or 8.0 with the json gem 3.
+- [Fix] Export Explorer message payloads (Pro) with `Time` as ISO 8601 and `NaN`/`Infinity` as `null`, so the JSON export is the same with and without Rails and no longer fails on such payloads.
+- [Fix] Stop the first page visit after each full page load from stalling for 2 seconds while Turbo waited for a code highlighting stylesheet to load.
+- [Fix] Apply the stored or system theme before the page renders instead of after it loads, so pages no longer flash in the light theme first.
+- [Fix] Stop every page visit from keeping the previous page in browser memory, through the theme manager color scheme listener and the charts that were never destroyed. Long open Web UI tabs could grow and slow the browser down.
+- [Fix] Link the single message pagination (Explorer, Errors) to the other message directly instead of through a redirect, which made Turbo render the page twice. Disabled pagination buttons link to the current page.
+- [Fix] Apply the stored state of toggled sections (message metadata and utilization, backtrace paths, collapsed navigation) before Turbo renders a page, so they no longer show up in their default state first.
+- [Fix] Keep the icon of an active action button readable on hover in the dark theme.
+- [Fix] Link the Running breadcrumb of a consumer jobs page (Pro) to the running jobs instead of the pending ones.
+- [Fix] Follow system dark and light mode changes until a theme is picked. The theme applied on each page load was stored as if picked, so the Web UI stopped following the system after the first visit.
+- [Fix] Style links inside Status and other alert boxes so they stand out from the surrounding text instead of showing only on hover.
 - [Fix] Log consumers reporter dispatch failures instead of crashing the process when `produce_many_sync` times out (#1336).
 - [Fix] Sort Hash elements by key value even when the key name matches a `Hash` method.
 - [Fix] Reject a new partition count that is not greater than the current one with a form error instead of a broker error (Pro).
 - [Fix] Enrich each subscription group only once per consumer report.
-- [Fix] Reject seek offsets and pause durations that overflow librdkafka limits instead of crashing the running consumer.
+- [Fix] Reject seek offsets and pause durations that are not whole numbers or overflow librdkafka limits with an error message, so the running consumer gets no command and no longer crashes on an overflow (Pro) (#1241).
 - [Fix] Return 403 for partition and topic commanding requests when commanding is disabled.
 - [Fix] Render tombstone messages on Web UI topics as a placeholder instead of failing the view.
 - [Fix] Render foreign or malformed messages in the Errors views as a placeholder instead of failing the view (#1243).
@@ -35,7 +66,7 @@
 - [Fix] Stop live polling from overwriting an unsubmitted search or filter input.
 - [Fix] Report malformed partition count, replication factor and repartition values as form errors instead of truncating them.
 - [Fix] Show admin client configuration errors in the topic creation and configuration forms instead of returning a 500.
-- [Fix] Reject the reserved topic names `.` and `..` in the topic creation form (Pro).
+- [Fix] Reject topic names Kafka does not accept (over 249 characters, characters other than letters, digits, `.`, `_` and `-`, or `.` / `..`) in the topic creation form with a form error instead of a broker error (Pro).
 - [Fix] Reject a `config.ui.health.lags.skew_threshold` of `1` or less.
 - [Fix] Correct the republish form label for the source-headers checkbox (Pro).
 - [Fix] Hide internal topics from the per-topic config, distribution and removal pages when `internal_topics` visibility is off (Pro).
@@ -48,6 +79,39 @@
 - [Fix] Stop the Explorer search "latest" start offset from collapsing to the beginning of the topic (Pro).
 - [Fix] Return no results for an Explorer search scoped only to partitions that don't exist, instead of searching partition `0` (Pro).
 - [Fix] Report the Health per-topic lag trend as N/A instead of `0` when a topic has no measurable partitions, so sorting by Trend no longer intermixes no-data topics with real zero trends (Pro).
+- [Fix] List partitions in numeric id order in the Health cluster-lag drill-down.
+- [Fix] Write the initial consumers states with `acks: 1` and retry the install/migrate data migration a few times when the just-written states are not yet readable, instead of aborting with `MissingConsumersMetricsError`.
+- [Fix] Read the Web UI templates as UTF-8, so a C/POSIX locale (`LANG=C`) cannot make pages with non-ASCII characters return 500.
+- [Fix] Stop the Dashboard current stats (processes, workers and others) from dropping for one flush after the Web UI's own consumer group rebalances.
+- [Fix] Do not flush partial current stats when a Web UI processing consumer shuts down within one tracking interval of taking over the reports.
+- [Fix] Sort the Health topic overview by process when the "Process ID" header is used, instead of by partition id (Pro).
+- [Fix] Detect the OS from `RbConfig::CONFIG["host_os"]` instead of `RUBY_PLATFORM`, so Karafka Web loads on JRuby and reports its OS metrics (#847).
+- [Fix] Require karafka-core `>= 2.6.6`, whose thread-safe tags stop a JRuby crash when the reporter serializes tags.
+- [Fix] Republish the raw key and headers of the source message, like its payload, so custom key or headers deserializers no longer change the copy or fail the republish with a 500 (Pro).
+- [Fix] Keep a dedicated Web UI producer (e.g. a non-idempotent one) in `karafka swarm` nodes instead of replacing it with the app producer.
+- [Fix] Fix the "Configuraton" typo in the topic configuration page title (Pro).
+- [Fix] Show the "Cluster" page title on the Cluster Replication page.
+- [Fix] Do not live-poll the topic, messages and offsets deletion confirmation pages, so a rejected deletion error is not replaced by a refresh a few seconds later.
+- [Fix] Center single buttons in table "Options" columns, so they no longer sit closer to the right cell edge than to the left one. Columns with different button counts per row stay right-aligned.
+- [Fix] Center the "Options" label of table headers like the other headers, also when the buttons below it are right-aligned.
+- [Fix] Return 404 for a topic name Kafka cannot have (over 249 characters, characters other than letters, digits, `.`, `_` and `-`, or `.` / `..`) in topic, Explorer and scheduled messages URLs. A name over 512 characters crashed the process on karafka-rdkafka `0.32.2` and older.
+- [Fix] End error messages cut on the Errors list with an ellipsis and show the full message in their title.
+- [Fix] Escape shortened values (process IDs, command arguments) and their title, which rendered as raw HTML.
+- [Fix] Do not crash the Routing, DLQ and Explorer message (show and export) pages (Pro) when the routing defines a share group. The Routing page lists share group topics with a `share` type badge.
+- [Fix] Do not count consumer reports again in the Web UI totals (messages, errors, retries, etc.) when the Web UI consumer consumes them again after a restart or rebalance that happened after the state was stored.
+- [Fix] Reject an empty value in the topic configuration form with a form error instead of sending it to the broker (Pro) (#1241).
+- [Fix] Encode the consumer group id in the topic and partition pause, resume and offset links (Pro), so a group id with `/`, `?`, `#`, a space or other special characters no longer breaks them.
+- [Fix] Escape the content of Web UI badges, the error process ID on the Errors pages and the error, process and job tags, which rendered as raw HTML.
+- [Fix] Show Health cluster lags of topics outside the Web UI routing that a routed consumer group has committed offsets for when `ui.visibility.active_topics_cluster_lags_only` is `false`. Requires karafka `2.6.2`.
+- [Fix] Escape command fields in the commands metadata views.
+- [Fix] Show the source key on the Explorer republish page as `[Filtered]` when the messages policy `#key?` denies it, as on the message page (Pro).
+- [Fix] Do not link a partition of -1 or its offsets to the Explorer in the Pro error details (#1459).
+- [Fix] Show the `Halted` label again on Status page checks that did not run, and name the failed check they wait for.
+- [Fix] Show the incompatible command page instead of an error when a commands topic message has an unknown type (Pro).
+- [Fix] Show the incompatible command row instead of an error on the commands index when a commands topic message has an unknown type (Pro).
+- [Fix] Show the Status page routing topics presence warning even when nothing reports to the Web UI.
+- [Fix] Report a validation error instead of raising `KeyError` when two Explorer search matchers have the same name (Pro).
+- [Fix] Show the incompatible command row and page instead of an error when a commands topic message is a tombstone, a non-hash payload or has keys the views cannot read (Pro).
 
 ## 1.0.1 (2026-08-24)
 - **[Feature]** Add a keyword filtering box to the data-heavy Web UI listings, with a field selector on flat listings (Pro) (#1073).
@@ -56,14 +120,14 @@
 - [Enhancement] Show replica and in-sync (ISR) broker ids instead of counts in the cluster and topic replication views, highlighting out-of-sync replicas (#1084).
 - [Maintenance] Bump `simplecov` to `1.1.1` and stop parallel test workers from overwriting each other's coverage results (#1214).
 - [Maintenance] Split `ApplicationHelper` into focused helper modules.
-- [Fix] Force `border-collapse` on the data tables so their 1px cell borders no longer render as a doubled 2px border under daisyUI 5.7 (which switched `.table` to `border-collapse: separate`).
+- [Fix] Force `border-collapse` on the data tables so their 1px cell borders no longer render doubled under daisyUI 5.7.
 - [Fix] Make columns with a sort link actually sortable in the cluster replication, Pro broker config and health views.
 
 ## 1.0.0 (2026-08-05)
 - **[Breaking]** Namespace the commanding pause configuration under `config.commanding.pause`: `config.commanding.pause_timeout` is removed in favor of `config.commanding.pause.timeout`.
 - [Enhancement] Link the topic, partition and offset in the Explorer's single-message metadata table to the Explorer, matching the Errors detail view (#1179).
 - [Enhancement] Link topics, partitions and offsets in the Errors detail view and Search results metadata to the Explorer (#1179).
-- [Enhancement] Make `assert_ok` surface the actual captured exception (class, message, backtrace) on a 500 instead of the generic error page body, making rare CI-only controller flakes diagnosable.
+- [Enhancement] Make `assert_ok` show the captured exception on a 500 instead of the generic error page body.
 - [Enhancement] Remove the "support Karafka Pro" banner from OSS Web UI pages.
 - [Enhancement] Declare the Web UI topics with Karafka's standalone `Karafka::App.declaratives.draw` API.
 - [Enhancement] Add `Warning.process` block to the test helper to turn Ruby warnings originating from the project code into test failures.
@@ -74,7 +138,7 @@
 - [Enhancement] Track `poll_interval` (`max.poll.interval.ms`) per subscription group alongside `poll_age`. Consumer schema version bumped to 1.7.0.
 - [Enhancement] Replace token-based CSRF protection with header-based `Sec-Fetch-Site` protection.
 - [Enhancement] Include a spec file hash in generated test topic names (`it-{hash}-{uuid}`) for traceability.
-- [Enhancement] Add a standardized `empty_state` helper (icon, message, optional description and call-to-action) and use it in place of the ad hoc "There are no X" alerts across every empty-list view.
+- [Enhancement] Add a standardized `empty_state` helper and use it in every empty-list view.
 - [Enhancement] Expand the internal `/ux` style-guide page to cover every UI component and add a reusable `ModalOpener` JS component.
 - [Enhancement] Add an `assert_ok` test helper that prints the actual status and a body excerpt on failure.
 - [Change] Require Karafka `>= 2.6.0.rc2` (was `>= 2.6.0.beta1`), which ships the nested `pause` routing DSL and the removal of the flat per-topic pause setters.
@@ -85,20 +149,20 @@
 - [Fix] Link the committed offset in the global Jobs view to the Explorer (#1179).
 - [Fix] Fix precision errors in process eviction timing and average utilization.
 - [Fix] Fix intermittent CI-only Pro Explorer spec failures caused by a Ruby object-shape warning.
-- [Fix] Harden the `wait_for_offset_visible` test helper to also poll the Web UI's own read path, not just the admin watermark offset, which alone did not guarantee the Web UI could read that offset.
-- [Fix] Fix two more flaky Pro Explorer `#recent` specs by replacing a fixed `sleep(0.1)` before the second produce with a `wait_for_message` poll on its offset, matching the sibling spec.
+- [Fix] Harden the `wait_for_offset_visible` test helper to also poll the Web UI's own read path.
+- [Fix] Fix two more flaky Pro Explorer `#recent` specs by replacing a fixed `sleep(0.1)` with a `wait_for_message` poll.
 - [Fix] Wrap long page titles and breadcrumbs instead of forcing horizontal scrolling.
-- [Fix] Stop long, unbreakable flash messages from overflowing their alert box; the message now sets `overflow-wrap: anywhere` and `min-width: 0` so it wraps inside the alert.
+- [Fix] Stop long, unbreakable flash messages from overflowing their alert box.
 - [Fix] Wrap long topic-tile names in the Pro Explorer, DLQ and Topics views and show the full name on hover.
 - [Fix] Make the `create_topic` test helper wait until partitions are readable, removing a flaky spec 404.
-- [Fix] Stop the array paginator from offering a "Next" link to an empty page when the last page is exactly full; it now reports the last page based on whether a further slice actually exists.
+- [Fix] Stop the array paginator from offering a "Next" link to an empty page when the last page is exactly full.
 - [Fix] Compute the dashboard average batch size with float division so it is no longer floored (e.g. 1000 messages over 47 batches now charts as `21.28`, not `21`).
 - [Fix] Include `waiting` jobs in the dashboard "Pending" counter.
 - [Fix] Remove the `:performance` object-shape warning from `Status::Context`.
 - [Fix] Silence the Ruby 3.4 `strict_unused_block` warning on delegated producer calls.
 - [Fix] Remove `cgi` as no longer needed.
 - [Fix] Exclude `test/` directory from gem releases to reduce package size.
-- [Fix] Update LinksValidator regexes to match the new `it-{hash}-{uuid}` test topic naming format, fixing test-order dependent failures in explorer controller specs.
+- [Fix] Update LinksValidator regexes to match the new `it-{hash}-{uuid}` test topic names, fixing test-order dependent spec failures.
 - [Fix] Fix alerts formatting for the distribution view.
 - [Fix] Show the raw payload with a warning instead of a 500 in the Pro Explorer when a JSON payload contains invalid UTF-8.
 - [Fix] Return 404 instead of a 500 from the Pro Explorer JSON export when a payload cannot be serialized, and hide the export button for such messages.
@@ -106,7 +170,7 @@
 - [Fix] Align the Health, Recurring Tasks and Scheduled Messages tabs and headings with the shared styles (#906).
 - [Fix] Replace the last `.row-table` with the standard `.data-table` and remove the unused CSS.
 - [Fix] Fix unreadable active outline buttons, such as the dashboard time-range selector, in both themes.
-- [Fix] Fix a flaky Pro Explorer spec by replacing the `produce` helper's fixed `sleep(0.1)` wait for a transactional commit control record with a `wait_for_offset_visible` poll.
+- [Fix] Fix a flaky Pro Explorer spec by replacing the `produce` helper's fixed `sleep(0.1)` with a `wait_for_offset_visible` poll.
 - [Fix] Render Pro-gated elements in OSS as disabled buttons with an "Available in Karafka Pro" tooltip instead of navigating to the upsell page. Closes #1106.
 - [Fix] Add `rel="noopener noreferrer"` to every `target="_blank"` link, closing a reverse tabnabbing vector.
 - [Fix] Fix a flaky Pro Explorer `#recent` spec.
@@ -116,30 +180,30 @@
 - [Enhancement] Speed up the partition command tracker during rebalances on topics with many partitions.
 - [Enhancement] Report and display the `group.instance.id` (static membership ID) per subscription group. Consumer schema version bumped to 1.6.0.
 - [Enhancement] Show `min.insync.replicas` and fault tolerance warnings on the topic replication page (Pro).
-- [Enhancement] Add `.options` CSS class for table columns containing action buttons, providing consistent `width: 1%; white-space: nowrap` styling to prevent column width fluctuation.
-- [Enhancement] Add commands topic presence status check for Pro users. Warns when the `karafka_consumers_commands` topic is missing, which is required for commanding features (pause, resume, trace).
+- [Enhancement] Add `.options` CSS class to keep table columns with action buttons at a stable width.
+- [Enhancement] Add a commands topic presence status check that warns Pro users when the `karafka_consumers_commands` topic, required for commanding, is missing.
 - [Enhancement] Disable "Quiet All" and "Stop All" buttons when only swarm or embedded consumers are running (Pro). These commands only work on standalone consumer processes.
 - [Enhancement] Use a fire-and-forget (`acks: 0`) producer variant for Web UI reporting, falling back to the original producer when it is idempotent or transactional.
-- [Refactor] Split the Status model into individual check classes with declared dependencies.
 - [Fix] Fix session keys to use strings instead of symbols for compatibility with Roda's session management.
 - [Fix] Fix actions and selector alignment in explorer and errors views by wrapping col-span elements in proper grid container.
+- [Refactor] Split the Status model into individual check classes with declared dependencies.
 
 ## 0.11.5 (2025-11-14)
 - [Enhancement] Utilize newly released Roda session management `:env_key` to isolate Karafka Web session from the main application session.
 
 ## 0.11.4 (2025-11-01)
 - [Enhancement] Show placeholder rows for partitions with no data during rebalances in the health view. Consumer reports now include `partitions_cnt`; the consumer schema version is bumped to 1.5.0 (breaking change).
-- [Enhancement] Track and report UI errors originating from Roda/Puma web processes directly to Kafka errors topic for visibility and debugging. UI errors are dispatched asynchronously from web processes using a dedicated listener.
+- [Enhancement] Report UI errors from Roda/Puma web processes to the Kafka errors topic, asynchronously, through a dedicated listener.
 - [Enhancement] Require Karafka 2.5.2 at minimum and migrate from string-based execution mode comparisons to the new ExecutionMode object API.
 - [Enhancement] Increase Web UI processing consumer backoff time to 30 seconds when encountering incompatible schema errors to prevent error spam during rolling upgrades.
-- [Enhancement] Add unique `id` field to error reports to track duplicate error occurrences. Error schema version bumped to 1.2.0 while maintaining backward compatibility with older error formats (1.0.0, 1.1.0) in the Web UI.
+- [Enhancement] Add a unique `id` field to error reports to track duplicate errors. Error schema version bumped to 1.2.0; the Web UI still reads the older 1.0.0 and 1.1.0 formats.
 - [Enhancement] Add container-aware metrics for Docker/Kubernetes: the Web UI reports container memory limits from cgroups (v1 and v2) instead of host metrics.
 - [Enhancement] Add per-message migration of consumer reports, so reports from karafka-web ≤ v0.8.2 (schema 1.2.x, `process[:name]`) still in Kafka work with schema 1.3.0+ (`process[:id]`).
 - [Change] Reduce `max_messages` for consumer reports processing from 1000 to 200 to lower memory usage in large deployments.
-- [Refactor] Split the Sampler metrics collection into `Metrics::*` classes and the consumer groups enrichment into `Enrichers::*` classes.
-- [Testing] Add Docker-based integration tests for container metrics collection. Tests verify cgroup v1/v2 detection, memory limit reading, and fallback behavior across multiple containerized scenarios with different resource constraints.
 - [Fix] Fix the "OS memory used" metric on Linux, which reported RSS instead of the memory used by all processes (or all container processes), matching macOS.
 - [Fix] Fix the `undefined method 'to_sym' for nil` crash on consumer reports from schema < 1.3.0 (karafka-web ≤ v0.8.2) that use `process[:name]`. They are now migrated to the current schema.
+- [Refactor] Split the Sampler metrics collection into `Metrics::*` classes and the consumer groups enrichment into `Enrichers::*` classes.
+- [Testing] Add Docker-based integration tests for container metrics collection (cgroup v1/v2 detection, memory limits and fallbacks).
 
 ## 0.11.3 (2025-09-29)
 - [Enhancement] Upgrade DaisyUI to 5.1.

@@ -110,7 +110,9 @@ end
 
 Karafka [Web UI](Web-UI-Getting-Started) is a user interface for the Karafka framework. The Web UI provides a convenient way for monitor all producers related errors out of the box.
 
-![Example producer errors in Karafka Web-UI](https://karafka.io/assets/misc/printscreens/web-ui/errors-producer.png)
+<p align="center">
+  <img src="https://karafka.io/assets/misc/printscreens/web-ui/errors-producer.png" alt="Example producer errors in Karafka Web UI"/>
+</p>
 
 ## Logger Listener
 
@@ -315,6 +317,18 @@ end
 # WaterDrop [dd8236fff672] delivered message with offset: 34
 ```
 
+## Buffer Notifications
+
+The `message.buffered` and `messages.buffered` events fire when you add messages with `#buffer` or `#buffer_many`. Their payload holds the added message (`event[:message]`) or messages (`event[:messages]`) and the internal buffer array of the producer (`event[:buffer]`).
+
+!!! warning "Do Not Iterate `event[:buffer]` in a Listener"
+
+    `event[:buffer]` is the internal buffer array of the producer as it was when the `#buffer` or `#buffer_many` call started, not a copy. A flush or `#purge` in another thread can replace the producer buffer with a new array. After that, `event[:buffer]` holds the messages taken by that flush or purge, not the current buffer, and it may not hold the messages that this call added. Do **not** use it as the current buffer state.
+
+    WaterDrop runs the listener after it releases the buffer lock, so other threads can add messages to this array while your listener runs. Do **not** change `event[:buffer]` in a listener. Do **not** iterate it when other threads may buffer messages: on JRuby, which has no GVL, this can raise an error or return an inconsistent result. Reading `event[:buffer].size` is safe, but it is not always the current buffer size.
+
+    When you need the buffered messages, use `producer.messages`. It returns a new array that WaterDrop builds under a lock. This array also includes messages re-buffered after a failed flush, so its content can differ from `event[:buffer]`.
+
 ## Labeling API
 
 Tracking the progress and status of each message may be crucial when producing messages with WaterDrop. There are instances where you will need to monitor the delivery handle and report and relate them to the specific message that was dispatched. WaterDrop addresses this need with its labeling API. You can read about it in a dedicated [Labeling API](WaterDrop-Labeling) section.
@@ -348,9 +362,11 @@ end
 producer.monitor.subscribe(listener)
 ```
 
-You can also find [here](https://github.com/karafka/waterdrop/blob/master/lib/waterdrop/instrumentation/vendors/datadog/dashboard.json) a ready to import DataDog dashboard configuration file that you can use to monitor all of your producers.
+You can also find [here](https://github.com/karafka/waterdrop/blob/master/lib/waterdrop/instrumentation/vendors/datadog/dashboard.json) a ready-to-import Datadog dashboard configuration file that you can use to monitor all of your producers.
 
-![Example WaterDrop DD dashboard](https://karafka.io/assets/misc/printscreens/waterdrop_dd_dashboard_example.png)
+<p align="center">
+  <img src="https://karafka.io/assets/misc/printscreens/waterdrop_dd_dashboard_example.png" alt="Example WaterDrop Datadog dashboard"/>
+</p>
 
 ### Metrics Reporting Enhancement
 

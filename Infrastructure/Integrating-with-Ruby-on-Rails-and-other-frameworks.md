@@ -4,6 +4,8 @@ Want to use Karafka with Ruby on Rails or any other framework? It can be done ea
 
 Karafka detects Ruby on Rails by itself, so no extra changes are required besides running the standard installation process.
 
+See [Versions Lifecycle and EOL](Upgrades-Versions-Lifecycle-and-EOL#ruby-on-rails-versions-support) for the Rails versions Karafka supports.
+
 Add Karafka to your Gemfile:
 
 ```shell
@@ -18,7 +20,7 @@ bundle exec karafka install
 
 It will create all the needed directories and files and the `karafka.rb` configuration file. After that, you should be good to go.
 
-We also have an [example Ruby on Rails application](https://github.com/karafka/example-apps/tree/master/v2.5-rails) that illustrates integration with this framework.
+We also have an [example Ruby on Rails application](https://github.com/karafka/example-apps/tree/master/v2.6-rails) that illustrates integration with this framework.
 
 ## Integrating with Sinatra and other frameworks
 

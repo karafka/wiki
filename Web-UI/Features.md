@@ -20,6 +20,10 @@ Below you can find a description of the most important features you can use.
 
 The dashboard provides an all-encompassing insight into your Karafka operations. It is an indispensable tool for anyone looking to monitor, optimize, and troubleshoot their Karafka processes. With its user-friendly interface and detailed metrics, you have everything you need to ensure the smooth running of your Kafka operations.
 
+!!! note "Dashboard Totals Count Consume Attempts"
+
+    The `Messages` and `Batches` totals count each consume attempt, not each produced message. Karafka counts a batch before it is processed, so a batch that fails and is retried counts again. The totals also include the batches and messages of the Web UI's own consumer of the `karafka_consumers_reports` topic. See [this FAQ entry](Basics-FAQ-Web-UI#why-are-message-and-batch-numbers-increasing-even-though-i-havent-sent-any-messages) for why the totals grow when your application does not produce messages.
+
 <img src="https://karafka.io/assets/misc/printscreens/web-ui/dashboard.png" alt="karafka web dashboard view" />
 
 ## Consumers
@@ -120,7 +124,7 @@ This page provides a real-time view of the jobs that are currently being process
 
     The Health dashboard is part of [Karafka Pro](https://karafka.io/#become-pro).
 
-This dashboard view shows Karafka consumers' groups' health state with their lag aggregated information and basic trends.
+This dashboard shows the health and lags of consumer groups, as Karafka processes report them and as Kafka stores them.
 
 [Here](Pro-Web-UI-Health) you can learn more about the information available in this dashboard view.
 
@@ -180,9 +184,19 @@ A Karafka errors page UI view allows users to inspect errors occurring during me
 - `Process name` - Name of the process on which the error occurred.
 - `Error` - Error type.
 - `Occurred at` - Moment in time when the error occurred.
-- `Backtrace` - Full backtrace that shows the sequence of methods and calls that lead up to an exception (an error).
+- `Backtrace` - Full backtrace that shows the sequence of methods and calls that lead up to an exception (an error). Gem and Ruby frames are muted, so the application frames stand out. The directory prefix that the application paths share is collapsed behind an ellipsis, with a toggle to show the full paths.
+
+The Errors page lists only partition 0 of the errors topic. When the errors topic has more than one partition, the page shows a notice with the partition count and the partitions it does not list. [Karafka Pro](Pro-Web-UI#errors) lists the errors from all partitions.
 
 For `ForcefulShutdownError` entries specifically, the details table also includes `active_listeners`, `alive_workers`, and `in_processing` (per-job blocking/non-blocking status), giving you visibility into what was still running when the forceful shutdown happened.
+
+For failed message deliveries (`librdkafka.dispatch_error` entries), the details table includes the `topic`, `partition`, and `offset` of the message and its delivery outcome:
+
+- `delivery_status` - Persistence status of the message, shown as a badge: `persisted`, `possibly persisted`, or `not persisted`.
+- `latency_ms` - Time from producing the message until the delivery report, in milliseconds.
+- `broker_id` - ID of the broker the message was produced to, when known.
+
+See [Persistence Status, Latency, and Broker ID](WaterDrop-Usage#persistence-status-latency-and-broker-id) for what each status means.
 
 <p align="center">
   <img src="https://karafka.io/assets/misc/printscreens/web-ui/errors1.png" alt="karafka web errors view" />
@@ -216,6 +230,24 @@ The Cluster dashboard view displays information about the status of the Kafka cl
   <img src="https://karafka.io/assets/misc/printscreens/web-ui/cluster1.png" alt="karafka web cluster view" />
 </p>
 
+!!! info "Broker Details in Karafka Pro"
+
+    [Karafka Pro](https://karafka.io/#become-pro) adds a details page for each broker that lists its configuration.
+
+<p align="center">
+  <img src="https://karafka.io/assets/misc/printscreens/web-ui/pro-cluster-broker.png" alt="karafka web broker details view" />
+</p>
+
+!!! info "Cluster ACLs in Karafka Pro"
+
+    [Karafka Pro](https://karafka.io/#become-pro) adds an ACLs tab to the Cluster view that lists the ACL rules of the cluster.
+
+The ACLs tab is read-only. It lists each rule with its `Resource`, `Name`, `Pattern`, `Principal`, `Host`, `Operation`, and `Permission`, and supports filtering, sorting, and pagination. To create or delete ACL rules, use the [Admin ACLs API](Infrastructure-Admin-Acls-API).
+
+An empty listing shows `No ACLs to show: the cluster has none, does not enforce authorization, or the Web UI user cannot describe ACLs.` The Web UI cannot tell these three cases apart.
+
+Some rules use a resource type or operation that cannot be decoded, such as a delegation-token rule or a token-related operation. When such a rule is present, the Web UI cannot list the rules. It shows `The ACL rules of this cluster cannot be listed.` with the reason instead of the table.
+
 In Pro, the Distribution view shows how partitions are spread across brokers: a chart of leader partitions per broker, plus each broker's leader, follower and replica counts, their shares, and out-of-sync replicas. Brokers that carry noticeably more or less than their share are flagged, which helps you spot an unbalanced cluster before it becomes a hot spot. You can open the view for a single broker to see its partitions.
 
 ## Status
@@ -228,7 +260,7 @@ It is accessible regardless of connection permissions to Kafka and can be found 
 
 Each check may display one of the following statuses:
 
-<table border="1">
+<table>
     <thead>
         <tr>
           <th>Check Status</th>
@@ -246,7 +278,7 @@ Each check may display one of the following statuses:
       </tr>
       <tr>
           <td>Halted</td>
-          <td>Check was not executed due to a previous check failing. This status does not necessarily mean that a specific process was halted but rather that the check could not be performed because a prior check failed.</td>
+          <td>The Web UI did not run the check because an earlier check failed. The box of the halted check shows the name of the failed check that must pass first.</td>
       </tr>
       <tr>
           <td>Warning</td>

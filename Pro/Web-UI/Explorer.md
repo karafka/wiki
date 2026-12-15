@@ -10,11 +10,17 @@ Below you can find the primary features of the Karafka Data Explorer.
 
 Before diving deep into the data, having a bird's eye view of all available topics is essential. This feature offers a list of all the topics, allowing users to select and focus on specific ones. It serves as a starting point for data exploration, giving a clear overview of the topics landscape.
 
-![karafka web ui](https://karafka.io/assets/misc/printscreens/web-ui/pro-explorer1.png)
+<p align="center">
+  <img src="https://karafka.io/assets/misc/printscreens/web-ui/pro-explorer1.png" alt="Karafka Web UI topics list view"/>
+</p>
 
 ### Per Topic View
 
 This feature provides an overview of the most recent data across all partitions for a specific topic, ensuring you do not miss out on the latest insights.
+
+<p align="center">
+  <img src="https://karafka.io/assets/misc/printscreens/web-ui/pro-explorer-topic.png" alt="Karafka Web UI per topic view"/>
+</p>
 
 #### Limitations
 
@@ -30,6 +36,10 @@ However, in most other scenarios, where there is a substantial amount of data, t
 
 Dive deeper into each partition and scroll through the data using offset-based pagination. This offers a granular view, ensuring detailed exploration of data within partitions.
 
+<p align="center">
+  <img src="https://karafka.io/assets/misc/printscreens/web-ui/pro-explorer-partition.png" alt="Karafka Web UI per partition view"/>
+</p>
+
 ### Time-Based Offset Lookups
 
 Ever wanted to see a message generated at a particular moment? This feature facilitates precisely that. You can navigate to messages produced at specific times by performing time-based offset lookups. This functionality is particularly advantageous for debugging, allowing for precise tracking and resolution.
@@ -38,7 +48,9 @@ Ever wanted to see a message generated at a particular moment? This feature faci
 
 Need to investigate messages from a specific moment in time? Karafka Web UI provides Kafka messages timestamp-based offset lookups that enable you to jump directly to messages produced at exact Unix timestamps. This feature is invaluable for incident analysis, allowing you to correlate message production with system events or errors. Enter the timestamp, and the Explorer will navigate to the corresponding offset, making historical data exploration efficient and precise.
 
-![karafka web ui](https://karafka.io/assets/misc/printscreens/web-ui/explorer_timestamp_input.png)
+<p align="center">
+  <img src="https://karafka.io/assets/misc/printscreens/web-ui/explorer_timestamp_input.png" alt="Karafka Web UI timestamp-based offset lookup"/>
+</p>
 
 ### Real-Time Display of the Recent Message
 
@@ -48,11 +60,30 @@ Stay updated with the latest information. The explorer can display the most rece
 
 Every message is more than just its content. With the Karafka Data Explorer, you can access the complete details of any message. This includes its payload, headers, and associated metadata, ensuring a comprehensive understanding of the data.
 
-![karafka web ui](https://karafka.io/assets/misc/printscreens/web-ui/pro-explorer3.png)
+<p align="center">
+  <img src="https://karafka.io/assets/misc/printscreens/web-ui/pro-explorer3.png" alt="Karafka Web UI detailed message view"/>
+</p>
+
+### Message Export
+
+You can download the deserialized payload of a message as a JSON file with the "Export as JSON" action on the message view. A [messages policy](Pro-Web-UI-Policies#messages-policies) can deny this export with `#export?`. The default policy denies it when the message has the `encryption` header, because the Web UI hides encrypted payloads.
+
+A custom deserializer can return values that JSON has no native form for. The export converts such values the same way with and without Rails:
+
+- A `Time`, `DateTime`, or `ActiveSupport::TimeWithZone` value becomes an ISO 8601 string with milliseconds, for example `"1970-01-01T00:00:00.000Z"`.
+- `NaN`, `Infinity`, and `-Infinity` become `null`.
+
+A payload that cannot be converted to JSON gives a `404` page.
 
 ### Message Republishing
 
-Occasionally, there might be a need to republish a message for various reasons. This feature empowers users to republish any message to a topic and partition of their choice, including a different topic or partition than the original one. It retains the original payload and all the headers, ensuring data consistency and integrity during republishing.
+You can republish a message to a topic and partition you select, including a topic or partition different from the source, unless a custom [messages policy](Pro-Web-UI-Policies#messages-policies) denies it with `#republish?`. The copy carries the raw payload, key, and headers of the source message: the original bytes, not values decoded by a custom deserializer. The republish form has an "Add source tracking headers" checkbox, selected by default, that also adds the `source_topic`, `source_partition`, and `source_offset` headers to the copy.
+
+The form also has a "Skip payload validation" checkbox, not selected by default. When the target topic is in the routing, the Web UI first runs the payload through the payload [deserializer](Consumer-Groups-Deserialization) of that topic, the default JSON one when the topic sets none. If the deserializer raises an error, the form shows a payload error and the Web UI does not produce the copy. Select the checkbox to republish the payload without this check. The Web UI does not run this check for a target topic outside the routing or for a tombstone (`nil` payload).
+
+<p align="center">
+  <img src="https://karafka.io/assets/misc/printscreens/web-ui/pro-explorer-republish.png" alt="Karafka Web UI message republishing form"/>
+</p>
 
 ### Message Publishing
 

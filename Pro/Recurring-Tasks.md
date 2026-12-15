@@ -1,4 +1,4 @@
-This feature provides a mechanism for scheduling and managing recurring tasks within Kafka-based applications. It allows you to define tasks that run at specified intervals, using cron-like syntax, ensuring that essential tasks are executed at the right time without manual intervention. This feature uses Kafka as the state store, so no extra database or third-party components are needed.
+This feature schedules and manages recurring tasks. It allows you to define tasks that run at specified intervals using cron-like syntax. This feature uses Kafka as the state store, so no extra database or third-party components are needed.
 
 ```ruby
 # Example schedule for recurring tasks and events
@@ -314,7 +314,7 @@ Karafka's Web UI error tracking capabilities will automatically record and displ
 
 Execution logs for your recurring tasks can be accessed in two primary ways:
 
-1. **Web UI Explorer**: The Karafka Web UI provides an intuitive interface for exploring execution logs. The Web UI Explorer lets you easily view and analyze task execution history, identify patterns, and monitor system health. This visual approach is beneficial for quickly assessing the status of your tasks and detecting any anomalies.
+1. **Web UI Logs Tab**: In the Web UI, open **Cron** in the sidebar and select the **Logs** tab. It lists the task executions from the logs topic with the task ID, result, time taken, dispatch time, and schedule version. Failed executions show an **Error** badge.
 
 2. **Karafka Admin APIs**: You can use the Karafka Admin APIs to read the logs topic directly for more programmatic access. This approach allows you to process the log messages customarily, such as integrating the data into your existing monitoring systems, triggering alerts based on specific log entries, or generating detailed reports on task execution performance.
 
@@ -335,13 +335,19 @@ end
 
 ## Web UI Management
 
-The Karafka Web UI provides comprehensive tools for managing and monitoring recurring tasks:
+Use the Web UI to manage and monitor recurring tasks:
 
-- **Inspect and Control Tasks**: You can view, enable, disable, and trigger recurring tasks directly from the Web UI. This allows for real-time management and ensures tasks run as expected.
+- **Inspect and Control Tasks**: View, enable, disable, and trigger recurring tasks.
 
-- **Execution Logs**: The Web UI enables you to explore the logs of task executions, offering insights into when tasks were executed, their outcomes, and whether any issues occurred.
+- **Execution Logs**: See [Viewing Execution Logs](#viewing-execution-logs) for the **Logs** tab.
 
-![karafka web ui](https://karafka.io/assets/misc/printscreens/web-ui/recurring-tasks.png)
+<p align="center">
+  <img src="https://karafka.io/assets/misc/printscreens/web-ui/recurring-tasks.png" alt="Karafka Web UI recurring tasks view"/>
+</p>
+
+<p align="center">
+  <img src="https://karafka.io/assets/misc/printscreens/web-ui/recurring-tasks-logs.png" alt="Karafka Web UI recurring tasks execution logs"/>
+</p>
 
 ## Error Handling and Retries
 
@@ -438,7 +444,7 @@ Recurring Tasks provides strong execution warranties by using Kafka’s architec
 
 - **Expected Lag Reporting**: Due to how Recurring Tasks manage their offsets, their assignments always report a lag of at least 1. This is expected and normal but may initially seem surprising when viewed in the Web UI.
 
-## Example Use-Cases
+## Example Use Cases
 
 - **Regulatory Compliance and Auditing**: Schedule regular tasks to automatically generate and store compliance reports, ensuring your organization meets audit requirements without manual intervention.
 

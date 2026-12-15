@@ -1,8 +1,8 @@
 Karafka's Web UI includes a policies engine that provides granular control over user actions across all UI components.
 
-This engine allows administrators to define and enforce policies on what specific users can view and do within the Web UI, ensuring compliance with data protection and privacy standards.
+This engine allows administrators to define and enforce policies on what specific users can view and do within the Web UI.
 
-Data sanitization and filtering are integral to this engine, enabling the sanitization or exclusion of sensitive portions of payloads to prevent accidental exposure of sensitive information. When encryption is enabled, the payload (and payload-derived download/export) is hidden by default as a safeguard - the message key and headers remain visible by default, since encryption only applies to the payload. However, partial sanitization can be applied to display non-sensitive parts of the payload, ensuring that only secure information is presented while sensitive elements remain protected.
+Data sanitization and filtering are integral to this engine, enabling the sanitization or exclusion of sensitive portions of payloads to prevent accidental exposure of sensitive information. When encryption is enabled, the payload (and payload-derived download/export) is hidden by default. The message key and headers remain visible by default, since encryption only applies to the payload. To display the non-sensitive parts of a payload, use partial sanitization.
 
 ## Usage
 
@@ -13,8 +13,6 @@ Karafka's Web UI was designed to keep data privacy and security at its core. Ens
 - **Messages Policies**: At its basic level, the decision to display or mask fundamental components of a message is made. By using the `ui.policies.messages` setting, users can dictate whether they want the entire payload, all headers, and the key (if provided) to be visible or hidden. This form of filtering provides an overarching control, allowing users, for instance, to completely obscure the payload while continuing to show headers and message key.
 
 - **Partial Payload Sanitization**: For those seeking a more nuanced approach, Karafka's partial payload sanitization is the answer. This method enables granular control over the data's visibility. Instead of blanketing an entire message, it allows specific attributes within a deserialized message, such as an address or other sensitive information, to be masked. While ensuring a higher level of data security, this process necessitates additional effort and precision in its implementation.
-
-In essence, Karafka offers both a broad-stroke and a fine-tuned approach to data visibility, ensuring that while essential information remains accessible, sensitive data is securely tucked away.
 
 ### Requests Policies
 
@@ -169,6 +167,32 @@ Below you can find an example of the effect of the usage of a similar sanitizer 
 <p align="center">
   <img src="https://karafka.io/assets/misc/printscreens/web-ui/explorer_sanitization.png" alt="karafka web displayed data sanitization" />
 </p>
+
+### Consumer Groups Policies
+
+Configured via `ui.policies.consumer_groups`, this policy controls actions on consumer groups and their committed offsets. It requires one method:
+
+- `#delete_offsets?` - should it be allowed to delete the committed offsets of a consumer group for a topic
+
+`#delete_offsets?` receives the consumer group ID and the topic name. The default policy denies it, because the deletion cannot be undone. The action is on the Topics tab of a consumer group page in the [Health Consumer Groups](Pro-Web-UI-Health#consumer-groups) view.
+
+Below is an example of a policy that allows deleting offsets only for consumer groups with a given prefix:
+
+```ruby
+class MyCustomConsumerGroupsPolicy
+  def delete_offsets?(consumer_group_id, _topic_name)
+    consumer_group_id.start_with?('staging_')
+  end
+end
+```
+
+Once your policy is ready, you need to replace the default one in the configuration as follows:
+
+```ruby
+Karafka::Web.setup do |config|
+  config.ui.policies.consumer_groups = MyCustomConsumerGroupsPolicy.new
+end
+```
 
 ## Example Use Cases
 

@@ -18,11 +18,11 @@ Managing latency and throughput on the producer side is critical for ensuring th
 
 ### Configuration Tuning
 
-WaterDrop (Karafka's message producer) is fundamentally asynchronous, with a synchronous API around it. Any message you wait for will ultimately be dispatched from a background thread. Several settings impact how WaterDrop dispatches these messages.
+WaterDrop (Karafka's message producer) is fundamentally asynchronous, with a synchronous API around it. Any message you wait for will ultimately be produced from a background thread. Several settings impact how WaterDrop produces these messages.
 
 #### `queue.buffering.max.ms`
 
-The `queue.buffering.max.ms` parameter defines the maximum waiting time for additional messages before sending the current batch to the broker. Setting this to `0` or a very low value (like `1` ms) can help lower latency by minimizing wait times. However, this might increase overhead due to smaller batch sizes, impacting throughput and resource usage. When set to `0`, messages are dispatched immediately, allowing for sub-millisecond synchronous dispatches at the cost of increased CPU and network usage and lower throughput.
+The `queue.buffering.max.ms` parameter defines the maximum waiting time for additional messages before sending the current batch to the broker. Setting this to `0` or a very low value (like `1` ms) can help lower latency by minimizing wait times. However, this might increase overhead due to smaller batch sizes, impacting throughput and resource usage. When set to `0`, messages are produced immediately, allowing for sub-millisecond synchronous produce calls at the cost of increased CPU and network usage and lower throughput.
 
 Below are logs from dispatches with `queue.buffering.max.ms` set to `5` ms compared to `queue.buffering.max.ms` set to 0 in a local Kafka setup:
 
@@ -95,7 +95,7 @@ Compression reduces the size of the messages sent to the broker, potentially dec
 
 The `request.required.acks` parameter determines the number of acknowledgments the leader broker must receive from an in-sync replica (ISR) brokers before responding to the producer. This setting is crucial for balancing message durability and producer latency.
 
-- **0 (No Acknowledgement)**: The broker does not respond to the producer, and the message is considered delivered the moment it is dispatched. This setting provides the lowest latency since the producer does not wait for acknowledgments. It is highly performant, allowing for rapid message dispatch, but it risks data loss because there is no confirmation that the broker received the message. Suitable for non-critical data where speed is crucial.
+- **0 (No Acknowledgement)**: The broker does not respond to the producer, and the message is considered delivered the moment it is produced. This setting provides the lowest latency since the producer does not wait for acknowledgments. It is highly performant, allowing for rapid message production, but it risks data loss because there is no confirmation that the broker received the message. Suitable for non-critical data where speed is crucial.
 
 - **1 (Leader Acknowledgement)**: The leader broker responds once it has written the message to its log. This setting balances latency and durability, providing a quick acknowledgment while ensuring the leader broker logs the message. It offers a good trade-off for most use cases, ensuring reasonable reliability with moderate latency.
 
@@ -260,6 +260,7 @@ Tuning consumer configurations in Karafka involves adjusting various settings th
         <li>Lower values reduce latency by ensuring they are processed faster.</li>
         <li>Higher values can improve throughput by allowing more messages to accumulate before processing.</li>
         <li>When lowering consider also lowering the <code>fetch.wait.max.ms</code>to at least match it</li>
+        <li>When the subscription group has no other messages to fetch, the retry after a pause shorter than <code>max_wait_time</code> runs no sooner than <code>max_wait_time</code> after the previous attempt. To make retry gaps follow <code>config.pause.timeout</code>, set <code>max_wait_time</code> lower than it. The gaps do not drop below about 500 ms with the default <code>fetch.wait.max.ms</code>, because the fetch after resuming adds its own delay. See <a href="/docs/Consumer-Groups-Error-Handling-and-Back-Off-Policy/#actual-retry-delay">Actual Retry Delay</a>.</li>
       </ul>
     </td>
     <td>1000 ms (Karafka)</td>

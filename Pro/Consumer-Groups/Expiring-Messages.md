@@ -1,8 +1,8 @@
 Karafka's Expiring Messages feature allows messages to be excluded from processing automatically in case they are too old. This feature is helpful in scenarios where messages become irrelevant or outdated after a specific time frame.
 
-To use the Expiring Messages feature in Karafka, you can specify the message expiration time in your routing. Once the specified time has elapsed, the message is automatically ignored and will not reach the consumer. Karafka provides the ability to configure the default message expiration time for all messages in a topic.
+To use the Expiring Messages feature, you can specify the message expiration time in your routing. Once the specified time has elapsed, the message is automatically ignored and does not reach the consumer. Karafka provides the ability to configure the default message expiration time for all messages in a topic.
 
-## How does it work
+## How Does It Work
 
 Karafka's Expiring Messages filtering process takes place before the virtual partitioning (if applicable) and dispatching of messages to consumers. This helps optimize resource utilization, particularly CPU usage, as consumers receive sets of messages that are already filtered.
 
@@ -36,19 +36,76 @@ class KarafkaApp < Karafka::App
 end
 ```
 
-## Behaviour on errors
+## Behavior on Errors
 
-Karafka's Expiring Messages feature ensures that failed messages are reprocessed after a short period. However, if the failed messages become too old, Karafka will skip them. This is because the Expiring Messages feature in Karafka automatically filters out messages that are older than the defined period. Therefore, if a failed message becomes older than the expiry period, it will not be included in the batch of messages that Karafka processes again. This is a design decision made to optimize resource utilization and prevent the processing of stale or irrelevant data.
+When Karafka retries a failed message, it pauses the partition and then fetches the message again. With a Dead Letter Queue, its settings decide whether Karafka retries the message (see [Enhanced Dead Letter Queue](Pro-Consumer-Groups-Enhanced-Dead-Letter-Queue)). The Expiring Messages filter also applies to messages Karafka fetches again: Karafka skips a failed message that is older than the expiry period by then.
 
 This behavior can be adjusted by changing the expiry period for messages in the configuration settings. Also ensure that the message expiry period is set to a value appropriate for the use case. For example, suppose the processing time for messages is expected to be longer than the expiry period. In that case, it may be necessary to increase the expiry period to ensure that failed messages are not skipped.
+
+## Instrumentation
+
+Each time `expire_in` removes at least one message from a batch, Karafka instruments the `filtering.expired` event once for that batch. See [Instrumentation Events](Infrastructure-Instrumentation-Events) for the list of all events. The payload contains:
+
+<table>
+  <thead>
+    <tr>
+      <th>Key</th>
+      <th>Description</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>caller</code></td>
+      <td>Expiring filter instance that removed the messages</td>
+    </tr>
+    <tr>
+      <td><code>topic</code></td>
+      <td>Topic name</td>
+    </tr>
+    <tr>
+      <td><code>partition</code></td>
+      <td>Partition number</td>
+    </tr>
+    <tr>
+      <td><code>subscription_group</code></td>
+      <td>Subscription group of the topic (<code>Karafka::Routing::SubscriptionGroup</code> object, not its id)</td>
+    </tr>
+    <tr>
+      <td><code>count</code></td>
+      <td>Number of messages removed from the batch</td>
+    </tr>
+    <tr>
+      <td><code>first_offset</code></td>
+      <td>Offset of the first removed message</td>
+    </tr>
+    <tr>
+      <td><code>last_offset</code></td>
+      <td>Offset of the last removed message</td>
+    </tr>
+    <tr>
+      <td><code>ttl</code></td>
+      <td>The <code>expire_in</code> value in milliseconds</td>
+    </tr>
+  </tbody>
+</table>
+
+When message timestamps are out of order, the range from `first_offset` to `last_offset` can include messages that were not removed.
+
+The `LoggerListener` logs this event at the info level:
+
+```text
+[<subscription group id>] Expired <count> messages (offsets <first offset>-<last offset>, ttl: <ttl> ms) on <topic>-<partition>
+```
+
+When Karafka fetches the same messages again (after a retry, a rebalance or a seek), it instruments the event for them again. The sum of `count` values can then be higher than the number of unique expired messages.
 
 ## Limitations
 
 When a Karafka consumer process is heavily saturated, and there are more jobs in the internal queue than threads available, processing lag is risky. This means there may be a delay between when a message is polled and when it is processed. In some cases, the delay can be long enough that messages that were polled but not yet processed can go beyond the expiration time.
 
-The delay occurs due to the nature of the Karafka consumer processing flow. When messages are polled, they are subject to filtering before they are dispatched for processing. This filtering process, along with the dispatching and processing itself, can take some time, mainly when a large number of messages are being processed at once. If the number of jobs in the internal queue exceeds the number of available threads, then some messages will need to wait for processing, leading to processing lag. This lag can be mitigated by increasing the number of threads available for processing, but this may not be possible in some cases, such as with resource constraints.
+After Karafka polls messages, it filters them and then schedules them for processing. Filtering, scheduling and processing take time, mainly when Karafka processes many messages at once. If the internal queue holds more jobs than there are available threads, some messages need to wait for processing, which causes processing lag. To reduce this lag, increase the number of threads available for processing.
 
-If case of such scenarios, we recommend running second-stage filtering to ensure that at the moment of processing particular messages, they are not expired.
+In case of such scenarios, we recommend running second-stage filtering to ensure that at the moment of processing particular messages, they are not expired.
 
 ## Expiring Messages vs. using `log.retention.ms`
 
@@ -60,11 +117,11 @@ On the other hand, Kafka's `log.retention.ms` setting allows for the complete re
 
 However, it is important to understand the limitations and behavior of `log.retention.ms`:
 
-1. Cleanup Interval: Kafka's log retention cleanup does not run continuously. By default, the `log.cleanup.interval.ms` is set to 5 minutes (300000 ms). Even if you set a short retention period, the cleanup thread will only check and delete eligible messages every 5 minutes.
+1. Cleanup Interval: Kafka's log retention cleanup does not run continuously. The cleanup thread checks for and deletes eligible messages once every `log.retention.check.interval.ms`. By default, `log.retention.check.interval.ms` is `300000` (5 minutes). Even if you set a short retention period, deletion happens only at these checks.
 
 2. Deletion Conditions: The actual deletion process is subject to several conditions:
 
-   - Kafka will not delete segments that are currently active (being written to)
+   - Kafka does not delete segments that are currently active (being written to)
    - There must be at least one segment remaining after deletion
    - The segment file must be fully rolled before it can be considered for deletion
 

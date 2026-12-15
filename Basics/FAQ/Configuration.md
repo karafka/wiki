@@ -288,7 +288,7 @@ Increasing the maximum payload size may impact the performance of your Kafka clu
     If you do not allow bigger payloads and try to send them, you will end up with one of the following errors:
 
 ```ruby
-WaterDrop::Errors::MessageInvalidError {:payload=>"is more than `max_payload_size` config value"}
+WaterDrop::Errors::MessageInvalidError {payload: "is more than `max_payload_size` config value"}
 ```
 
 or
@@ -454,9 +454,11 @@ end
 
 # Incorrect approach
 topic :topic_name do
-  consumer ConsumerClass.new  # This will not work
+  consumer ConsumerClass.new  # Raises an error when routes are drawn
 end
 ```
+
+A consumer that is not a class or a class name (`String` or `Symbol`), such as a consumer instance, raises `Karafka::Errors::InvalidConfigurationError`. Its message includes `needs to be a consumer class or its name as a String or Symbol`.
 
 This design decision offers several important benefits:
 

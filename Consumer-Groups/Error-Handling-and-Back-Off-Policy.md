@@ -39,7 +39,16 @@ When processing messages from a Kafka topic, your code may raise any exception. 
 - The message being processed is somehow malformed or is in an invalid format.
 - You are using external resources such as a database or a network API that are temporarily unavailable.
 
-Your exception will propagate to the framework if not caught and handled within your application code. Karafka will stop processing messages from this topic partition, back off, and wait for a given time defined by the `config.pause.timeout` setting. This allows the consumer to continue processing messages from other partitions that may not be impacted by the problem while still making sure not to drop the original message. After that time, it will **retry**, processing the same message again. Single Kafka topic partition messages must be processed in order. That is why Karafka will **never** skip any messages.
+If your application code does not catch and handle the exception, it propagates to the framework. Karafka stops processing messages from this topic partition, backs off, and waits for at least the time defined by the `config.pause.timeout` setting ([Actual Retry Delay](#actual-retry-delay) explains why the wait is often longer). This allows the consumer to continue processing messages from other partitions that may not be impacted by the problem while still making sure not to drop the original message. When the wait ends, Karafka **retries**, processing the same message again. Single Kafka topic partition messages must be processed in order. That is why Karafka **never** skips any messages.
+
+### Actual Retry Delay
+
+Karafka resumes paused partitions once per listener loop, before it polls, and that poll can wait up to `max_wait_time` for messages. A pause that ends during a poll is resumed only in the next loop, so the real gap between retries is often longer than `config.pause.timeout`:
+
+- When `config.pause.timeout` is shorter than `max_wait_time` and the subscription group has no other messages to fetch, the retry runs no sooner than `max_wait_time` after the previous attempt. With the default `max_wait_time` of 1000 ms and a 200 ms pause, the gap is about 2 seconds.
+- When `max_wait_time` is lower than `config.pause.timeout`, the gaps follow the pause. Retries do not get arbitrarily fast: the fetch after resuming adds its own delay, about 500 ms with the default `fetch.wait.max.ms`. See [Latency and Throughput](Infrastructure-Latency-and-Throughput) for the trade-offs of a low `max_wait_time`.
+
+The `consumer.consuming.pause` event and the `Retrying of <Consumer> after <timeout> ms` log line report the configured pause, not the real delay.
 
 ### Critical Errors
 
@@ -103,7 +112,7 @@ Crashes or exceptions in all these methods, including `#consume`, `#revoked`, `#
 
 Errors in the other methods (`#revoked`, `#shutdown`, `#tick` and `#eofed`) are not subject to retries. They are reported for logging and monitoring purposes, but aside from this notification, they do not disrupt or halt the ongoing processing of messages. This distinction is crucial for understanding how Karafka manages its resilience and stability in the face of errors.
 
-### Altering the Consumer Behaviour upon Reprocessing
+### Altering the Consumer Behavior upon Reprocessing
 
 The Karafka consumer `#retrying?` method is designed to detect whether we are in retry mode after an error has occurred. This method can be helpful in a variety of use cases where you need to alter the behavior of your application when a message is being retried. For example, you might want to send an alert or notification when a message is being retried, or you might want to branch out and perform a different action based on the fact that the message is being retried. By detecting whether a message is being retried or not, you can gain better control over your application's behavior and make sure that it is able to handle errors in a way that is appropriate for your specific use case.
 
@@ -166,6 +175,27 @@ Karafka.monitor.subscribe 'error.occurred' do |event|
 end
 ```
 
+### Offset Commit Errors
+
+Karafka reports failed offset commits, sync and async, on `error.occurred`. Commit results that Karafka handles itself, such as `no_offset` or a commit after the assignment was lost, are not reported.
+
+<table>
+  <tr>
+    <th>Type</th>
+    <th>When</th>
+  </tr>
+  <tr>
+    <td><code>connection.client.commit_offsets.error</code></td>
+    <td>An offset commit failed. <code>:error</code> holds the commit error and <code>:tpl</code> holds the offsets of that commit.</td>
+  </tr>
+  <tr>
+    <td><code>callbacks.offset_commit.error</code></td>
+    <td>An error was raised while Karafka processed a commit result, including an error raised in your <code>client.offsets.committed</code> subscriber. <code>:tpl</code> can be <code>nil</code>.</td>
+  </tr>
+</table>
+
+Both payloads also include `:subscription_group_id`, `:consumer_group_id`, `:group_id` and `:client_id`. To track successful commits, see [Tracking Offset Commits](Infrastructure-Monitoring-and-Logging#tracking-offset-commits).
+
 ### Dead Letter Queue
 
 Karafka provides out-of-the-box Dead Letter Queue pattern implementation that can be used to move failing messages to a separate topic.
@@ -201,6 +231,8 @@ end
 
 Karafka is configured with `config.pause.with_exponential_backoff` enabled (`true`) by default. This configuration doubles the timeout period after each pause until a message from the partition is processed successfully. To prevent the timeout from extending indefinitely, `config.pause.max_timeout` can be set to your preferred maximum duration. By default, this maximum timeout is set to 30 seconds.
 
+Each backoff step is subject to the same [retry delay limits](#actual-retry-delay): when the subscription group has no other messages to fetch, the retry after a step shorter than `max_wait_time` runs no sooner than `max_wait_time` after the previous attempt.
+
 Regardless of the error's nature, the Monitoring and Logging feature can track any issues encountered during operation.
 
 A monitoring and logging layer is strongly recommended to ensure prompt notification of errors that arise while processing Kafka messages.
@@ -215,7 +247,7 @@ Karafka keeps track of the last committed offset alongside Kafka when you mark a
 
 !!! note "Virtual Partitions Behave Differently on Errors"
 
-    This behavior is different in the case of Virtual Partitions. Refer to [this Wiki section](Pro-Consumer-Groups-Virtual-Partitions#behaviour-on-errors) for more details.
+    This behavior is different in the case of Virtual Partitions. Refer to [this Wiki section](Pro-Consumer-Groups-Virtual-Partitions#behavior-on-errors) for more details.
 
 ### Offset Management Errors
 

@@ -28,7 +28,7 @@ To use the Enhanced Liveness Listener in your Karafka application, you need to s
 # Put this at the end of karafka.rb
 Karafka.monitor.subscribe(
   Karafka::Pro::Swarm::LivenessListener.new(
-    memory_limit: 2048, # Memory limit in MB (e.g., 10GB)
+    memory_limit: 2048, # Memory limit in MB (2048 MB = 2 GB)
     consuming_ttl: 5 * 60 * 1_000, # 5 minutes in ms
     polling_ttl: 5 * 60 * 1_000, # 5 minutes in ms
     stability_ttl: 5 * 60 * 1_000 # 5 minutes in ms (requires statistics.interval.ms)
@@ -162,8 +162,9 @@ Configuring Direct Assignments involves specifying the partitions and the nodes 
 class KarafkaApp < Karafka::App
   setup do |config|
     # ...
-    # Run 8 processes
-    config.swarm.nodes = 8
+    # Run 3 processes. Each node needs at least one assignment, or the
+    # routing validation fails
+    config.swarm.nodes = 3
   end
 
   routes.draw do
@@ -185,6 +186,11 @@ class KarafkaApp < Karafka::App
   end
 end
 ```
+
+When you map partitions to nodes with a hash, the routing validation also checks the following:
+
+- Each partition goes to one node only. A partition listed on two nodes, as in `swarm(nodes: { 0 => 0..2, 1 => 2..4 })`, fails with `cannot assign the same partition more than once`.
+- Only node ids from `0` to `config.swarm.nodes - 1` get partitions. Other node ids are never reached, so their partitions would not be consumed. With `config.swarm.nodes = 3`, `swarm(nodes: { 0 => [0, 1], 5 => [2, 3] })` fails with `includes unreachable nodes ids`, even though node `0` is valid.
 
 ## See Also
 

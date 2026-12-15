@@ -72,7 +72,9 @@ secondary_admin.delete_topic('old-events')
 secondary_admin.topic_info('events')
 
 # Consumer group operations
+secondary_admin.list_consumer_groups
 secondary_admin.read_lags_with_offsets
+secondary_admin.read_committed_offsets(['my-group'])
 secondary_admin.seek_consumer_group('my-group', { 'events' => 0 })
 secondary_admin.delete_consumer_group('unused-group')
 
@@ -82,13 +84,13 @@ messages = secondary_admin.read_topic('events', 0, 10)
 
 !!! note "Configuration Scope"
 
-    The `kafka` configuration and, since 2.6.0, an `external_client` are the two customizable arguments per Admin instance. Global admin settings like `max_wait_time` and `poll_timeout` are shared from `Karafka::App.config.admin`.
+    The `kafka` configuration and an `external_client` are the two customizable arguments per Admin instance. Global admin settings like `max_wait_time` and `poll_timeout` are shared from `Karafka::App.config.admin`.
 
-`Karafka::Admin.new` also accepts an `external_client:` keyword argument, letting admin operations run on an already-open client (a raw rdkafka admin instance, one wrapped with `Karafka::Connection::Proxy`, or a `Karafka::Connection::Client` of a running consumer) instead of opening a new short-lived connection. The external client's lifecycle stays fully with its owner - it is never configured, started, or closed by the Admin instance. This is a low-level API: the caller is responsible for providing a client capable of the operations invoked.
+`Karafka::Admin.new` also accepts an `external_client:` keyword argument, letting admin operations run on an already-open client (a raw rdkafka admin instance, one wrapped with `Karafka::Connection::Proxy`, or a `Karafka::Connection::Client` of a running consumer) instead of opening a new short-lived connection. A consumer client runs only the consumer-based operations: `#read_topic` and `#trigger_rebalance`. They run with the settings of that consumer, including its `group.id`. Every other operation runs on a Kafka admin client, so Karafka opens a short-lived admin instance for it unless the external client is an rdkafka admin instance, raw or wrapped. Consumer group operations use the consumer group you query, not the `group.id` of the consumer client. The external client's lifecycle stays fully with its owner - it is never configured, started, or closed by the Admin instance. This is a low-level API: the caller is responsible for providing a client capable of the operations invoked.
 
 ```ruby
-# Read lags of a running consumer via its own client connection
-admin = Karafka::Admin.new(external_client: client)
+# Read consumer group lags via an existing rdkafka admin instance
+admin = Karafka::Admin.new(external_client: rdkafka_admin)
 admin.read_lags_with_offsets({ 'my-group' => ['events'] })
 ```
 
@@ -142,6 +144,42 @@ partitions_count = 2
 replication_factor = 1 # 1 for dev, for prod you want more
 
 Karafka::Admin.create_topic(topic_name, partitions_count, replication_factor)
+```
+
+`#create_topic` and `#create_partitions` accept these keyword options:
+
+<table>
+  <thead>
+    <tr>
+      <th>Option</th>
+      <th>Default</th>
+      <th>Description</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>validate_only</code></td>
+      <td><code>false</code></td>
+      <td>When <code>true</code>, the broker only validates the request. It does not create the topic or add the partitions.</td>
+    </tr>
+    <tr>
+      <td><code>operation_timeout_ms</code></td>
+      <td><code>nil</code></td>
+      <td>How long the broker waits for the operation to complete before it responds. <code>nil</code> uses the librdkafka default.</td>
+    </tr>
+    <tr>
+      <td><code>request_timeout_ms</code></td>
+      <td><code>nil</code></td>
+      <td>Timeout for the whole request: broker lookup, request transmission, the operation time on the broker and the response. <code>nil</code> uses the librdkafka default.</td>
+    </tr>
+  </tbody>
+</table>
+
+With `validate_only: true`, an invalid request raises an error:
+
+```ruby
+# Check that the topic could be created, without creating it
+Karafka::Admin.create_topic('events', 6, 3, validate_only: true)
 ```
 
 ## Deleting a Topic
@@ -203,6 +241,77 @@ resource.set('retention.ms', '7200000')  # Set retention to 2 hours
 Karafka::Admin::Configs.alter(resource)
 ```
 
+## Describing Topics
+
+`Karafka::Admin.describe_topics` returns the topic id of each requested topic and its partitions with their leaders, replicas, and in-sync replicas. It describes all the topics in one request and returns an array in the order of the topic names you provide:
+
+```ruby
+Karafka::Admin.describe_topics(['events']).first
+
+# {
+#   name: 'events',
+#   topic_id: '7zVJlh/2SuKCqPUdnbl9nQ',
+#   internal: false,
+#   partitions: [
+#     {
+#       partition: 0,
+#       leader: { id: 1, host: '127.0.0.1', port: 9092, rack: 'rack-1' },
+#       replicas: [{ id: 1, host: '127.0.0.1', port: 9092, rack: 'rack-1' }],
+#       isr: [{ id: 1, host: '127.0.0.1', port: 9092, rack: 'rack-1' }]
+#     }
+#   ],
+#   authorized_operations: nil,
+#   error: nil
+# }
+```
+
+A topic that cannot be described, for example because it does not exist, does not fail the whole call. Its entry carries the error in `:error`, has no topic id, and has no partitions. Use it to find the topics that do not exist:
+
+```ruby
+Karafka::Admin.describe_topics(%w[events orders])
+  .select { |topic| topic[:error] }
+  .map { |topic| topic[:name] }
+```
+
+`Karafka::Admin::Topics.describe` accepts one or more topic names as arguments and always returns an array, also when you describe one topic. On an Admin instance for a custom cluster, use `#describe_topics`.
+
+Each topic description contains the following keys:
+
+<table>
+  <thead>
+    <tr>
+      <th>Key</th>
+      <th>Description</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>:name</code></td>
+      <td>The topic name.</td>
+    </tr>
+    <tr>
+      <td><code>:topic_id</code></td>
+      <td>The topic id (base64), or <code>nil</code> when the topic could not be described.</td>
+    </tr>
+    <tr>
+      <td><code>:internal</code></td>
+      <td>Whether it is an internal topic, for example <code>__consumer_offsets</code>.</td>
+    </tr>
+    <tr>
+      <td><code>:partitions</code></td>
+      <td>The topic partitions. Each has <code>:partition</code>, <code>:leader</code>, <code>:replicas</code>, and <code>:isr</code>, with brokers as <code>{ id:, host:, port:, rack: }</code>.</td>
+    </tr>
+    <tr>
+      <td><code>:authorized_operations</code></td>
+      <td>The operations this client is authorized to perform on the topic, for example <code>:read</code> or <code>:write</code>. <code>nil</code> unless you pass <code>include_authorized_operations: true</code>.</td>
+    </tr>
+    <tr>
+      <td><code>:error</code></td>
+      <td>The <code>Rdkafka::RdkafkaError</code> that explains why the topic could not be described, for example <code>unknown_topic_or_part</code>. <code>nil</code> on success.</td>
+    </tr>
+  </tbody>
+</table>
+
 ## Getting Cluster Info
 
 ```ruby
@@ -212,6 +321,29 @@ info = Karafka::Admin.cluster_info
 puts info.topics.map { |topic| topic[:topic_name] }.join(', ')
 ```
 
+### Describing the Cluster
+
+`Karafka::Admin.describe_cluster` returns the cluster id, the current controller, and the brokers with their racks. Unlike `Karafka::Admin.cluster_info`, it does not fetch any topic metadata.
+
+```ruby
+Karafka::Admin.describe_cluster
+
+# {
+#   cluster_id: 'kafka-docker-cluster-1',
+#   controller: { id: 1, host: '127.0.0.1', port: 9092, rack: 'rack-1' },
+#   brokers: [{ id: 1, host: '127.0.0.1', port: 9092, rack: 'rack-1' }],
+#   authorized_operations: nil
+# }
+```
+
+To also get the operations this client is authorized to perform on the cluster, pass `include_authorized_operations: true`. `:authorized_operations` is then an array of operation names, for example `:describe` or `:alter_configs`:
+
+```ruby
+Karafka::Admin.describe_cluster(include_authorized_operations: true)[:authorized_operations]
+```
+
+On an Admin instance for a custom cluster, use `#describe_cluster`.
+
 ## Reading Topic Messages
 
 By using the `.read_topic` method, you can read data from a given topic partition without subscribing to it.
@@ -220,7 +352,7 @@ By using the `.read_topic` method, you can read data from a given topic partitio
 
     While the returned messages are `Karafka::Messages::Message` objects, they may not hold the correct notion of the topic details unless the given topic is defined in Karafka routes. For topics that are not defined, defaults will be used.
 
-!!! note "`read_topic` Skips Compacted and Transaction Offsets"
+!!! note "`.read_topic` Skips Compacted and Transaction Offsets"
 
     When using the `#read_topic` method in the Karafka Admin API to retrieve messages from a topic partition, this method skips offsets of compacted messages and transactions-related messages. This means that these specific messages will not be fetched or displayed even if they exist in the topic partition. However, while these messages are skipped during retrieval, they are still included in the total counts for those in that partition.
 
@@ -273,7 +405,7 @@ end
 
 ## Adding Partitions To a Topic
 
-If you want to add partitions to an existing topic, you can use the `create_partitions` admin method:
+To add partitions to an existing topic, use `.create_partitions`:
 
 ```ruby
 topic_name = 'my-busy-topic'
@@ -284,6 +416,14 @@ Karafka::Admin.create_partitions(topic_name, total_partitions)
 ```
 
 This method will create all the additional partitions to reach your desired count.
+
+It accepts the same `validate_only`, `operation_timeout_ms` and `request_timeout_ms` options as `#create_topic`. For details, visit the [Creating a Topic](#creating-a-topic) section.
+
+Running consumers do not see the new partitions right away. With the default classic protocol, consumers detect new partitions at their next cluster metadata refresh. A rebalance then assigns these partitions to the consumers. The `topic.metadata.refresh.interval.ms` setting controls how often this refresh happens. By default, Karafka sets it to 5 seconds in every environment except `production`. In `production`, the librdkafka default of 5 minutes applies unless you configure it. A lower value makes consumers pick up new partitions faster, at the cost of more metadata requests to the cluster. For more details, see [Adjust Topic Metadata Refresh Interval for Production](Infrastructure-Application-Development-vs-Production#adjust-topic-metadata-refresh-interval-for-production).
+
+New partitions can stay unassigned until the next membership change. This happens with the classic protocol and an eager assignor when the subscription groups of one consumer group subscribe to different topics. For details, see [New Partitions and Subscription Groups With Different Topics](Consumer-Groups-Routing#new-partitions-and-subscription-groups-with-different-topics).
+
+The [next-generation consumer group protocol (KIP-848)](Kafka-New-Rebalance-Protocol) works differently. When `group.protocol` is `consumer`, the group coordinator on the broker detects new partitions and assigns them. In this case, `topic.metadata.refresh.interval.ms` does not control when consumers pick up new partitions.
 
 ## Reading the Watermark Offsets
 
@@ -356,7 +496,7 @@ For non-transactional topics, both values give the same result.
   </tbody>
 </table>
 
-For non-transactional topics, `:latest` here and the `read_watermark_offsets` high-watermark return the same value.
+For non-transactional topics, `:latest` in a `.read_partition_offsets` offset spec and the `.read_watermark_offsets` high-watermark return the same value.
 
 Pass a hash where keys are topic names and values are arrays of partition specs. Each spec must include `:partition` and `:offset`. The `:offset` can be `:earliest`, `:latest`, `:max_timestamp`, or an integer Unix timestamp **in milliseconds** (returns the first offset at or after that timestamp).
 
@@ -419,11 +559,11 @@ Each result hash contains:
 
 !!! warning "Each Partition May Appear at Most Once Per Call"
 
-    A single `read_partition_offsets` call accepts each partition at most once. If you need both `:earliest` and `:latest` for the same partition, make two separate calls.
+    A single `.read_partition_offsets` call accepts each partition at most once. If you need both `:earliest` and `:latest` for the same partition, make two separate calls.
 
 ### Accurate Lag on Transactional Topics (LSO)
 
-`read_watermark_offsets` always returns the high-watermark (HWM), which includes messages from uncommitted or in-flight transactions. A `READ_COMMITTED` consumer never sees those messages, so lag calculated from the HWM is overstated on transactionally-produced topics. Use `isolation_level: Karafka::Admin::IsolationLevels::READ_COMMITTED` to get the **Last Stable Offset (LSO)** instead:
+`.read_watermark_offsets` always returns the high-watermark (HWM), which includes messages from uncommitted or in-flight transactions. A `READ_COMMITTED` consumer never sees those messages, so lag calculated from the HWM is overstated on transactionally produced topics. Use `isolation_level: Karafka::Admin::IsolationLevels::READ_COMMITTED` to get the **Last Stable Offset (LSO)** instead:
 
 ```ruby
 results = Karafka::Admin.read_partition_offsets(
@@ -463,9 +603,48 @@ puts "Max-timestamp offset: #{results.first[:offset]}, at: #{results.first[:time
 
 ### Consumer-Side Counterpart
 
-`Karafka::Admin.read_partition_offsets` (above) runs against a dedicated admin connection. A separate, lower-level `read_partition_offsets` also exists on `Connection::Client`/`Connection::Proxy` (`connection/client.rb`, `connection/proxy.rb`), letting a running consumer query offsets on its own connection instead of opening a new one. It accepts the same `topic_partition_offsets` spec, forwards the consumer's own `isolation.level`, and is used internally by the Pro Iterator and lag-compensation features.
+`Karafka::Admin.read_partition_offsets` (above) runs against a dedicated admin connection. A separate, lower-level `Karafka::Connection::Client#read_partition_offsets` (and `Connection::Proxy#read_partition_offsets`) lets a running consumer query offsets on its own connection instead of opening a new one. Both accept the same `topic_partition_offsets` spec. The client method forwards the consumer's own `isolation.level`. The proxy method takes the isolation level as an `isolation_level:` argument, which defaults to `read_uncommitted`.
 
-Its own docstring notes a caveat: the underlying batched `ListOffsets` call resolves `:latest` to the high watermark regardless of the isolation level (unlike the consumer's `#query_watermark_offsets`, which returns the last stable offset for a read_committed consumer). On a topic with an in-flight transaction, `:latest` therefore includes uncommitted messages a read_committed consumer would not otherwise see. Non-transactional topics are unaffected (LSO == HWM).
+## Deleting Messages From a Topic
+
+`Karafka::Admin.delete_records` deletes all the messages below a given offset in the given partitions. It moves the low watermark (log start offset) of each partition to that offset. The message at the given offset stays in the partition. This is the programmatic equivalent of the `kafka-delete-records.sh` Kafka CLI tool.
+
+!!! warning "Deleted Messages Cannot Be Recovered"
+
+    This operation is destructive and irreversible. Kafka removes the messages below the new low watermark, and no consumer can read them again.
+
+The argument is a hash with topic names as keys and arrays of partition specs as values. Each spec has a `:partition` and an `:offset`. The `:offset` is an integer, or `:end` to delete all the messages currently in the partition:
+
+```ruby
+Karafka::Admin.delete_records(
+  {
+    'events' => [
+      # Delete the messages below offset 100 and keep the message at offset 100
+      { partition: 0, offset: 100 },
+      # Delete all the messages currently in this partition
+      { partition: 1, offset: :end }
+    ]
+  }
+)
+
+# [
+#   { topic: 'events', partition: 0, offset: 100 },
+#   { topic: 'events', partition: 1, offset: 250 }
+# ]
+```
+
+The method returns an array with one hash per requested partition. Each hash has the `:topic`, the `:partition` and the `:offset`, which is the new low watermark of that partition.
+
+When a partition fails (for example, with `offset_out_of_range` when the offset is above the high watermark), Karafka raises `Rdkafka::RdkafkaTopicPartitionListError`:
+
+- A failure on one partition does not stop the deletion on the other partitions. Karafka raises the error only after it processed all of them, so the other partitions are already truncated.
+- A partition that fails with `offset_out_of_range` keeps all its messages.
+- The error message names one failed partition and its topic, also when more than one partition fails.
+- The error `#topic_partition_list` holds the result of every requested partition: the new low watermark or the error. Use it to find all the failed partitions.
+
+A topic that does not exist and connection issues raise `Rdkafka::RdkafkaError`.
+
+`Karafka::Admin::Topics.delete_records` returns the same result. On an Admin instance for a custom cluster, use `#delete_records`.
 
 ## Reading Lags and Offsets of a Consumer Group
 
@@ -477,7 +656,7 @@ If consumer groups are not specified, the method will default to monitoring all 
 
 ### Reading Lags of All Active Routing Topics
 
-To get the lag for all active topics in your Karafka setup, invoke `#read_lags_with_offsets` without any arguments. Karafka will automatically use the consumer groups and active topics defined in `karafka.rb`:
+To get the lag for all active topics in your Karafka setup, invoke `.read_lags_with_offsets` without any arguments. Karafka will automatically use the consumer groups and active topics defined in `karafka.rb`:
 
 ```ruby
 lags_with_offsets = Karafka::Admin.read_lags_with_offsets
@@ -605,13 +784,149 @@ end
 
 - **Kafka-centric Lag Reporting**: The reported lags reflect Kafka's internal tracking rather than the consumer's acknowledged state, which may differ based on the consumer's internal processing.
 
+## Reading Committed Offsets of Consumer Groups
+
+`Karafka::Admin.read_committed_offsets` reads all the committed offsets of the consumer groups you provide. You do not provide topics or partitions, so the result also includes topics that are not in your routing. It does not read lags: for lags, use [`Karafka::Admin.read_lags_with_offsets`](#reading-lags-and-offsets-of-a-consumer-group).
+
+```ruby
+Karafka::Admin.read_committed_offsets(['billing'])
+
+# { 'billing' => { 'payments' => { 0 => 120, 1 => 98 } } }
+```
+
+The result maps each consumer group to its topics, and each topic to its partitions with their committed offsets. The consumer groups are in the order of the ids you provide. Only partitions with a committed offset are in the result. A consumer group without committed offsets, or one that does not exist, maps to an empty hash:
+
+```ruby
+Karafka::Admin.read_committed_offsets(%w[billing never-consumed])
+
+# {
+#   'billing' => { 'payments' => { 0 => 120, 1 => 98 } },
+#   'never-consumed' => {}
+# }
+```
+
+`Karafka::Admin::ConsumerGroups.read_committed_offsets` returns the same result and takes the consumer group ids as separate arguments: `read_committed_offsets('billing', 'never-consumed')`. On an Admin instance for a custom cluster, use `#read_committed_offsets`.
+
+## Listing Consumer Groups
+
+`Karafka::Admin.list_consumer_groups` returns all the consumer groups in the cluster with their states. Each consumer group is a hash with two keys: `:group_id`, a `String` in the UTF-8 encoding, and `:state`.
+
+```ruby
+Karafka::Admin.list_consumer_groups
+
+# [
+#   { group_id: 'billing', state: :stable },
+#   { group_id: 'orders-processor', state: :empty }
+# ]
+```
+
+The `:state` is a symbol: `:unknown`, `:preparing_rebalance`, `:completing_rebalance`, `:stable`, `:dead`, or `:empty`. Use it, for example, to check if a consumer group is stable:
+
+```ruby
+group = Karafka::Admin.list_consumer_groups.find { |g| g[:group_id] == 'billing' }
+group && group[:state] == :stable
+```
+
+This is a read-only and lightweight call. It does not read offsets or members. It shows the difference between an `:empty` consumer group, which has offsets but no live members, and a `:dead` or absent one. To read the members and the partition assignor of a consumer group, see [Describing Consumer Groups](#describing-consumer-groups).
+
+`Karafka::Admin::ConsumerGroups.list` returns the same result. On an Admin instance for a custom cluster, use `#list_consumer_groups`.
+
+- **Partial Listing**: The Admin call requests the consumer groups from each broker. When a broker is unreachable, Karafka raises `Rdkafka::RdkafkaError` instead of returning an incomplete list. An incomplete list can make an existing consumer group look absent.
+
+## Describing Consumer Groups
+
+`Karafka::Admin.describe_consumer_groups` returns the state, protocol type, partition assignor, coordinator broker, and members of each requested consumer group, with the partitions of each member. It describes all the consumer groups in one request and returns an array in the order of the group ids you provide. To describe one consumer group, take the first element:
+
+```ruby
+Karafka::Admin.describe_consumer_groups(['billing']).first
+
+# {
+#   group_id: 'billing',
+#   state: :stable,
+#   type: :classic,
+#   partition_assignor: 'range',
+#   coordinator: { id: 1, host: '127.0.0.1', port: 9092, rack: nil },
+#   members: [
+#     {
+#       member_id: 'rdkafka-959acf9d-9706-46f8-b127-c63861b351dd',
+#       client_id: 'rdkafka',
+#       group_instance_id: nil,
+#       host: '/172.31.0.1',
+#       assignment: { 'payments' => [0, 1, 2] },
+#       target_assignment: nil
+#     }
+#   ]
+# }
+```
+
+To describe many consumer groups, provide all their ids:
+
+```ruby
+Karafka::Admin.describe_consumer_groups(%w[billing orders-processor]).each do |group|
+  puts "#{group[:group_id]}: #{group[:state]} (#{group[:members].size} members)"
+end
+```
+
+Each group id must be a `String` with valid UTF-8 bytes and without a null byte. Otherwise, `.describe_consumer_groups` raises `Karafka::Errors::InvalidConfigurationError`. The `.seek_consumer_group`, `.copy_consumer_group`, `.rename_consumer_group`, `.delete_consumer_group`, `.delete_consumer_group_offsets`, `.read_lags_with_offsets` and `.read_committed_offsets` methods also raise this error for a group id with a null byte.
+
+The `.read_topic`, `.create_topic`, `.delete_topic`, `.create_partitions`, `.read_watermark_offsets`, `.read_partition_offsets`, `.delete_records`, `.topic_info`, `.describe_topics`, `.seek_consumer_group`, `.copy_consumer_group`, `.rename_consumer_group`, `.delete_consumer_group_offsets` and `.read_lags_with_offsets` methods also raise this error for a topic name with a null byte. The same rule applies to the resource names of the [Admin Configs API](Infrastructure-Admin-Configs-API) and to the `resource_name`, `principal` and `host` of the [Admin ACLs API](Infrastructure-Admin-Acls-API).
+
+`Karafka::Admin::ConsumerGroups.describe` accepts one or more group ids as arguments and always returns an array, also when you describe one consumer group, for example `Karafka::Admin::ConsumerGroups.describe('billing').first`. On an Admin instance for a custom cluster, use `#describe_consumer_groups`.
+
+Each consumer group description contains the following keys:
+
+<table>
+  <thead>
+    <tr>
+      <th>Key</th>
+      <th>Description</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>:group_id</code></td>
+      <td>The consumer group id.</td>
+    </tr>
+    <tr>
+      <td><code>:state</code></td>
+      <td>The consumer group state as a symbol: <code>:unknown</code>, <code>:preparing_rebalance</code>, <code>:completing_rebalance</code>, <code>:stable</code>, <code>:dead</code>, or <code>:empty</code>.</td>
+    </tr>
+    <tr>
+      <td><code>:type</code></td>
+      <td>The protocol type of the consumer group as a symbol: <code>:classic</code>, <code>:consumer</code> (KIP-848), or <code>:unknown</code>. Any type that Karafka does not recognize is reported as <code>:unknown</code>.</td>
+    </tr>
+    <tr>
+      <td><code>:partition_assignor</code></td>
+      <td>The partition assignor in use, for example <code>"range"</code>, or <code>nil</code>.</td>
+    </tr>
+    <tr>
+      <td><code>:coordinator</code></td>
+      <td>The coordinator broker of the consumer group as <code>{ id:, host:, port:, rack: }</code>, or <code>nil</code>.</td>
+    </tr>
+    <tr>
+      <td><code>:members</code></td>
+      <td>The current members of the consumer group. Each member has <code>:member_id</code>, <code>:client_id</code>, <code>:group_instance_id</code>, <code>:host</code>, <code>:assignment</code>, and <code>:target_assignment</code>.</td>
+    </tr>
+  </tbody>
+</table>
+
+The `:assignment` of a member maps each topic name to an array of partitions. The `:target_assignment` has the same format and lists the partitions the member moves to during a rebalance. Only [KIP-848](Kafka-New-Rebalance-Protocol) consumer groups have it. For other consumer groups, it is `nil`.
+
+All the strings in a consumer group description are in the UTF-8 encoding, including the topic names in `:assignment` and `:target_assignment`.
+
+- **Unknown Consumer Groups**: A consumer group id that the cluster does not know is not an error. It is reported in the `:dead` state with no members and the `:classic` type. Do not use the `:type` of a `:dead` consumer group to find its protocol.
+
+- **Stopped Consumer Groups**: After a clean shutdown, a consumer group keeps its offsets but has no live members. It is reported in the `:empty` state with no members.
+
+- **Coordinator Not Ready**: On a fresh cluster, the consumer group coordinator may not be available yet. Karafka retries the `not_coordinator`, `coordinator_load_in_progress`, and `coordinator_not_available` errors for up to `admin.max_retries_duration`. When this time runs out, and on any other error Kafka reports for the consumer group, Karafka raises `Rdkafka::RdkafkaError`.
+
 ## Renaming a Consumer Group
 
-!!! warning "Never Rename Active Consumer Groups"
+!!! warning "Stop Both Consumer Groups Before Renaming"
 
-    This method should **not** be used on actively running consumer groups, as it involves creating a temporary consumer to handle offset migration. Running this operation on active groups may cause unexpected behavior.
+    Use this method only when neither the old nor the new consumer group has active members. Kafka accepts offset changes only for consumer groups without active members. When either consumer group has active members, Karafka raises `Karafka::Errors::ConsumerGroupNotEmptyError`. When the old consumer group has active members at the start, Karafka copies no offsets. When a member joins it later, the new consumer group keeps the copied offsets.
 
-The `.rename_consumer_group` method in Karafka Admin API allows you to rename an existing consumer group while preserving its offsets for specific topics. This method is beneficial when reorganizing or consolidating consumer group names without losing track of the consumption state.
+The `.rename_consumer_group` method renames an existing consumer group while preserving its offsets for specific topics. Use it to reorganize or consolidate consumer group names.
 
 ```ruby
 Karafka::Admin.rename_consumer_group(
@@ -621,19 +936,19 @@ Karafka::Admin.rename_consumer_group(
 )
 ```
 
-When using `rename_consumer_group`, the method ensures that offsets from the old consumer group are transferred to the new one, maintaining continuity in message consumption. You need to specify which topics should have their offsets migrated during the rename, giving you control over the process. By default, the original consumer group is deleted after the rename, but you can retain it by setting `delete_previous` to `false`.
+When you use `.rename_consumer_group`, Karafka transfers the offsets from the old consumer group to the new one. You need to specify which topics should have their offsets migrated during the rename. By default, Karafka deletes the original consumer group after the rename. Set `delete_previous` to `false` to retain it.
 
 !!! tip "Offset Merger with Existing Consumer Groups"
 
-    If the new consumer group already exists, the offsets from the old group will be merged into it. This may result in the continuation of message processing from the combined offsets, so plan accordingly.
+    If the new consumer group already exists, each partition of the given topics with a committed offset in the old group gets that offset in the new group. The offsets of the new group for other partitions stay unchanged.
 
 ## Copying a Consumer Group
 
-!!! warning "Never Copy Active Consumer Groups"
+!!! warning "Stop Both Consumer Groups Before Copying"
 
-    This method should **not** be used on actively running consumer groups, as it involves creating a temporary consumer to handle offset migration. Running this operation on active groups may cause unexpected behavior.
+    Use this method only when neither the source nor the target consumer group has active members. Kafka accepts offset changes only for consumer groups without active members. When the target consumer group has active members, Karafka raises `Karafka::Errors::ConsumerGroupNotEmptyError` and the target consumer group keeps its offsets. Karafka does not check the source consumer group: its consumers keep committing offsets after Karafka reads them.
 
-The `#copy_consumer_group` method in Karafka Admin API allows you to copy offsets from an existing consumer group to another while preserving its consumption state for specific topics. This functionality is useful when creating a duplicate consumer group with the same consumption progress as an existing one.
+The `.copy_consumer_group` method copies the committed offsets of specific topics from one consumer group to another.
 
 ```ruby
 Karafka::Admin.copy_consumer_group(
@@ -643,13 +958,11 @@ Karafka::Admin.copy_consumer_group(
 )
 ```
 
-When using `#copy_consumer_group`, the method ensures that offsets from the source consumer group are transferred to the target one, maintaining continuity in message consumption. You need to specify which topics should have their offsets copied during the process, giving you control over what gets migrated.
-
 !!! tip "Offset Merger with Existing Consumer Groups"
 
-    If the target consumer group already exists, the offsets from the source group will be merged into it. This may result in the continuation of message processing from the combined offsets, so plan accordingly.
+    If the target consumer group already exists, each partition of the given topics with a committed offset in the source group gets that offset in the target group. The offsets of the target group for other partitions stay unchanged.
 
-The method returns `false` only if the source consumer group does not exist at all (no lag data for any of the specified topics). If the topics exist but the source group has no committed offsets for them, `copy_consumer_group` still returns `true`, even though there is nothing to actually copy.
+The method returns `false` only when none of the specified topics exist. If the topics exist but the source group has no committed offsets for them, `.copy_consumer_group` still returns `true`, even though it copies nothing.
 
 This functionality is particularly useful for:
 
@@ -657,13 +970,13 @@ This functionality is particularly useful for:
 - Testing new consumer configurations with the same consumption progress
 - Setting up disaster recovery scenarios
 
-Unlike `#rename_consumer_group`, this method preserves the source consumer group, allowing both groups to exist simultaneously.
+Unlike `.rename_consumer_group`, this method preserves the source consumer group.
 
 ## Deleting a Consumer Group
 
-!!! warning "Never Delete Active Consumer Groups"
+!!! warning "Stop the Consumer Group Before Deleting It"
 
-    This method should only be used for consumer groups **not** actively used. Deleting a consumer group that is currently in use (running) can lead to data loss, inconsistencies, or unexpected behavior in your Kafka cluster.
+    Kafka deletes only consumer groups without active members. When the consumer group has active members, Karafka raises `Karafka::Errors::ConsumerGroupNotEmptyError` and the consumer group keeps its offsets. Stop its consumers, then delete it. When the consumer group does not exist, Karafka raises `Rdkafka::RdkafkaError` with the `group_id_not_found` code.
 
 The `Karafka::Admin.delete_consumer_group` method is designed to remove an existing consumer group from a Kafka cluster. This method effectively disbands the specified group, removing its metadata and state from the Kafka cluster.
 
@@ -672,6 +985,28 @@ To use it, all you need to do is to provide your consumer group name:
 ```ruby
 Karafka::Admin.delete_consumer_group('your_consumer_group_name')
 ```
+
+## Deleting Offsets of a Consumer Group
+
+!!! warning "Deleted Offsets Cannot Be Restored"
+
+    This operation is destructive and irreversible. When the consumer group consumes the topic again, it starts from the `initial_offset`.
+
+`Karafka::Admin.delete_consumer_group_offsets` deletes the committed offsets of a consumer group for the given topics or topic partitions. The consumer group and its other committed offsets stay in place. Use it when a consumer group no longer consumes a topic.
+
+Provide an array of topic names to delete the offsets of all their partitions, or a hash of topics with their partitions:
+
+```ruby
+# All the partitions of a topic
+Karafka::Admin.delete_consumer_group_offsets('your_consumer_group_name', ['events'])
+
+# Partitions 0 and 1 of a topic
+Karafka::Admin.delete_consumer_group_offsets('your_consumer_group_name', { 'events' => [0, 1] })
+```
+
+The method returns `true`. `Karafka::Admin::ConsumerGroups.delete_offsets` does the same. On an Admin instance for a custom cluster, use `#delete_consumer_group_offsets`.
+
+Kafka deletes offsets only for topics to which no active member of the consumer group subscribes. For a topic with such members, Kafka keeps the offsets and Karafka raises `Karafka::Errors::ConsumerGroupSubscribedToTopicError`. Kafka handles each topic on its own: when a request also has other topics, their offsets are already deleted when Karafka raises the error. Stop the consumer group, or remove the topic from its subscription, before you delete the offsets of that topic.
 
 ## Triggering a Consumer Group Rebalance
 
@@ -685,7 +1020,7 @@ The `Karafka::Admin.trigger_rebalance` method forces a rebalance for a given con
 Karafka::Admin.trigger_rebalance('my-group')
 ```
 
-Topics are always detected from the routing configuration, and consumer settings are taken from the first topic in the group to stay consistent with the actual consumer configuration. `Karafka::Errors::InvalidConfigurationError` is raised if the group is not found in the routing or has no topics.
+Karafka always detects topics from the routing configuration and takes consumer settings from the first topic in the group to stay consistent with the actual consumer configuration. Karafka raises `Karafka::Errors::InvalidConfigurationError` if the routing does not contain the group or the group has no topics.
 
 !!! note "Behavior Depends on the Rebalance Protocol"
 
@@ -695,7 +1030,7 @@ Topics are always detected from the routing configuration, and consumer settings
 
 !!! warning "Never Alter Active Consumer Groups"
 
-    This method should only be used for consumer groups **not** actively used. Altering a consumer group that is currently in use (running) can lead to data loss, inconsistencies, or unexpected behavior in your Kafka cluster.
+    Use this method only for consumer groups without active members. Kafka accepts offset changes only for consumer groups without active members. When the consumer group has active members, Karafka raises `Karafka::Errors::ConsumerGroupNotEmptyError` and the consumer group keeps its offsets.
 
 This method allows you to modify the offset for a specific topic within a consumer group, effectively controlling where the group starts consuming messages from within the topic.
 
@@ -794,6 +1129,7 @@ Using `:earliest` and `:latest` is vital for managing consumer behavior, ensurin
 ## See Also
 
 - [Admin Acls API](Infrastructure-Admin-Acls-API) - Manage Kafka ACLs programmatically
-- [Admin Configs API](Infrastructure-Admin-Configs-API) - Configure topics and brokers
+- [Admin Configs API](Infrastructure-Admin-Configs-API) - Configure topics, brokers and consumer groups
 - [Admin Replication API](Infrastructure-Admin-Replication-API) - Plan replication factor changes
+- [Admin Dead Letter Queues API](Infrastructure-Admin-Dead-Letter-Queues-API) - Replay DLQ messages (Pro)
 - [Declarative Topics](Infrastructure-Declarative-Topics) - Higher-level topic management approach

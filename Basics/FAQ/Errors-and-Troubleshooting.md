@@ -1,5 +1,6 @@
 1. [Why can't I connect to Kafka from another Docker container?](#why-cant-i-connect-to-kafka-from-another-docker-container)
 1. [What does static consumer fenced by other consumer with same group.instance.id mean?](#what-does-static-consumer-fenced-by-other-consumer-with-same-groupinstanceid-mean)
+1. [Why does Karafka report a fatal error when it closes a consumer?](#why-does-karafka-report-a-fatal-error-when-it-closes-a-consumer)
 1. [Why am I seeing an `Implement this in a subclass` error?](#why-am-i-seeing-an-implement-this-in-a-subclass-error)
 1. [What is the Unsupported value "SSL" for configuration property "security.protocol": OpenSSL not available at build time?](#what-is-the-unsupported-value-ssl-for-configuration-property-securityprotocol-openssl-not-available-at-build-time)
 1. [Why Karafka prints some of the logs with a time delay?](#why-karafka-prints-some-of-the-logs-with-a-time-delay)
@@ -26,7 +27,6 @@
 1. [Can I log errors in Karafka with topic, partition, and other consumer details?](#can-i-log-errors-in-karafka-with-topic-partition-and-other-consumer-details)
 1. [Why am I getting `+[NSCharacterSet initialize] may have been in progress in another thread when fork()` error when forking on macOS?](#why-am-i-getting-nscharacterset-initialize-may-have-been-in-progress-in-another-thread-when-fork-error-when-forking-on-macos)
 1. [What causes a "Broker: Policy violation (policy_violation)" error when using Karafka, and how can I resolve it?](#what-causes-a-broker-policy-violation-policy_violation-error-when-using-karafka-and-how-can-i-resolve-it)
-1. [What should I do if I encounter a loading issue with Karafka after upgrading Bundler to version `2.3.22`?](#what-should-i-do-if-i-encounter-a-loading-issue-with-karafka-after-upgrading-bundler-to-version-2322)
 1. [What should I do if I encounter the `Broker: Not enough in-sync replicas` error?](#what-should-i-do-if-i-encounter-the-broker-not-enough-in-sync-replicas-error)
 1. [Why am I getting the error: "No provider for SASL mechanism GSSAPI: recompile librdkafka with libsasl2 or openssl support"?](#why-am-i-getting-the-error-no-provider-for-sasl-mechanism-gssapi-recompile-librdkafka-with-libsasl2-or-openssl-support)
 1. [How can I check if `librdkafka` was compiled with SSL and SASL support in Karafka?](#how-can-i-check-if-librdkafka-was-compiled-with-ssl-and-sasl-support-in-karafka)
@@ -37,7 +37,7 @@
 
 ## Why can't I connect to Kafka from another Docker container?
 
-You need to modify the `docker-compose.yml` `KAFKA_ADVERTISED_HOST_NAME` value. You can read more about it [here](Kafka-Setup#connecting-to-kafka-from-other-docker-containers).
+You need to modify the `docker-compose.yml` `KAFKA_ADVERTISED_LISTENERS` value. You can read more about it [here](Kafka-Setup#connecting-to-kafka-from-other-docker-containers).
 
 ## What does static consumer fenced by other consumer with same group.instance.id mean?
 
@@ -47,10 +47,39 @@ If you see such messages in your logs:
 Fatal error: Broker: Static consumer fenced by other consumer with same group.instance.id
 ```
 
-It can mean two things:
+This message means that another consumer shares your `group.instance.id`. Make sure that the value you assign to `group.instance.id` is unique within the whole consumer group, not per process or machine.
 
-1. You are using the Karafka version before `2.0.20`. If that is the case, upgrade.
-1. Your `group.instance.id` is not unique within your consumer group. You must always ensure that the value you assign to `group.instance.id` is unique within the whole consumer group, not unique per process or machine.
+Karafka reports this error on `error.occurred` as `connection.client.poll.error` and as `connection.listener.fetch_loop.error`, resets the client, waits `internal.connection.reset_backoff` (60 seconds by default) and joins the consumer group again. The consumer group recovers without a process restart.
+
+With the Kubernetes [liveness listener](Infrastructure-Deployment#liveness), the probe fails after this error and Kubernetes restarts the process, even though the client reset recovers the consumer group.
+
+While two live processes share one `group.instance.id`, this reset repeats once per `reset_backoff`. Which process the broker fences depends on the rebalance protocol:
+
+- **Classic protocol:** the broker fences the existing member with `fenced_instance_id` and the new joiner takes over. When the fenced member rejoins after the reset, it fences the other one in turn.
+
+- **[KIP-848](Kafka-New-Rebalance-Protocol):** the broker refuses the joining member with `unreleased_instance_id`. The existing member keeps its assignment and keeps consuming.
+
+## Why does Karafka report a fatal error when it closes a consumer?
+
+A consumer with a fatal error cannot close cleanly. The close returns the fatal error, and Karafka reports it as a `librdkafka.error` on `error.occurred`.
+
+What this report means depends on when the fatal error occurred:
+
+- **The fatal error occurred while Karafka was still polling.** The poll reports it first, as a `connection.client.poll.error`. The close then reports the same error again, so you see it twice.
+- **The fatal error occurred during shutdown, after the last poll.** No poll reports it. The close report is the only report of this error.
+
+For example, a KIP-848 consumer that joins with a `group.instance.id` already in use is fenced with `unreleased_instance_id`. Because it is fenced while polling, you see both reports:
+
+```text
+Data polling error occurred: Broker: The instance ID is still used by another member in the consumer group (unreleased_instance_id)
+librdkafka internal error occurred: Broker: The instance ID is still used by another member in the consumer group (unreleased_instance_id)
+```
+
+!!! tip "Do Not Filter Out the Close Report"
+
+    In the second case, librdkafka returns the fatal error from the close and never gives it to a poll. If you ignore `librdkafka.error` reports on close, such fatal errors stay hidden.
+
+To group both reports of the first case in your error tracker, use the error code (`event[:error].code`) and not the event `type`.
 
 ## Why am I seeing an `Implement this in a subclass` error?
 
@@ -107,6 +136,8 @@ To avoid this behavior and instead write immediately to stdout, you can set it t
 $stdout.sync = true
 ```
 
+Without sync mode, Karafka still flushes the default `Karafka::Instrumentation::Logger`, `$stdout` and `$stderr` before a [forceful shutdown](Infrastructure-Signals-and-States#forceful-shutdown) exits the process. Exits that skip this flush, such as `SIGKILL`, can lose the buffered lines.
+
 You can read more about sync [here](https://docs.ruby-lang.org/en/3.3/IO.html#method-i-sync).
 
 ## Why am I getting `error:0A000086:SSL routines::certificate verify failed` after upgrading Karafka?
@@ -119,7 +150,22 @@ broker certificate could not be verified, verify that ssl.ca.location is correct
 root CA certificates are installed (brew install openssl) (after 170ms in state SSL_HANDSHAKE)
 ```
 
-Disable the SSL verification in your configuration:
+One cause is a broker certificate with an RSA key shorter than 2048 bits. The precompiled `karafka-rdkafka` gems bundle an OpenSSL that uses security level 2 by default, and this level rejects such keys. The handshake then fails with the CA error above, even when `ssl.ca.location` is correct.
+
+Replace the broker certificate with one that uses an RSA key of 2048 bits or more. If the key has 1024 bits or more and you cannot replace the certificate yet, lower the OpenSSL security level to 1 until you replace it:
+
+```ruby
+class KarafkaApp < Karafka::App
+  setup do |config|
+    config.kafka = {
+      # Other settings...
+      'ssl.cipher.suites': 'DEFAULT:@SECLEVEL=1'
+    }
+  end
+end
+```
+
+If the key size is not the cause, disable the SSL verification in your configuration:
 
 ```ruby
 class KarafkaApp < Karafka::App
@@ -287,7 +333,7 @@ Consistency in consumer configuration within a group is vital to prevent this er
 
 There are several potential reasons why you can produce messages to your local Kafka Docker instance but cannot consume them. Here are some of the common issues and how to resolve them:
 
-1. **Network Issues**: Docker's networking can cause problems if not configured correctly. Make sure your Kafka and Zookeeper instances can communicate with each other. Use the docker inspect command to examine the network settings of your containers.
+1. **Network Issues**: Use the `docker inspect` command to examine the network settings of your containers.
 
 1. **Configuration Errors**: Incorrect settings in Kafka configuration files, such as the `server.properties` file, could lead to this issue. Make sure that you have configured things like the `advertised.listeners` property correctly.
 
@@ -297,11 +343,7 @@ There are several potential reasons why you can produce messages to your local K
 
 1. **Offset Issue**: The consumer might be reading from an offset where no messages exist. This often happens if the offset is set to the latest, but the messages were produced before the consumer started. Try consuming from the earliest offset to see if this resolves the issue.
 
-1. **Zookeeper Connection Issue**: Sometimes, the issue could be a faulty connection between Kafka and Zookeeper. Ensure that your Zookeeper instance is running without issues.
-
 Remember, these issues are common, so do not worry if you face them. Persistence and careful debugging are key in these situations.
-
-If you are looking for a Kafka setup that does not require Zookeeper, consider using KRaft (KRaft is short for Kafka Raft mode), a mode in which Kafka operates in a self-managed way without Zookeeper. This new mode introduced in Kafka `2.8.0` allows you to reduce the operational complexity by eliminating the Zookeeper dependency.
 
 ## Why am I getting `Broker: Group authorization failed (group_authorization_failed)` when using Admin API or the Web UI?
 
@@ -484,14 +526,6 @@ The `Broker: Policy violation (policy_violation)` error in Karafka typically occ
 
 1. **Adjust Configurations**: Make the necessary adjustments based on your findings from the ACL and quota checks. This might involve modifying ACL settings to grant appropriate permissions or altering quota limits to accommodate your application's needs.
 
-## What should I do if I encounter a loading issue with Karafka after upgrading Bundler to version `2.3.22`?
-
-This issue is typically caused by a gem conflict related to the Thor gem version. It has been observed that Thor version `1.3` can lead to errors when loading Karafka. The problem is addressed in newer versions of Karafka, which no longer depend on Thor. To resolve the issue:
-
-1. Ensure you are using a version of Thor earlier than `1.3`, as recommended by community members.
-
-1. Upgrade to a newer version of Karafka that does not use Thor. It is recommended to upgrade to at least version `2.2.8` for stability and to take advantage of improvements.
-
 ## What should I do if I encounter the `Broker: Not enough in-sync replicas` error?
 
 This error indicates that there are not enough in-sync replicas to handle the message persistence. Here is how to address the issue:
@@ -580,7 +614,7 @@ production:
 
 ## I received a Confluent KIP-896 deprecation notice. Is Karafka using deprecated Kafka protocol APIs?
 
-**No**. Karafka does not use any deprecated Kafka protocol APIs. The Karafka ecosystem (including `karafka-rdkafka` and `karafka-web`) uses librdkafka versions that are well above the minimum required by KIP-896. For example, Karafka 2.5.0 ships with librdkafka 2.8.0, while the Confluent minimum is 1.8.2. The librdkafka version used by Karafka has not been close to 1.8.2 since 2022.
+**No**. Karafka does not use any deprecated Kafka protocol APIs. The Karafka ecosystem (including `karafka-rdkafka` and `karafka-web`) uses librdkafka versions that are well above the minimum required by KIP-896.
 
 If you receive a KIP-896 deprecation notice from Confluent and see Karafka Web UI topics (`karafka_consumers_metrics`, `karafka_consumers_states`) mentioned, it does not mean Karafka is the source. Karafka identifies itself to the broker in two ways:
 
@@ -603,7 +637,9 @@ Unable to reconstruct MessageSet (currently with 8 message(s)) with msgid range 
 last message added has msgid 867: unable to guarantee consistency
 ```
 
-This is caused by a bug in `librdkafka`'s idempotent producer message set reconstruction logic that surfaces when a batch is retried and cannot be rebuilt identically. At the moment, this has only been observed on **Amazon MSK** (particularly after upgrading the MSK broker version) and does not appear to affect vanilla Apache Kafka clusters. The error is raised locally by the client, so no inconsistent data is written to Kafka; the affected batch is rejected rather than delivered out of order.
+This is caused by a bug in `librdkafka`'s idempotent producer message set reconstruction logic that surfaces when a batch is retried and cannot be rebuilt identically. At the moment, this has only been observed on **Amazon MSK** (particularly after upgrading the MSK broker version) and does not appear to affect vanilla Apache Kafka clusters. The error is raised locally by the client, so no inconsistent data is written to Kafka.
+
+This error is fatal for the whole producer, not only for the affected batch. By default, every later produce on that producer then fails with a fatal error until you close and recreate the producer. For an idempotent, non-transactional producer, WaterDrop can reload the producer when you set `reload_on_idempotent_fatal_error` to `true` (default `false`). Transactional producers reload on this error by default (`reload_on_transaction_fatal_error`). See [Idempotent Producer Fatal Error Recovery](WaterDrop-Error-Handling#idempotent-producer-fatal-error-recovery) for the related settings and the risk of message loss during a reload.
 
 Until a fix is available, you can mitigate the issue by limiting the number of in-flight requests per connection to `1`:
 
