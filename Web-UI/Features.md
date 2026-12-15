@@ -248,6 +248,8 @@ An empty listing shows `No ACLs to show: the cluster has none, does not enforce 
 
 Some rules use a resource type or operation that cannot be decoded, such as a delegation-token rule or a token-related operation. When such a rule is present, the Web UI cannot list the rules. It shows `The ACL rules of this cluster cannot be listed.` with the reason instead of the table.
 
+In Pro, the Distribution view shows how partitions are spread across brokers: a chart of leader partitions per broker, plus each broker's leader, follower and replica counts, their shares, and out-of-sync replicas. Brokers that carry noticeably more or less than their share are flagged, which helps you spot an unbalanced cluster before it becomes a hot spot. You can open the view for a single broker to see its partitions.
+
 ## Status
 
 The Karafka Web UI status page allows you to check and troubleshoot the state of your Karafka Web UI integration with your application.
