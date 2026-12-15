@@ -26,7 +26,7 @@
 1. [What is the optimal strategy for scaling in Karafka to handle high consumer lag?](#what-is-the-optimal-strategy-for-scaling-in-karafka-to-handle-high-consumer-lag)
 1. [How does Karafka behave under heavy lag, and what should be considered in configuration?](#how-does-karafka-behave-under-heavy-lag-and-what-should-be-considered-in-configuration)
 1. [Why don't my autoscaled consumers rebalance partitions when scaling up with multiplexing enabled?](#why-dont-my-autoscaled-consumers-rebalance-partitions-when-scaling-up-with-multiplexing-enabled)
-1. [Should I use SolidQueue with Active Job alongside Karafka, or can Karafka handle all job-related tasks?](#should-i-use-solidqueue-with-active-job-alongside-karafka-or-can-karafka-handle-all-job-related-tasks)
+1. [Should I use Solid Queue with Active Job alongside Karafka, or can Karafka handle all job-related tasks?](#should-i-use-solid-queue-with-active-job-alongside-karafka-or-can-karafka-handle-all-job-related-tasks)
 
 ## Why is Karafka not doing work in parallel when I started two processes?
 
@@ -288,13 +288,13 @@ Set your multiplexing `max` to be less than your partition count, allowing room 
 
 If you need both high multiplexing and multiple processes, consider increasing your topic's partition count.
 
-## Should I use SolidQueue with Active Job alongside Karafka, or can Karafka handle all job-related tasks?
+## Should I use Solid Queue with Active Job alongside Karafka, or can Karafka handle all job-related tasks?
 
-If your current setup is working without bottlenecks, running a dual infrastructure (SolidQueue + Karafka) adds operational complexity with limited benefit. Maintaining two separate job processing systems means two sets of monitoring, deployment concerns, and failure modes.
+If your current setup is working without bottlenecks, running a dual infrastructure (Solid Queue + Karafka) adds operational complexity with limited benefit. Maintaining two separate job processing systems means two sets of monitoring, deployment concerns, and failure modes.
 
 However, there are practical reasons why some teams keep a traditional job queue alongside Karafka:
 
-**Kafka's scaling model differs from traditional job queues.** In standard Kafka consumption, parallelism is bounded by the number of topic partitions. Each partition can only be consumed by one consumer within a consumer group at a time. This means you cannot simply spin up more workers to process a backlog faster the way you would with SolidQueue or Sidekiq. You must plan your partition count in advance to match your expected parallelism needs.
+**Kafka's scaling model differs from traditional job queues.** In standard Kafka consumption, parallelism is bounded by the number of topic partitions. Each partition can only be consumed by one consumer within a consumer group at a time. This means you cannot simply spin up more workers to process a backlog faster the way you would with Solid Queue or Sidekiq. You must plan your partition count in advance to match your expected parallelism needs.
 
 Karafka provides several mechanisms to work within and extend these constraints:
 
