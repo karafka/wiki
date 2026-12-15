@@ -4,7 +4,7 @@ Apache Kafka is a distributed event streaming platform built around a simple ide
 
 ## The Core Difference: A Log, Not a Queue
 
-Traditional message queues - including Sidekiq backed by Redis, RabbitMQ, and SolidQueue - are built around the concept of work delivery: a job goes in, a worker picks it up, and the queue forgets it ever existed. This model is excellent for background tasks that fit neatly into a command pattern ("send this email," "resize this image").
+Traditional message queues - including Sidekiq backed by Redis, RabbitMQ, and Solid Queue - are built around the concept of work delivery: a job goes in, a worker picks it up, and the queue forgets it ever existed. This model is excellent for background tasks that fit neatly into a command pattern ("send this email," "resize this image").
 
 Kafka is built around a different abstraction: the **event log**. When something happens in your system, you append a record describing what happened. That record stays in Kafka. Every consumer who is interested in that event reads it on their own schedule, at their own pace, from their own position in the log. Kafka does not care how many consumers you have or whether they are keeping up.
 
