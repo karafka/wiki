@@ -14,14 +14,14 @@ This is not just an implementation detail. It fundamentally changes what you can
 
 Rails applications are naturally shaped around the request-response cycle. A user submits a form, a controller runs, and a response goes back. This works well until systems grow large enough that different parts of the application need to react to the same events, or until processing volumes exceed what a single synchronous stack can handle.
 
-Kafka breaks the request-response constraint without requiring you to rewrite your application. Your Rails controllers continue handling HTTP traffic. Alongside them, you produce events to Kafka topics. Every other service - internal or external, Ruby or not - consumes those events independently. You achieve loose coupling without sacrificing consistency.
+Kafka breaks the request-response constraint without requiring you to rewrite your application. Your Rails controllers continue handling HTTP traffic. Alongside them, you produce messages to Kafka topics. Every other service - internal or external, Ruby or not - consumes those messages independently. You achieve loose coupling without sacrificing consistency.
 
 The practical consequences are significant:
 
-- **New consumers cost nothing to add.** A new service that needs to react to `order.placed` events subscribes to the topic. The producing side changes nothing. There is no tight coupling between producers and consumers.
+- **New consumers cost nothing to add.** A new service that needs to react to `order.placed` messages subscribes to the topic. The producing side changes nothing. There is no tight coupling between producers and consumers.
 - **Replay is possible.** If you ship a bug in a consumer, fix it, reset the consumer offset, and reprocess from the point of failure. With Sidekiq, those jobs are gone.
 - **Multiple independent consumers read the same data.** Your analytics pipeline, your notification service, and your data warehouse can all read the same `user.signup` topic simultaneously without any of them affecting the others.
-- **Cross-service communication becomes a data contract.** Producing a well-defined event is a stable interface that other teams can depend on without coordinating deployments.
+- **Cross-service communication becomes a data contract.** Producing a well-defined message is a stable interface that other teams can depend on without coordinating deployments.
 
 The Ruby and Rails ecosystem has historically lacked good tools for this pattern. Karafka exists to fill that gap.
 
@@ -137,7 +137,7 @@ The most significant long-term benefit of adopting Kafka is not throughput or du
 
 In a tightly coupled Rails monolith or microservices architecture, every component that needs to react to an event must be wired up directly: callbacks, service calls, HTTP requests, Sidekiq jobs triggered from within the same transaction. Adding a new consumer of that event means modifying the producer. Removing one requires coordination. Testing the producer in isolation becomes difficult.
 
-With Kafka, the producer produces an event and stops caring. It has fulfilled its contract. Every consumer subscribes and processes on its own terms. You can add, remove, deploy, or debug any consumer without touching the producer. You can bring up an experimental consumer against the production topic stream with zero risk to the main application.
+With Kafka, the producer produces a message and stops caring. It has fulfilled its contract. Every consumer subscribes and processes on its own terms. You can add, remove, deploy, or debug any consumer without touching the producer. You can bring up an experimental consumer against the production topic stream with zero risk to the main application.
 
 This is the design pattern that makes large systems maintainable.
 
@@ -225,7 +225,7 @@ The question "what would I actually use Kafka for?" comes up frequently. Below a
 
 A Rails marketplace app has a `PlaceOrder` service. Today, placing an order means: decrement inventory, capture the Stripe payment, email the buyer, notify the seller, generate a shipping label, update the search index so the listing shows "sold," push an event to the analytics warehouse, and enqueue a review-request email for 7 days later. All of that lives in one fat service object or a chain of Sidekiq jobs kicked off from a single controller action. Adding a loyalty points feature means editing the checkout code. Removing the review email means coordinating with whoever owns the order flow.
 
-With Kafka, the checkout controller produces a single `order.placed` event and returns a 200:
+With Kafka, the checkout controller produces a single `order.placed` message and returns a 200:
 
 ```ruby
 # app/services/place_order.rb
@@ -324,7 +324,7 @@ An online store processes thousands of orders per hour. Some are fraudulent. The
 
 A patient portal lets doctors view medical records, nurses update medication lists, and patients access their own data. HIPAA requires a complete, tamper-proof audit trail of who accessed what, and when. Traditionally this means careful `after_action` callbacks writing to an audit table, hoping nothing gets missed.
 
-With Kafka, every access event is produced to an audit topic. Kafka's immutable, append-only log is the audit trail - records cannot be silently deleted or modified:
+With Kafka, every access message is produced to an audit topic. Kafka's immutable, append-only log is the audit trail - records cannot be silently deleted or modified:
 
 ```ruby
 class ApplicationController < ActionController::Base
