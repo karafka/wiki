@@ -1,6 +1,6 @@
 # WaterDrop Labeling
 
-When producing messages with WaterDrop, tracking the progress and status of each message is crucial. There are instances where you will need to monitor the delivery handle and report and relate them to the specific message that was dispatched. WaterDrop addresses this need with its labeling capability, allowing you to assign label values to each message during production. These labels act as identifiers, linking the message with its delivery report.
+When producing messages with WaterDrop, you may need to relate a delivery handle or a delivery report to the specific message that was produced. WaterDrop addresses this need with its labeling capability, allowing you to assign label values to each message during production. These labels act as identifiers, linking the message with its delivery report.
 
 ## Importance of Labeling
 
@@ -10,13 +10,13 @@ Labeling is an important feature, and we highly recommend using it for enhanced 
 
 1. **Debugging and Error Handling**: In case of delivery failures or errors, labels help quickly identify the affected messages. Developers can use this information to diagnose issues, understand the context of failures, and implement targeted fixes.
 
-1. **Monitoring and Metrics**: By labeling messages, you can gather detailed metrics about message flow, performance, and delivery success rates. This data is invaluable for maintaining system health and optimizing performance.
+1. **Monitoring and Metrics**: By labeling messages, you can gather detailed metrics about message flow, performance, and delivery success rates. This data helps you maintain system health and optimize performance.
 
 1. **Contextual Information**: Labels can carry contextual information about the message, such as its source, intended destination, priority, or type. This enriches the message data and can inform processing logic or routing decisions downstream.
 
 ## Assigning and Reading Labels
 
-Using labels is quite straightforward; simply include the label: attribute when producing messages.
+Include the `label:` attribute when producing messages.
 
 ```ruby
 handle = producer.produce_async(
@@ -193,7 +193,7 @@ If you also need other label data (for example, to distinguish sync from async a
 
 ## Conclusion
 
-Labeling in WaterDrop is a powerful feature that enhances message tracking, debugging, and monitoring. By effectively using labels, you can better understand your message flow, quickly address issues, and gather valuable insights into your messaging system's performance.
+Labeling in WaterDrop enhances message tracking, debugging, and monitoring. By using labels, you can better understand your message flow, quickly address issues, and gather insights into your messaging system's performance.
 
 ## See Also
 
