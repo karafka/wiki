@@ -18,7 +18,7 @@
   }
 </style>
 
-<table border='1' id="configs-table">
+<table id="configs-table">
 
   <tr>
     <th>Names</th>
