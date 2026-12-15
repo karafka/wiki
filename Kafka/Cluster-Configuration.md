@@ -18,7 +18,7 @@
   }
 </style>
 
-<table border='1' id="configs-table">
+<table id="configs-table">
 
   <tr>
     <th>Names</th>
@@ -78,13 +78,6 @@
 <td>Enable auto creation of topics.</td>
 </tr>
 <tr>
-<td class="nowrap"><code>auto.include.jmx.reporter</code></td>
-<td class="nowrap"><code>true</code></td>
-<td class="middle">&#x2705;</td>
-<td class="middle">&#x274C;</td>
-<td>Enable automatic inclusion of JMX reporter.</td>
-</tr>
-<tr>
 <td class="nowrap"><code>auto.leader.rebalance.enable</code></td>
 <td class="nowrap"><code>true</code></td>
 <td class="middle">&#x2705;</td>
@@ -111,13 +104,6 @@
 <td class="middle">&#x2705;</td>
 <td class="middle">&#x274C;</td>
 <td>Unique ID of the broker.</td>
-</tr>
-<tr>
-<td class="nowrap"><code>broker.id.generation.enable</code></td>
-<td class="nowrap"><code>true</code></td>
-<td class="middle">&#x2705;</td>
-<td class="middle">&#x274C;</td>
-<td>Enable automatic generation of broker IDs.</td>
 </tr>
 <tr>
 <td class="nowrap"><code>broker.rack</code></td>
@@ -169,32 +155,11 @@
 <td>Maximum time to delay re-authentication of connections.</td>
 </tr>
 <tr>
-<td class="nowrap"><code>control.plane.listener.name</code></td>
-<td class="nowrap"><code></code></td>
-<td class="middle">&#x2705;</td>
-<td class="middle">&#x274C;</td>
-<td>Listener name for the control plane.</td>
-</tr>
-<tr>
 <td class="nowrap"><code>controlled.shutdown.enable</code></td>
 <td class="nowrap"><code>true</code></td>
 <td class="middle">&#x2705;</td>
 <td class="middle">&#x274C;</td>
 <td>Enable controlled shutdown of the broker.</td>
-</tr>
-<tr>
-<td class="nowrap"><code>controlled.shutdown.max.retries</code></td>
-<td class="nowrap"><code>3</code></td>
-<td class="middle">&#x2705;</td>
-<td class="middle">&#x274C;</td>
-<td>Maximum number of retries for controlled shutdown.</td>
-</tr>
-<tr>
-<td class="nowrap"><code>controlled.shutdown.retry.backoff.ms</code></td>
-<td class="nowrap"><code>5000</code></td>
-<td class="middle">&#x2705;</td>
-<td class="middle">&#x274C;</td>
-<td>Backoff time between retries during controlled shutdown.</td>
 </tr>
 <tr>
 <td class="nowrap"><code>controller.listener.names</code></td>
@@ -302,13 +267,6 @@
 <td>Time in milliseconds for delegation token expiry.</td>
 </tr>
 <tr>
-<td class="nowrap"><code>delegation.token.master.key</code></td>
-<td class="nowrap"><code></code></td>
-<td class="middle">&#x2705;</td>
-<td class="middle">&#x2705;</td>
-<td>Master key for signing delegation tokens.</td>
-</tr>
-<tr>
 <td class="nowrap"><code>delegation.token.max.lifetime.ms</code></td>
 <td class="nowrap"><code>604800000</code></td>
 <td class="middle">&#x2705;</td>
@@ -400,13 +358,6 @@
 <td>Listener name for inter-broker communication.</td>
 </tr>
 <tr>
-<td class="nowrap"><code>inter.broker.protocol.version</code></td>
-<td class="nowrap"><code>3.6-IV2</code></td>
-<td class="middle">&#x2705;</td>
-<td class="middle">&#x274C;</td>
-<td>Protocol version for inter-broker communication.</td>
-</tr>
-<tr>
 <td class="nowrap"><code>kafka.metrics.polling.interval.secs</code></td>
 <td class="nowrap"><code>10</code></td>
 <td class="middle">&#x2705;</td>
@@ -426,13 +377,6 @@
 <td class="middle">&#x2705;</td>
 <td class="middle">&#x274C;</td>
 <td>Interval in seconds to check for leader imbalance.</td>
-</tr>
-<tr>
-<td class="nowrap"><code>leader.imbalance.per.broker.percentage</code></td>
-<td class="nowrap"><code>10</code></td>
-<td class="middle">&#x2705;</td>
-<td class="middle">&#x274C;</td>
-<td>Percentage of imbalance tolerated per broker.</td>
 </tr>
 <tr>
 <td class="nowrap"><code>listener.security.protocol.map</code></td>
@@ -610,20 +554,6 @@
 <td>Local retention time in milliseconds for log.</td>
 </tr>
 <tr>
-<td class="nowrap"><code>log.message.downconversion.enable</code></td>
-<td class="nowrap"><code>true</code></td>
-<td class="middle">&#x274C;</td>
-<td class="middle">&#x274C;</td>
-<td>Enable downconversion of log messages.</td>
-</tr>
-<tr>
-<td class="nowrap"><code>log.message.format.version</code></td>
-<td class="nowrap"><code>3.0-IV1</code></td>
-<td class="middle">&#x2705;</td>
-<td class="middle">&#x274C;</td>
-<td>Format version for log messages.</td>
-</tr>
-<tr>
 <td class="nowrap"><code>log.message.timestamp.after.max.ms</code></td>
 <td class="nowrap"><code>9223372036854775807</code></td>
 <td class="middle">&#x274C;</td>
@@ -636,13 +566,6 @@
 <td class="middle">&#x274C;</td>
 <td class="middle">&#x274C;</td>
 <td>Maximum timestamp before log messages.</td>
-</tr>
-<tr>
-<td class="nowrap"><code>log.message.timestamp.difference.max.ms</code></td>
-<td class="nowrap"><code>9223372036854775807</code></td>
-<td class="middle">&#x274C;</td>
-<td class="middle">&#x274C;</td>
-<td>Maximum timestamp difference for log messages.</td>
 </tr>
 <tr>
 <td class="nowrap"><code>log.message.timestamp.type</code></td>
@@ -925,13 +848,6 @@
 <td>Maximum bytes for offset metadata.</td>
 </tr>
 <tr>
-<td class="nowrap"><code>offsets.commit.required.acks</code></td>
-<td class="nowrap"><code>-1</code></td>
-<td class="middle">&#x2705;</td>
-<td class="middle">&#x274C;</td>
-<td>Required acknowledgments for offset commits.</td>
-</tr>
-<tr>
 <td class="nowrap"><code>offsets.commit.timeout.ms</code></td>
 <td class="nowrap"><code>5000</code></td>
 <td class="middle">&#x2705;</td>
@@ -986,48 +902,6 @@
 <td class="middle">&#x2705;</td>
 <td class="middle">&#x274C;</td>
 <td>Segment size for offsets topic.</td>
-</tr>
-<tr>
-<td class="nowrap"><code>password.encoder.cipher.algorithm</code></td>
-<td class="nowrap"><code>AES/CBC/PKCS5Padding</code></td>
-<td class="middle">&#x2705;</td>
-<td class="middle">&#x274C;</td>
-<td>Cipher algorithm for password encoder.</td>
-</tr>
-<tr>
-<td class="nowrap"><code>password.encoder.iterations</code></td>
-<td class="nowrap"><code>4096</code></td>
-<td class="middle">&#x2705;</td>
-<td class="middle">&#x274C;</td>
-<td>Iterations for password encoder.</td>
-</tr>
-<tr>
-<td class="nowrap"><code>password.encoder.key.length</code></td>
-<td class="nowrap"><code>128</code></td>
-<td class="middle">&#x2705;</td>
-<td class="middle">&#x274C;</td>
-<td>Key length for password encoder.</td>
-</tr>
-<tr>
-<td class="nowrap"><code>password.encoder.keyfactory.algorithm</code></td>
-<td class="nowrap"><code></code></td>
-<td class="middle">&#x2705;</td>
-<td class="middle">&#x274C;</td>
-<td>Key factory algorithm for password encoder.</td>
-</tr>
-<tr>
-<td class="nowrap"><code>password.encoder.old.secret</code></td>
-<td class="nowrap"><code></code></td>
-<td class="middle">&#x2705;</td>
-<td class="middle">&#x2705;</td>
-<td>Old secret for password encoder.</td>
-</tr>
-<tr>
-<td class="nowrap"><code>password.encoder.secret</code></td>
-<td class="nowrap"><code></code></td>
-<td class="middle">&#x2705;</td>
-<td class="middle">&#x2705;</td>
-<td>Secret for password encoder.</td>
 </tr>
 <tr>
 <td class="nowrap"><code>principal.builder.class</code></td>
@@ -1266,13 +1140,6 @@
 <td class="middle">&#x2705;</td>
 <td class="middle">&#x274C;</td>
 <td>Timeout for requests.</td>
-</tr>
-<tr>
-<td class="nowrap"><code>reserved.broker.max.id</code></td>
-<td class="nowrap"><code>1000</code></td>
-<td class="middle">&#x2705;</td>
-<td class="middle">&#x274C;</td>
-<td>Maximum reserved broker ID.</td>
 </tr>
 <tr>
 <td class="nowrap"><code>sasl.client.callback.handler.class</code></td>

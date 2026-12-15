@@ -18,7 +18,7 @@
   }
 </style>
 
-<table border='1' id="configs-table">
+<table id="configs-table">
 
   <tr>
     <th>Names</th>
@@ -129,22 +129,6 @@
 <td>The largest record batch size allowed by Kafka. Records larger than this will be rejected.</td>
 </tr>
 <tr>
-<td class="nowrap"><code>log.message.downconversion.enable</code><br/>
-<code>message.downconversion.enable</code></td>
-<td class="nowrap"><code>true</code></td>
-<td class="middle">&#x274C;</td>
-<td class="middle">&#x274C;</td>
-<td>Enables or disables the automatic down-conversion of messages to older message formats for consumers with older clients.</td>
-</tr>
-<tr>
-<td class="nowrap"><code>log.message.format.version</code><br/>
-<code>message.format.version</code></td>
-<td class="nowrap"><code>3.0-IV1</code></td>
-<td class="middle">&#x274C;</td>
-<td class="middle">&#x274C;</td>
-<td>The message format version used for the topic.</td>
-</tr>
-<tr>
 <td class="nowrap"><code>log.message.timestamp.after.max.ms</code><br/>
 <code>message.timestamp.after.max.ms</code></td>
 <td class="nowrap"><code>9223372036854775807</code></td>
@@ -159,14 +143,6 @@
 <td class="middle">&#x274C;</td>
 <td class="middle">&#x274C;</td>
 <td>The maximum difference allowed between the timestamp of a message and the current time before the message is rejected.</td>
-</tr>
-<tr>
-<td class="nowrap"><code>log.message.timestamp.difference.max.ms</code><br/>
-<code>message.timestamp.difference.max.ms</code></td>
-<td class="nowrap"><code>9223372036854775807</code></td>
-<td class="middle">&#x274C;</td>
-<td class="middle">&#x274C;</td>
-<td>The maximum difference allowed between the timestamp of a message as set by the producer and the log append time.</td>
 </tr>
 <tr>
 <td class="nowrap"><code>log.message.timestamp.type</code><br/>
