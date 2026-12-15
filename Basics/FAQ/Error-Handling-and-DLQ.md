@@ -1,8 +1,8 @@
 1. [Can I skip messages on errors?](#can-i-skip-messages-on-errors)
 1. [Why do DLQ messages in my system keep disappearing?](#why-do-dlq-messages-in-my-system-keep-disappearing)
 1. [Why, when DLQ is used with `max_retries` set to `0`, Karafka also applies a back-off?](#why-when-dlq-is-used-with-max_retries-set-to-0-karafka-also-applies-a-back-off)
-1. [Can extra information be added to the messages dispatched to the DLQ?](#can-extra-information-be-added-to-the-messages-dispatched-to-the-dlq)
-1. [What will happen when a message is dispatched to a dead letter queue topic that does not exist?](#what-will-happen-when-a-message-is-dispatched-to-a-dead-letter-queue-topic-that-does-not-exist)
+1. [Can extra information be added to the messages produced to the DLQ?](#can-extra-information-be-added-to-the-messages-produced-to-the-dlq)
+1. [What will happen when a message is produced to a dead letter queue topic that does not exist?](#what-will-happen-when-a-message-is-produced-to-a-dead-letter-queue-topic-that-does-not-exist)
 1. [How can I make Karafka not retry processing, and what are the implications?](#how-can-i-make-karafka-not-retry-processing-and-what-are-the-implications)
 1. [What happens if an error occurs while consuming a message in Karafka? Will the message be marked as not consumed and automatically retried?](#what-happens-if-an-error-occurs-while-consuming-a-message-in-karafka-will-the-message-be-marked-as-not-consumed-and-automatically-retried)
 1. [Why do I see hundreds of repeat exceptions with exponential backoff enabled?](#why-do-i-see-hundreds-of-repeat-exceptions-with-exponential-backoff-enabled)
@@ -41,13 +41,13 @@ For instance, if the error were due to a sudden spike in CPU usage, the back-off
 
 Without the back-off mechanism, even if retries are not requested, Karafka would move on to the next message immediately after an error. If errors are frequent, this could lead to the system getting into a state where it is constantly encountering errors and never getting a chance to recover. This, in turn, could lead to an overload of the system, causing degraded performance or even a complete system crash.
 
-## Can extra information be added to the messages dispatched to the DLQ?
+## Can extra information be added to the messages produced to the DLQ?
 
-**Yes**. Karafka Enhanced DLQ provides the ability to add custom details to any message dispatched to the DLQ. You can read about this feature [here](Pro-Consumer-Groups-Enhanced-Dead-Letter-Queue#adding-custom-details-to-the-dlq-message).
+**Yes**. Karafka Enhanced DLQ provides the ability to add custom details to any message produced to the DLQ. You can read about this feature [here](Pro-Consumer-Groups-Enhanced-Dead-Letter-Queue#adding-custom-details-to-the-dlq-message).
 
-## What will happen when a message is dispatched to a dead letter queue topic that does not exist?
+## What will happen when a message is produced to a dead letter queue topic that does not exist?
 
-When a message is dispatched to a [dead letter queue](Consumer-Groups-Dead-Letter-Queue) (DLQ) topic that does not exist in Apache Kafka, the behavior largely depends on the `auto.create.topics.enable` Kafka configuration setting and the permissions of the Kafka broker. If `auto.create.topics.enable` is `true`, Kafka will automatically create the non-existent DLQ topic with one partition using the broker's default configurations, and the message will then be stored in the new topic.
+When a message is produced to a [dead letter queue](Consumer-Groups-Dead-Letter-Queue) (DLQ) topic that does not exist in Apache Kafka, the behavior largely depends on the `auto.create.topics.enable` Kafka configuration setting and the permissions of the Kafka broker. If `auto.create.topics.enable` is `true`, Kafka will automatically create the non-existent DLQ topic with one partition using the broker's default configurations, and the message will then be stored in the new topic.
 
 On the other hand, if `auto.create.topics.enable` is set to `false`, Kafka will not auto-create the topic, and instead, an error will be raised when trying to produce to the non-existent DLQ topic. This error could be a topic authorization exception if the client does not have permission to create topics or `unknown_topic_or_part` if the topic does not exist and auto-creation is disabled.
 
