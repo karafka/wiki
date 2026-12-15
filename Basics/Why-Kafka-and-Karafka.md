@@ -324,7 +324,7 @@ An online store processes thousands of orders per hour. Some are fraudulent. The
 
 A patient portal lets doctors view medical records, nurses update medication lists, and patients access their own data. HIPAA requires a complete, tamper-proof audit trail of who accessed what, and when. Traditionally this means careful `after_action` callbacks writing to an audit table, hoping nothing gets missed.
 
-With Kafka, every access message is produced to an audit topic. Kafka's immutable, append-only log is the audit trail - records cannot be silently deleted or modified:
+With Kafka, every access message is produced to an audit topic. Kafka's append-only log is the audit trail - messages are removed only by retention or an explicit admin action:
 
 ```ruby
 class ApplicationController < ActionController::Base
