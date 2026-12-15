@@ -238,6 +238,16 @@ The Cluster dashboard view displays information about the status of the Kafka cl
   <img src="https://karafka.io/assets/misc/printscreens/web-ui/pro-cluster-broker.png" alt="karafka web broker details view" />
 </p>
 
+!!! info "Cluster ACLs in Karafka Pro"
+
+    [Karafka Pro](https://karafka.io/#become-pro) adds an ACLs tab to the Cluster view that lists the ACL rules of the cluster.
+
+The ACLs tab is read-only. It lists each rule with its `Resource`, `Name`, `Pattern`, `Principal`, `Host`, `Operation`, and `Permission`, and supports filtering, sorting, and pagination. To create or delete ACL rules, use the [Admin ACLs API](Infrastructure-Admin-Acls-API).
+
+An empty listing shows `No ACLs to show: the cluster has none, does not enforce authorization, or the Web UI user cannot describe ACLs.` The Web UI cannot tell these three cases apart.
+
+Some rules use a resource type or operation that cannot be decoded, such as a delegation-token rule or a token-related operation. When such a rule is present, the Web UI cannot list the rules. It shows `The ACL rules of this cluster cannot be listed.` with the reason instead of the table.
+
 ## Status
 
 The Karafka Web UI status page allows you to check and troubleshoot the state of your Karafka Web UI integration with your application.
