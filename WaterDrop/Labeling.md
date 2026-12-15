@@ -4,9 +4,9 @@ When producing messages with WaterDrop, you may need to relate a delivery handle
 
 ## Importance of Labeling
 
-Labeling is an important feature, and we highly recommend using it for enhanced message tracking and management. It provides the following benefits:
+Labeling gives you message tracking and management. It provides the following benefits:
 
-1. **Traceability**: Labels provide a straightforward way to trace a message from the point it is produced until it is successfully consumed. This is particularly useful in complex systems where messages pass through various stages and services.
+1. **Traceability**: Labels let you trace a message from the point it is produced until it is successfully consumed. This is particularly useful in complex systems where messages pass through various stages and services.
 
 1. **Debugging and Error Handling**: In case of delivery failures or errors, labels help quickly identify the affected messages. Developers can use this information to diagnose issues, understand the context of failures, and implement targeted fixes.
 
