@@ -4,15 +4,15 @@ When producing messages with WaterDrop, you may need to relate a delivery handle
 
 ## Importance of Labeling
 
-Labeling gives you message tracking and management. It provides the following benefits:
+A label is a value you attach when producing a message. WaterDrop returns it on the delivery handle, on the delivery report, and in the `message.acknowledged`, `error.occurred`, and `message.purged` events. Labels provide the following benefits:
 
-1. **Traceability**: Labels let you trace a message from the point it is produced until it is successfully consumed. This is particularly useful in complex systems where messages pass through various stages and services.
+1. **Traceability**: A label links a produced message to its delivery handle and its delivery report. This lets you match each delivery result, a broker acknowledgment or a delivery error, back to the message that produced it.
 
 1. **Debugging and Error Handling**: In case of delivery failures or errors, labels help quickly identify the affected messages. Developers can use this information to diagnose issues, understand the context of failures, and implement targeted fixes.
 
 1. **Monitoring and Metrics**: By labeling messages, you can gather detailed metrics about message flow, performance, and delivery success rates. This data helps you maintain system health and optimize performance.
 
-1. **Contextual Information**: Labels can carry contextual information about the message, such as its source, intended destination, priority, or type. This enriches the message data and can inform processing logic or routing decisions downstream.
+1. **Contextual Information**: A label can carry context about the message, such as its source, intended destination, priority, or type. The label stays in the producer process, so this context supports how you handle the delivery result.
 
 ## Assigning and Reading Labels
 
