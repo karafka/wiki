@@ -64,6 +64,17 @@ Every message is more than just its content. With the Karafka Data Explorer, you
   <img src="https://karafka.io/assets/misc/printscreens/web-ui/pro-explorer3.png" alt="Karafka Web UI detailed message view"/>
 </p>
 
+### Message Export
+
+You can download the deserialized payload of a message as a JSON file with the "Export as JSON" action on the message view. A [messages policy](Pro-Web-UI-Policies#messages-policies) can deny this export with `#export?`. The default policy denies it when the message has the `encryption` header, because the Web UI hides encrypted payloads.
+
+A custom deserializer can return values that JSON has no native form for. The export converts such values the same way with and without Rails:
+
+- A `Time`, `DateTime`, or `ActiveSupport::TimeWithZone` value becomes an ISO 8601 string with milliseconds, for example `"1970-01-01T00:00:00.000Z"`.
+- `NaN`, `Infinity`, and `-Infinity` become `null`.
+
+A payload that cannot be converted to JSON gives a `404` page.
+
 ### Message Republishing
 
 You can republish a message to a topic and partition you select, including a topic or partition different from the source, unless a custom [messages policy](Pro-Web-UI-Policies#messages-policies) denies it with `#republish?`. The copy carries the raw payload, key, and headers of the source message: the original bytes, not values decoded by a custom deserializer. The republish form has an "Add source tracking headers" checkbox, selected by default, that also adds the `source_topic`, `source_partition`, and `source_offset` headers to the copy.
