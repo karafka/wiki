@@ -359,6 +359,8 @@ By implementing these practices, you ensure that the authentication process for 
 
 When deploying Karafka Web UI in a Kafka cluster with explicit ACLs (Access Control Lists), you need to grant permissions for both the required **topics** and **consumer groups**.
 
+The ACLs tab in the Cluster view (Pro) lists ACL rules only when the Web UI user has permission to describe ACLs. In Kafka, this permission is the `Describe` operation on the `Cluster` resource. Without it, the tab shows an empty list, not an error.
+
 ### Required Topics
 
 The following topics need appropriate ACL permissions (typically `Allow: ALL` or at minimum `Read`, `Write`, and `Describe`):
