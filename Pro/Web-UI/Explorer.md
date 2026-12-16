@@ -1,4 +1,4 @@
-Karafka Data Explorer is an essential tool for users seeking to navigate and comprehend the data produced to Kafka. Offering an intuitive interface and a deep understanding of the routing table, the explorer ensures that users can access deserialized data effortlessly for viewing.
+Karafka Data Explorer lets you view the data produced to Kafka. The Explorer understands the routing table and can deserialize data before display.
 
 Below you can find the primary features of the Karafka Data Explorer.
 
@@ -34,7 +34,7 @@ However, in most other scenarios, there is a substantial amount of data. The Per
 
 ### Per Partition View with Offset-Based Pagination
 
-Dive deeper into each partition and scroll through the data using offset-based pagination. This offers a granular view, ensuring detailed exploration of data within partitions.
+Dive deeper into each partition and scroll through the data using offset-based pagination. This offers a granular view of data within partitions.
 
 <p align="center">
   <img src="https://karafka.io/assets/misc/printscreens/web-ui/pro-explorer-partition.png" alt="Karafka Web UI per partition view"/>
@@ -58,7 +58,7 @@ Stay updated with the latest information. The Explorer can display the most rece
 
 ### Detailed Message View
 
-Every message is more than just its content. With the Karafka Data Explorer, you can access the complete details of any message. This includes its payload, headers, and associated metadata, ensuring a comprehensive understanding of the data.
+Every message is more than just its content. With the Karafka Data Explorer, you can access the complete details of any message. This includes its payload, headers, and associated metadata.
 
 <p align="center">
   <img src="https://karafka.io/assets/misc/printscreens/web-ui/pro-explorer3.png" alt="Karafka Web UI detailed message view"/>
