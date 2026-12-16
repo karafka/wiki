@@ -253,7 +253,7 @@ If you have the `auto.create.topics.enable` set to `false` or problems running t
 
 ## External Shell/OS Required Commands
 
-Karafka Web UI has reduced dependencies on external operating system commands. Only macOS (Darwin) environments require specific shell commands, while Linux systems no longer have these dependencies.
+Karafka Web UI requires external operating system commands only on macOS (Darwin). Linux systems require none.
 
 ### macOS-Only Required Commands
 
@@ -497,7 +497,7 @@ However, it is important to note that as the number of instances increases, the 
 
 When upgrading Karafka Web UI, particularly to versions with breaking changes, as noted in the changelogs, it is crucial to understand the implications for the rolling upgrades. Specifically, performing rolling upgrades under such circumstances can lead to schematic mismatches, which might introduce unintended behaviors.
 
-Starting from version `0.7.0`, the Karafka Web UI introduces enhanced schema detection capabilities. If an older consumer responsible for materializing the Web UI results encounters an unsupported newer schema, it will detect this incompatibility. Upon detection, the consumer will emit an error and start a backoff procedure, ensuring the system's stability and predictability.
+If an older consumer responsible for materializing the Web UI results encounters an unsupported newer schema, it detects this incompatibility. Upon detection, the consumer emits an error and starts a backoff procedure, ensuring the system's stability and predictability.
 
 Furthermore, if Karafka Web UI detects older schema reports during its operation, it will migrate them in-place to the current schema and keep their state tracked, so the status page can still show basic upgrade reporting details. However, this behavior is exclusive to short-lived per-process reports and only occurs in the context of upgrades introducing breaking changes to the schema. Importantly, error reports will **always** be processed and are **never** skipped, regardless of their schema version.
 
