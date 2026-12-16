@@ -1,18 +1,18 @@
 # Why Kafka and Karafka
 
-Apache Kafka is a distributed event streaming platform built around a simple idea: instead of moving messages between services and deleting them after delivery, you write every event to an append-only, replicated log and let any number of consumers read from it independently. This single design decision changes what distributed systems can do, how they fail, and how they scale. This page explains why teams choose Kafka over simpler alternatives and how Karafka makes Kafka a first-class citizen in the Ruby and Rails world.
+Apache Kafka is a distributed event streaming platform built around a simple idea. Instead of moving messages between services and deleting them after delivery, you write every message to an append-only, replicated log. Any number of consumers can then read from it independently. This single design decision changes what distributed systems can do, how they fail, and how they scale. This page explains why teams choose Kafka over simpler alternatives and how Karafka makes Kafka a first-class citizen in the Ruby and Rails world.
 
 ## The Core Difference: A Log, Not a Queue
 
 Traditional message queues - including Sidekiq backed by Redis, RabbitMQ, and Solid Queue - are built around the concept of work delivery: a job goes in, a worker picks it up, and the queue forgets it ever existed. This model is excellent for background tasks that fit neatly into a command pattern ("send this email," "resize this image").
 
-Kafka is built around a different abstraction: the **event log**. When something happens in your system, you append a record describing what happened. That record stays in Kafka. Every consumer who is interested in that event reads it on their own schedule, at their own pace, from their own position in the log. Kafka does not care how many consumers you have or whether they are keeping up.
+Kafka is built around a different abstraction: the **event log**. When something happens in your system, you append a message describing what happened. That message stays in Kafka. Every consumer who is interested in that message reads it on their own schedule, at their own pace, from their own position in the log. Kafka does not care how many consumers you have or whether they are keeping up.
 
 This is not just an implementation detail. It fundamentally changes what you can build.
 
 ## What This Unlocks for Ruby and Rails Applications
 
-Rails applications are naturally shaped around the request-response cycle. A user submits a form, a controller runs, and a response goes back. This works well until systems grow large enough that different parts of the application need to react to the same events, or until processing volumes exceed what a single synchronous stack can handle.
+Rails applications are naturally shaped around the request-response cycle. A user submits a form, a controller runs, and a response goes back. This works well until systems grow large enough that different parts of the application need to react to the same messages. It also stops working well once processing volumes exceed what a single synchronous stack can handle.
 
 Kafka breaks the request-response constraint without requiring you to rewrite your application. Your Rails controllers continue handling HTTP traffic. Alongside them, you produce messages to Kafka topics. Every other service - internal or external, Ruby or not - consumes those messages independently. You achieve loose coupling without sacrificing consistency.
 
@@ -127,7 +127,7 @@ Crucially, different consumer groups are completely independent. Your analytics 
 
 Within a partition, Kafka guarantees that messages arrive in exactly the order they were produced. Messages with the same key are always routed to the same partition. This gives you per-entity ordering without giving up parallelism.
 
-If you need to ensure all events for a given user, order, or account are processed in sequence, use that entity's ID as the message key. Kafka handles the rest.
+To ensure all messages for a given user, order, or account are processed in sequence, use that entity's ID as the message key. Kafka handles the rest.
 
 This is a meaningful advantage over typical queueing systems, which offer no ordering guarantee, and over SQS Standard, which explicitly does not guarantee ordering.
 
@@ -135,7 +135,7 @@ This is a meaningful advantage over typical queueing systems, which offer no ord
 
 The most significant long-term benefit of adopting Kafka is not throughput or durability. It is **decoupling**.
 
-In a tightly coupled Rails monolith or microservices architecture, every component that needs to react to an event must be wired up directly: callbacks, service calls, HTTP requests, Sidekiq jobs triggered from within the same transaction. Adding a new consumer of that event means modifying the producer. Removing one requires coordination. Testing the producer in isolation becomes difficult.
+In a tightly coupled Rails monolith or microservices architecture, every component that needs to react to a message must be wired up directly. The wiring is callbacks, service calls, HTTP requests, or Sidekiq jobs triggered from within the same transaction. Adding a new consumer of that message means modifying the producer. Removing one requires coordination. Testing the producer in isolation becomes difficult.
 
 With Kafka, the producer produces a message and stops caring. It has fulfilled its contract. Every consumer subscribes and processes on its own terms. You can add, remove, deploy, or debug any consumer without touching the producer. You can bring up an experimental consumer against the production topic stream with zero risk to the main application.
 
@@ -145,10 +145,10 @@ This is the design pattern that makes large systems maintainable.
 
 Kafka tends to be the right choice when:
 
-- You need events consumed by more than one service or component independently
-- You need to replay historical events - for backfills, migrations, audits, or bug recovery
+- You need messages consumed by more than one service or component independently
+- You need to replay historical messages - for backfills, migrations, audits, or bug recovery
 - You are building across multiple services in different languages
-- You need strict per-entity event ordering
+- You need strict per-entity message ordering
 - You are implementing event sourcing or CQRS patterns
 - You want to decouple producers and consumers so they can be deployed and scaled independently
 
@@ -162,7 +162,7 @@ Consider staying with simpler alternatives when:
 
 - You are processing simple, self-contained background jobs with no replay or fan-out requirements
 - Your volumes are low (thousands of messages per day, not per second)
-- You have no need for multiple independent consumers of the same events
+- You have no need for multiple independent consumers of the same messages
 
 !!! tip "Start with managed Kafka"
     If Kafka is the right fit but operational complexity is a concern, consider starting with a managed service such as Confluent Cloud or Amazon MSK. You get the full Kafka API with significantly reduced operational burden. Karafka works with all of them.
@@ -290,7 +290,7 @@ class StripeWebhooksController < ApplicationController
 end
 ```
 
-The controller responds in under a millisecond. A Karafka consumer processes webhook events at its own pace, idempotently updating subscription records. A second consumer handles dunning emails. A third feeds the finance team's reconciliation dashboard. During a billing cycle spike, events queue up in Kafka and get processed steadily instead of overwhelming the web tier.
+The controller responds in under a millisecond. A Karafka consumer processes webhook events at its own pace, idempotently updating subscription records. A second consumer handles dunning emails. A third feeds the finance team's reconciliation dashboard. During a billing cycle spike, messages queue up in Kafka and get processed steadily instead of overwhelming the web tier.
 
 ### User Profile Updates That Must Happen in Order
 
@@ -314,7 +314,7 @@ Karafka's [Active Job](Consumer-Groups-Active-Job) adapter lets you keep the sta
 
 An online store processes thousands of orders per hour. Some are fraudulent. The team wants a short window - say 5 minutes - between when an order is placed and when fulfillment begins, so the fraud detection model can score it. If the order is flagged, it gets moved to a review queue. If the customer cancels within the window, the cancellation is free.
 
-[Delayed Topics](Pro-Consumer-Groups-Delayed-Topics) handle this naturally: order events are delayed by 5 minutes before the fulfillment consumer sees them. During that window, a separate fraud-scoring consumer evaluates each order in real time. Flagged orders are moved to a [Dead Letter Queue](Consumer-Groups-Dead-Letter-Queue) for human review. Clean orders proceed to fulfillment after the delay.
+[Delayed Topics](Pro-Consumer-Groups-Delayed-Topics) handle this naturally: order messages are delayed by 5 minutes before the fulfillment consumer sees them. During that window, a separate fraud-scoring consumer evaluates each order in real time. Flagged orders are moved to a [Dead Letter Queue](Consumer-Groups-Dead-Letter-Queue) for human review. Clean orders proceed to fulfillment after the delay.
 
 <p align="center">
   <img src="https://karafka.io/assets/misc/charts/delayed_topics/flow.svg" alt="Delayed topics processing flow"/>
@@ -353,7 +353,7 @@ One consumer writes to the compliance database. Another feeds the security team'
 
 ### Product Listing That Must Update Search, Recommendations, and Analytics
 
-A seller on a marketplace publishes a new product listing. The listing needs to appear in Elasticsearch within seconds, the recommendation engine needs to know about it for "similar items" suggestions, the category counts on the browse page need updating, and the analytics warehouse needs the event for seller performance dashboards.
+A seller on a marketplace publishes a new product listing. The listing needs to appear in Elasticsearch within seconds, and the recommendation engine needs to know about it for "similar items" suggestions. The category counts on the browse page need updating, and the analytics warehouse needs the message for seller performance dashboards.
 
 Without Kafka, the `ProductsController#create` action ends up calling four different services inline or enqueuing four tightly-coupled jobs. When the recommendations team wants to add a fifth consumer, they file a ticket with the marketplace team to add another job to the controller.
 
