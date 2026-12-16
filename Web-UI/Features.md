@@ -150,7 +150,7 @@ The Routing UI view allows users to inspect Karafka's routing configuration, inc
 
     The Data Explorer is part of [Karafka Pro](https://karafka.io/#become-pro).
 
-Karafka Data Explorer is an essential tool for users seeking to navigate and comprehend the data produced to Kafka. Offering an intuitive interface and a deep understanding of the routing table, the explorer ensures that users can access deserialized data effortlessly for viewing. You can read more about it [here](Pro-Web-UI#explorer).
+Karafka Data Explorer lets you view the data produced to Kafka. The Explorer understands the routing table and can deserialize data before display. You can read more about it [here](Pro-Web-UI#explorer).
 
 <p align="center">
   <img src="https://karafka.io/assets/misc/printscreens/web-ui/explorer3.png" alt="karafka web explorer view" />
@@ -162,7 +162,7 @@ Karafka Data Explorer is an essential tool for users seeking to navigate and com
 
     The Search feature is part of [Karafka Pro](https://karafka.io/#become-pro).
 
-The Search feature is a tool that enables users to search and filter messages efficiently. This feature allows users to search within one or multiple partitions, start from a specific time or offset, apply custom matchers to payloads, keys, or headers, and use custom deserializers for data.
+The Search feature lets users search and filter messages. This feature allows users to search within one or multiple partitions and start from a specific time or offset. Users can also apply custom matchers to payloads, keys, or headers and use custom deserializers for data.
 
 <p align="center">
   <img src="https://karafka.io/assets/misc/printscreens/web-ui/pro-search1.png" alt="karafka web search view" />
@@ -212,7 +212,7 @@ See [Persistence Status, Latency, and Broker ID](WaterDrop-Usage#persistence-sta
 
     The DLQ dashboard is part of [Karafka Pro](https://karafka.io/#become-pro).
 
-The Dead Letter Queue (DLQ) dashboard allows users to view messages that have failed to be processed and were skipped and moved to the Dead Letter Queue topic with their original details.
+The Dead Letter Queue (DLQ) dashboard allows users to view messages that have failed to be processed. These messages were skipped and moved to the Dead Letter Queue topic with their original details.
 
 <p align="center">
   <img src="https://karafka.io/assets/misc/printscreens/web-ui/dlq1.png" alt="karafka web dlq view" />
@@ -224,7 +224,7 @@ The Dead Letter Queue (DLQ) dashboard allows users to view messages that have fa
 
 ## Cluster
 
-The Cluster dashboard view displays information about the status of the Kafka cluster and the topics list. For each partition, the replication view shows the actual leader, replica, and in-sync (ISR) broker ids as badges, with the leader emphasized and out-of-sync replicas highlighted, rather than just replica/ISR counts.
+The Cluster dashboard view displays information about the status of the Kafka cluster and the topics list. For each partition, the replication view shows the actual leader, replica, and in-sync (ISR) broker ids as badges, rather than just replica/ISR counts. The leader is emphasized and out-of-sync replicas are highlighted.
 
 <p align="center">
   <img src="https://karafka.io/assets/misc/printscreens/web-ui/cluster1.png" alt="karafka web cluster view" />
