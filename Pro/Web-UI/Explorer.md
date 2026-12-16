@@ -16,7 +16,7 @@ Before diving deep into the data, having a bird's eye view of all available topi
 
 ### Per Topic View
 
-This feature provides an overview of the most recent data across all partitions for a specific topic. You do not miss out on the latest insights.
+This feature provides an overview of the most recent data across all partitions for a specific topic.
 
 <p align="center">
   <img src="https://karafka.io/assets/misc/printscreens/web-ui/pro-explorer-topic.png" alt="Karafka Web UI per topic view"/>
@@ -26,9 +26,9 @@ This feature provides an overview of the most recent data across all partitions 
 
 1. **Data Merging from Multiple Partitions**: When using the Per Topic View, the system merges data from several partitions. However, there is a limitation. If the number of partitions exceeds the number of elements displayed on one page, not all data is visible immediately. The Web UI then splits the partitions into groups and shows one group per page. Later pages repeat those groups with older data.
 
-1. **Displaying Sparse Data from Many Partitions**: Another limitation might arise in situations where topics have a small number of messages. A topic can have many partitions (say more than 25) but only a few messages. In that case, the Per Topic View may not show every message. This is due to the merging process, where data from many partitions might overshadow those few messages.
+1. **Displaying Sparse Data from Many Partitions**: Another limitation may arise when a topic has a small number of messages. A topic can have many partitions (more than 25) but only a few messages. In that case, the Per Topic View may not show every message. This is due to the merging process, where data from many partitions might overshadow those few messages.
 
-1. **Low Watermark Offset Viewing**: These limitations mainly apply when observing data close to the low watermark offset. This typically happens when there is not much data present (less than 100 messages). In such cases, the view might provide a partial picture due to the abovementioned constraints.
+1. **Low Watermark Offset Viewing**: These limitations mainly apply when observing data close to the low watermark offset. This typically happens when there is not much data present (less than 100 messages). In such cases, the view might provide a partial picture due to these constraints.
 
 However, in most other scenarios, there is a substantial amount of data. The Per Topic View should then provide a holistic and accurate representation of the most recent data across all partitions.
 
@@ -54,7 +54,7 @@ Need to investigate messages from a specific moment in time? Karafka Web UI prov
 
 ### Real-Time Display of the Recent Message
 
-Stay updated with the latest information. The explorer can display the most recent message from a given topic partition in real time. It also supports an auto-refresh feature, so you always have the current data.
+Stay updated with the latest information. The Explorer can display the most recent message from a given topic partition in real time. It also supports an auto-refresh feature, so you always have the current data.
 
 ### Detailed Message View
 
@@ -87,7 +87,7 @@ The form also has a "Skip payload validation" checkbox, not selected by default.
 
 ### Message Publishing
 
-The Explorer can produce a brand new message to any topic. This is useful for testing consumers, replaying a hand-crafted edge case, or deleting a key from a compacted topic. Open a topic in the Explorer and use the Publish message action.
+The Explorer can produce a new message to any topic. This is useful for testing consumers, replaying a hand-crafted edge case, or deleting a key from a compacted topic. Open a topic in the Explorer and use the Publish message action.
 
 The publish form lets you set:
 
