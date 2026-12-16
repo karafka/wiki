@@ -26,7 +26,7 @@ This feature provides an overview of the most recent data across all partitions 
 
 1. **Data Merging from Multiple Partitions**: When using the Per Topic View, the system merges data from several partitions. However, there is a limitation. If the number of partitions exceeds the number of elements displayed on one page, not all data is visible immediately. The Web UI then splits the partitions into groups and shows one group per page. Later pages repeat those groups with older data.
 
-1. **Displaying Sparse Data from Many Partitions**: Another limitation may arise when a topic has a small number of messages. A topic can have many partitions (more than 25) but only a few messages. In that case, the Per Topic View may not show every message. This is due to the merging process, where data from many partitions might overshadow those few messages.
+1. **Displaying Sparse Data from Many Partitions**: Another limitation may arise when a topic has a small number of messages. A topic can have more partitions than one page covers (25 by default) but only a few messages. In that case, the Per Topic View may not show every message. This is due to the merging process, where data from many partitions might overshadow those few messages.
 
 1. **Low Watermark Offset Viewing**: These limitations mainly apply when observing data close to the low watermark offset. This typically happens when there is not much data present (less than 100 messages). In such cases, the view might provide a partial picture due to these constraints.
 
