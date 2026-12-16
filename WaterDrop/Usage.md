@@ -487,7 +487,7 @@ producer.tombstone_sync(
 
 ## Labeling
 
-Labeling refers to categorizing and tagging messages before sending them to Kafka. This can help instrument and debug messages more quickly. For a comprehensive guide on implementing and using labeling, visit [this](WaterDrop-Labeling) dedicated wiki page.
+Labeling attaches a value to each message you produce. The label stays in the producer process. WaterDrop returns it on the delivery handle and the delivery report, so you can match a delivery result back to its message. This helps you instrument and debug messages more quickly. For a comprehensive guide on implementing and using labeling, visit [this](WaterDrop-Labeling) dedicated wiki page.
 
 ## Error Handling
 
