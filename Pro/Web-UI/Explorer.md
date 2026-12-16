@@ -24,7 +24,7 @@ This feature provides an overview of the most recent data across all partitions 
 
 #### Limitations
 
-1. **Data Merging from Multiple Partitions**: When using the Per Topic View, the system merges data from several partitions. However, there is a limitation. If the number of partitions exceeds the number of elements displayed on one page, not all data is visible immediately. For example, there are 30 partitions, but the page shows data from 25. You see the combined data from those 25 on the first page. The data from the other partitions appears on the subsequent pages (Page 2, Page 3, and so on).
+1. **Data Merging from Multiple Partitions**: When using the Per Topic View, the system merges data from several partitions. However, there is a limitation. If the number of partitions exceeds the number of elements displayed on one page, not all data is visible immediately. The Web UI then splits the partitions into groups and shows one group per page. Later pages repeat those groups with older data.
 
 1. **Displaying Sparse Data from Many Partitions**: Another limitation might arise in situations where topics have a small number of messages. A topic can have many partitions (say more than 25) but only a few messages. In that case, the Per Topic View may not show every message. This is due to the merging process, where data from many partitions might overshadow those few messages.
 
