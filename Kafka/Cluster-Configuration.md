@@ -23,7 +23,7 @@
   <tr>
     <th>Names</th>
     <th>Default Value</th>
-    <th>Read-only</th>
+    <th>Read-Only</th>
     <th>Sensitive</th>
     <th>Description</th>
   </tr>
