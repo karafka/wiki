@@ -167,7 +167,7 @@ Consider staying with simpler alternatives when:
 !!! tip "Start with managed Kafka"
     If Kafka is the right fit but operational complexity is a concern, consider starting with a managed service such as Confluent Cloud or Amazon MSK. You get the full Kafka API with significantly reduced operational burden. Karafka works with all of them.
 
-## Kafka Queues: Queue Semantics Coming to Kafka
+## Kafka Queues: Queue Semantics for Kafka
 
 Kafka has historically required partitioning upfront: you need to know how much parallelism you want and configure partitions accordingly. Consumer groups are limited to one consumer per partition, which can make certain workloads - those that need many workers processing jobs from a single stream - harder to express naturally.
 
@@ -176,7 +176,7 @@ KIP-932 introduces **share groups**, a new consumer model that brings queue-like
 This closes the gap between Kafka and classic message queues for workloads that benefit from it, while keeping all of Kafka's durability, replication, and multi-consumer group capabilities intact.
 
 !!! note "Kafka Queues support in Karafka is under development"
-    Karafka has committed to supporting Kafka Queues (KIP-932 / share groups) once the underlying librdkafka driver implements the protocol. The feature reached production-ready status in Kafka 4.2 (February 2026). librdkafka support is on the near-term roadmap. Karafka will add support as soon as the driver is ready - follow [GitHub issue #2953](https://github.com/karafka/karafka/issues/2953) for updates.
+    Karafka support for Kafka Queues (KIP-932 / share groups) is in progress. The feature is production-ready in Kafka. librdkafka and Karafka-Rdkafka have a preview share consumer that is not production-ready. Follow [GitHub issue #2953](https://github.com/karafka/karafka/issues/2953) for updates.
 
     In the meantime, Karafka Pro's [Virtual Partitions](https://karafka.io/docs/Pro-Consumer-Groups-Virtual-Partitions) and [Parallel Segments](https://karafka.io/docs/Pro-Consumer-Groups-Parallel-Segments) provide high-concurrency processing options for workloads that would benefit from queue-like parallelism.
 
