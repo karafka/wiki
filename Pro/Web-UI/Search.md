@@ -202,6 +202,8 @@ end
   <img src="https://karafka.io/assets/misc/printscreens/web-ui/pro-search3.png" alt="Karafka Web UI search modal with a custom matcher selected"/>
 </p>
 
+The `.name` of each matcher must be a non-empty string, and no two matchers can share a name. If two matchers share a name, `Karafka::Web.setup` raises `Karafka::Errors::InvalidConfigurationError` with the message `all matchers names must be unique`.
+
 The `.active?` method enables or disables matchers for specific topics. This can be useful if certain matchers are only relevant to particular types of data or topics. By default, matchers are always active.
 
 Here is an example of how to implement the `.active?` method to activate a matcher conditionally:
