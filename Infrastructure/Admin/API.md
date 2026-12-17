@@ -163,14 +163,14 @@ Karafka::Admin.create_topic(topic_name, partitions_count, replication_factor)
       <td>When <code>true</code>, the broker only validates the request. It does not create the topic or add the partitions.</td>
     </tr>
     <tr>
-      <td><code>operation_timeout_ms</code></td>
+      <td><code>operation_timeout</code></td>
       <td><code>nil</code></td>
-      <td>How long the broker waits for the operation to complete before it responds. <code>nil</code> uses the librdkafka default.</td>
+      <td>How long, in milliseconds, the broker waits for the operation to complete before it responds. <code>nil</code> uses the librdkafka default.</td>
     </tr>
     <tr>
-      <td><code>request_timeout_ms</code></td>
+      <td><code>request_timeout</code></td>
       <td><code>nil</code></td>
-      <td>Timeout for the whole request: broker lookup, request transmission, the operation time on the broker and the response. <code>nil</code> uses the librdkafka default.</td>
+      <td>Timeout in milliseconds for the whole request: broker lookup, request transmission, the operation time on the broker and the response. <code>nil</code> uses the librdkafka default.</td>
     </tr>
   </tbody>
 </table>
@@ -417,7 +417,7 @@ Karafka::Admin.create_partitions(topic_name, total_partitions)
 
 This method will create all the additional partitions to reach your desired count.
 
-It accepts the same `validate_only`, `operation_timeout_ms` and `request_timeout_ms` options as `#create_topic`. For details, visit the [Creating a Topic](#creating-a-topic) section.
+It accepts the same `validate_only`, `operation_timeout`, and `request_timeout` options as `#create_topic`. For details, visit the [Creating a Topic](#creating-a-topic) section.
 
 Running consumers do not see the new partitions right away. With the default classic protocol, consumers detect new partitions at their next cluster metadata refresh. A rebalance then assigns these partitions to the consumers. The `topic.metadata.refresh.interval.ms` setting controls how often this refresh happens. By default, Karafka sets it to 5 seconds in every environment except `production`. In `production`, the librdkafka default of 5 minutes applies unless you configure it. A lower value makes consumers pick up new partitions faster, at the cost of more metadata requests to the cluster. For more details, see [Adjust Topic Metadata Refresh Interval for Production](Infrastructure-Application-Development-vs-Production#adjust-topic-metadata-refresh-interval-for-production).
 
