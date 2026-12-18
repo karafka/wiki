@@ -331,9 +331,9 @@ enveloped = Karafka::Pro::ScheduledMessages.schedule(
 If you must ensure that particular messages are dispatched in a specific order, you can use the `partition_key` field in the envelope. While the key may still be automatically generated to maintain uniqueness, setting the `partition_key` to a value that matches the underlying message key ensures that:
 
 - All related messages (sharing the same raw message key) are dispatched to the same partition.
-- The order of messages is preserved as per the sequence of their scheduling.
+- The order of messages is preserved as per the sequence of their scheduling when `enable.idempotence` is `true`.
 
-This strategy uses Kafka's partitioning mechanism, providing a predictable processing order. Messages with the same `partition_key` are guaranteed to be sent to the same partition and thus processed in the order they were sent:
+This strategy uses Kafka's partitioning mechanism, providing a predictable processing order. Messages with the same `partition_key` are guaranteed to be sent to the same partition. With `enable.idempotence` set to `true`, they are processed in the order they were sent. Without it, retries may reorder messages. See the [idempotence section](WaterDrop-Configuration#idempotence) in the WaterDrop configuration.
 
 ### Cancelling Scheduled Messages
 

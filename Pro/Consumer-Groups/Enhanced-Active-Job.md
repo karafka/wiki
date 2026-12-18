@@ -232,7 +232,7 @@ class ProcessUserDataJob < ActiveJob::Base
 end
 ```
 
-This configuration ensures that all continuation steps for a given user are processed in order on the same partition, preventing race conditions while allowing parallel processing of different users.
+This configuration ensures that all continuation steps for a given user are processed on the same partition. With `enable.idempotence` set to `true`, they are processed in order, preventing race conditions while allowing parallel processing of different users. Without it, retries may reorder messages.
 
 ### Requirements
 
