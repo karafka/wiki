@@ -6,7 +6,7 @@ Karafka Data Explorer lets you view the data produced to Kafka. The Explorer und
 
 ### Topics List View
 
-This view lists all available topics. You select one to explore.
+This view lists the available topics. You select one to explore.
 
 <p align="center">
   <img src="https://karafka.io/assets/misc/printscreens/web-ui/pro-explorer1.png" alt="Karafka Web UI topics list view"/>
@@ -44,7 +44,7 @@ You can navigate to messages produced at specific times by performing time-based
 
 ### Timestamp-Based Offset Lookups
 
-You can jump directly to messages produced at exact Unix timestamps. Enter the timestamp, and the Explorer navigates to the corresponding offset.
+Enter a Unix timestamp in milliseconds and the Explorer navigates to the first message produced at or after that time. If the timestamp is after the last message, the Explorer shows the latest page.
 
 <p align="center">
   <img src="https://karafka.io/assets/misc/printscreens/web-ui/explorer_timestamp_input.png" alt="Karafka Web UI timestamp-based offset lookup"/>
