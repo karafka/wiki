@@ -31,6 +31,8 @@
 - [Enhancement] Report librdkafka consumer errors for a partition (e.g. a message that cannot be built, `msg_size_too_large`) as `connection.client.poll.error` on `error.occurred`, with `topic`, `partition` and `offset` in the error `details`. Consumption does not change.
 - [Enhancement] Publish failed offset commits (also async ones) on `error.occurred` as `connection.client.commit_offsets.error`, and successful ones as `client.offsets.committed`. Results Karafka handles (`no_offset`, a commit after a lost assignment) are not reported. Requires karafka-rdkafka `>= 0.32.3`.
 - [Enhancement] Speed up `Admin::ConsumerGroups#seek` on topics with many partitions.
+- [Enhancement] Raise `Karafka::Errors::InvalidArgumentError` (a subclass of `InvalidConfigurationError`) for invalid Admin arguments and invalid ActiveJob current attributes, so the error names the bad input instead of the configuration.
+- [Enhancement] [Pro] Raise `Karafka::Errors::InvalidArgumentError` for invalid `Karafka::Pro::Admin::DeadLetterQueues.copy` arguments.
 - [Change] Raise `UnsupportedOptionError` with the Ruby engine name (e.g. `jruby`) when Swarm runs on a Ruby without `Process.fork`, also when `Swarm::Supervisor#run` is called directly, before any work is done.
 - [Change] Require `karafka-rdkafka` `>=` `0.32.3`, needed to publish successful offset commits as `client.offsets.committed`.
 - [Change] Require `karafka-rdkafka` `>=` `0.32.2`: lag and offset reads pass the partition list of `Admin#list_consumer_group_offsets` as the `topic_partition_list:` keyword, required since 0.32.1 (0.32.2 is the same code, released with Sigstore attestations).
@@ -46,6 +48,7 @@
 - [Change] In OSS, start the `NotImplementedError` raised when scheduling a future Active Job by naming Karafka Pro, and, when it is raised while handling an error (e.g. Rails `retry_on` with a wait), name that error too.
 - [Change] Fail setup when the root `max_wait_time` is below 10, the minimum routing already requires, instead of failing later on every topic that inherits it.
 - [Change] Reword contract error messages to the `must ...` wording, with `must be present` for missing keys and `must be true or false` for booleans. Specs that match the exact error text may need updating.
+- [Change] Raise Karafka's own error classes, not `ArgumentError`: unknown Pro `parallel_segments` action, unknown vendor metrics scope, invalid Datadog `distribution_mode`, Pro scheduled messages flushed without a block, invalid internal modes. Rescues of `ArgumentError` must name the new class.
 - [Maintenance] Foundational work for Kafka share groups (KIP-932) is in progress (routing layer, consumer class hierarchy, config seams). Not usable yet - share groups can be described in routing but cannot run.
 - [Maintenance] 2.6.2.alpha1 was published without a Sigstore attestation because signing failed in the release workflow.
 - [Maintenance] Stop the release when gem signing fails, instead of publishing the gem without a Sigstore attestation.
