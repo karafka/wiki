@@ -198,7 +198,7 @@ Together, these three components give you the full Kafka integration surface wit
 
 Karafka is used by thousands of organizations in production - from early-stage startups processing their first event streams to enterprises moving billions of messages a day. That scale of adoption is not just a vanity metric. It is a direct, practical benefit to every user.
 
-Every bug that surfaces in one environment gets fixed for all of them. Every edge case that bites a company running Kafka on degraded infrastructure becomes a hardened code path. Every disaster - lag spikes, rebalance storms, broker failures, poison-pill messages - has been encountered and survived by someone in the community. That history has shaped how Karafka handles the same scenario for you. You inherit years of battle-tested recovery protocols without having to experience the disasters yourself.
+Every bug that surfaces in one environment gets fixed for all of them. Every edge case that bites a company running Kafka on degraded infrastructure becomes a hardened code path. Every disaster that someone in the community has encountered and survived has shaped how Karafka handles the same scenario for you. Examples include lag spikes, rebalance storms, broker failures, and poison-pill messages. You inherit years of battle-tested recovery protocols without having to experience the disasters yourself.
 
 The same applies to capabilities. Features that started as specific production needs - Virtual Partitions, Long-Running Jobs, Parallel Segments, the Enhanced Dead Letter Queue - exist because real teams hit real limits. The solutions were folded back into the framework. When you adopt Karafka, you get the accumulated discoveries of an active ecosystem, not just the code that existed when you first ran `bundle install`.
 
@@ -296,7 +296,7 @@ The controller responds in under a millisecond. A Karafka consumer processes web
 
 A Rails app lets users update their profile: name, email, avatar, notification preferences. Each update is a background job. With Sidekiq, if a user changes their email to `new@example.com` and then changes it again to `final@example.com`, there is no guarantee which job runs first. The user might end up with `new@example.com` because the second job finished before the first.
 
-With Kafka, using the user ID as the message key guarantees every update for user 12345 goes to the same partition. It is then processed in exactly the order it was produced. The first email change processes, then the second. No race conditions, no locks, no retries.
+With Kafka, using the user ID as the message key guarantees every update for user 12345 goes to the same partition. With `enable.idempotence` set to `true`, each is processed in exactly the order you produce it. The first email change processes, then the second. No race conditions, no locks, no retries.
 
 ```ruby
 # The key: parameter ensures all updates for the same user
