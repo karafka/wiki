@@ -8,7 +8,7 @@ No action needs to be taken. Follow the [Active Job setup](Consumer-Groups-Activ
 
 ## Ordered Jobs
 
-The Enhanced Active Job adapter can keep jobs in order. Use a `partitioner` that sends every job of a resource to the same partition. Without [Virtual Partitions](Pro-Consumer-Groups-Virtual-Partitions), these jobs then run one at a time, in the order in which they were enqueued. This is useful when you must apply updates to an object sequentially, without concurrent changes.
+The Enhanced Active Job adapter can keep jobs in order. Use a `partitioner` that sends every job of a resource to the same partition. Without [Virtual Partitions](Pro-Consumer-Groups-Virtual-Partitions), these jobs then run one at a time. With `enable.idempotence` set to `true` on the dispatching producer (by default `Karafka.producer`), they run in the order in which they were enqueued; without it, retries may reorder messages. This is useful when you must apply updates to an object sequentially, without concurrent changes.
 
 You can tell Karafka to which partition send a given job based on the job arguments. For it to work, Karafka provides two `karafka_options` options you can set:
 
@@ -193,7 +193,7 @@ end
 
 ### Partitioning in Continuation Jobs
 
-Pro allows you to combine continuation with partitioning to ensure ordered processing of multi-step jobs for specific resources:
+Pro allows you to combine continuation with partitioning to ensure ordered processing of multi-step jobs for specific resources, with `enable.idempotence` set to `true` on the dispatching producer:
 
 ```ruby
 class ProcessUserDataJob < ActiveJob::Base
@@ -232,7 +232,7 @@ class ProcessUserDataJob < ActiveJob::Base
 end
 ```
 
-This configuration ensures that all continuation steps for a given user are processed on the same partition. With `enable.idempotence` set to `true`, they are processed in order, preventing race conditions while allowing parallel processing of different users. Without it, retries may reorder messages.
+This configuration ensures that all continuation steps for a given user are processed on the same partition. With `enable.idempotence` set to `true` on the dispatching producer (by default `Karafka.producer`), they are processed in order, preventing race conditions while allowing parallel processing of different users. Without it, retries may reorder messages.
 
 ### Requirements
 

@@ -306,7 +306,7 @@ This generated key serves multiple purposes:
 
 - **Management**: Facilitates updating or canceling the scheduled dispatch of the message.
 
-Suppose the original message contains `partition_key` or a direct `partition` reference. In that case, Karafka will also attempt to use any of those values as the envelope `partition_key` to ensure that consecutive messages with the same details are always dispatched to the same partition and later sent to a target topic in order.
+Suppose the original message contains `partition_key` or a direct `partition` reference. In that case, Karafka will also attempt to use any of those values as the envelope `partition_key` to ensure that consecutive messages with the same details are always dispatched to the same partition and, when `enable.idempotence` is `true`, later sent to a target topic in order.
 
 If you prefer to use your key instead of relying on the auto-generated key, you can provide your chosen key directly in the envelope. When you specify your key this way, Karafka will use it without generating a new one. This approach allows you to maintain consistency or alignment with other systems or data structures you might be using:
 
@@ -331,9 +331,9 @@ enveloped = Karafka::Pro::ScheduledMessages.schedule(
 If you must ensure that particular messages are dispatched in a specific order, you can use the `partition_key` field in the envelope. While the key may still be automatically generated to maintain uniqueness, setting the `partition_key` to a value that matches the underlying message key ensures that:
 
 - All related messages (sharing the same raw message key) are dispatched to the same partition.
-- The order of messages is preserved as per the sequence of their scheduling when `enable.idempotence` is `true`.
+- Messages are dispatched by their scheduled time, and messages due at the same time in the order their schedules were written.
 
-This strategy uses Kafka's partitioning mechanism, providing a predictable processing order. Messages with the same `partition_key` are guaranteed to be sent to the same partition. With `enable.idempotence` set to `true`, they are processed in the order they were sent. Without it, retries may reorder messages. See the [idempotence section](WaterDrop-Configuration#idempotence) in the WaterDrop configuration.
+This strategy uses Kafka's partitioning mechanism, providing a predictable processing order. Messages with the same `partition_key` are guaranteed to be sent to the same partition. The order holds when `enable.idempotence` is set to `true` on `Karafka.producer`, the default producer for scheduling and dispatching. Without it, retries may reorder messages. See the [idempotence section](WaterDrop-Configuration#idempotence) in the WaterDrop configuration.
 
 ### Cancelling Scheduled Messages
 
