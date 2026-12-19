@@ -15,7 +15,6 @@
 1. [What does `config.ui.sessions.secret` do for the Karafka Web UI? Do we need it if we are using our authentication layer?](#what-does-configuisessionssecret-do-for-the-karafka-web-ui-do-we-need-it-if-we-are-using-our-authentication-layer)
 1. [Can we change the name of Karafka's internal topic for the Web UI?](#can-we-change-the-name-of-karafkas-internal-topic-for-the-web-ui)
 1. [Is there a way to control which pages we show in the Karafka Web UI Explorer to prevent exposing PII data?](#is-there-a-way-to-control-which-pages-we-show-in-the-karafka-web-ui-explorer-to-prevent-exposing-pii-data)
-1. [Why does Karafka Web UI stop working after upgrading the Ruby slim/alpine Docker images?](#why-does-karafka-web-ui-stop-working-after-upgrading-the-ruby-slimalpine-docker-images)
 1. [Why does installing `karafka-web` take exceptionally long?](#why-does-installing-karafka-web-take-exceptionally-long)
 1. [Can I disable logging for Karafka Web UI consumer operations while keeping it for my application consumers?](#can-i-disable-logging-for-karafka-web-ui-consumer-operations-while-keeping-it-for-my-application-consumers)
 1. [What is the serialization format for Karafka Web UI internal topics?](#what-is-the-serialization-format-for-karafka-web-ui-internal-topics)
@@ -58,41 +57,13 @@ Karafka provides ways to implement password protection, and you can find detaile
 
 ## Why am I getting `No such file or directory - ps (Errno::ENOENT)` from the Web UI?
 
-If you are seeing the following error:
+Karafka Web UI requires external operating system commands only on macOS (Darwin). Linux systems require none. This error means the Web UI tried to run the `ps` command to collect process statistics, but the system could not locate it.
 
-```shell
-INFO pid=1 tid=gl9 Running Karafka 2.3.0 server
-#<Thread:0x0000aaab008cc9d0 karafka-2.3.0/lib/karafka/helpers/async.rb:25 run>
-# terminated with exception (report_on_exception is true):
-Traceback (most recent call last):
-17: lib/karafka/helpers/async.rb:28:in `block in async_call'
-16: lib/karafka/connection/listener.rb:48:in `call'
-15: lib/karafka/core/monitoring/monitor.rb:34:in `instrument'
-14: lib/karafka/core/monitoring/notifications.rb:101:in `instrument'
-13: lib/karafka/core/monitoring/notifications.rb:101:in `each'
-12: lib/karafka/core/monitoring/notifications.rb:105:in `block in instrument'
-11: lib/karafka/web/tracking/consumers/listeners/status.rb:18:in \
-  `on_connection_listener_before_fetch_loop'
-10: lib/forwardable.rb:238:in `report'
- 9: lib/karafka/web/tracking/consumers/reporter.rb:35:in `report'
- 8: lib/karafka/web/tracking/consumers/reporter.rb:35:in `synchronize'
- 7: lib/karafka/web/tracking/consumers/reporter.rb:45:in `block in report'
- 6: lib/karafka/web/tracking/consumers/sampler.rb:68:in `to_report'
- 5: lib/karafka/web/tracking/consumers/sampler.rb:163:in `memory_total_usage'
- 4: lib/karafka/web/tracking/memoized_shell.rb:32:in `call'
- 3: open3.rb:342:in `capture2'
- 2: open3.rb:159:in `popen2'
- 1: open3.rb:213:in `popen_run'
-/usr/lib/ruby/2.7.0/open3.rb:213:in `spawn': No such file or directory - ps (Errno::ENOENT)
-```
+This can occur for a few reasons:
 
-it typically indicates that the Karafka Web UI is trying to execute the `ps` command but the system cannot locate it. This can occur for a few reasons:
+- **The Command is Not Installed**: The `ps` command may not be installed in the environment running the Web UI.
 
-- **The Command is Not Installed**: The required command (`ps` in this instance) may not be installed on your system. This is less likely if you are on a standard Linux or macOS setup because `ps` is usually a default command. However, minimal Docker images or other restricted environments might not have these common utilities by default.
-
-- **PATH Environment Variable**: The environment in which your Web UI runs might need to set its PATH variable up correctly to include the directory where the `ps` command resides.
-
-- **Restricted Permissions**: It could be a permission issue. The process/user running the Web UI may not have the necessary permissions to execute the `ps` command.
+- **PATH Environment Variable**: The environment running the Web UI may not have its PATH variable set up correctly to include the directory where the `ps` command resides.
 
 Ensure you have **all** the Karafka Web UI required OS commands installed and executable. A complete list of the OS dependencies can be found [here](Web-UI-Getting-Started#external-shellos-required-commands).
 
@@ -209,24 +180,6 @@ Detailed instructions on how to configure this can be found in the Karafka docum
 Yes. Karafka provides an API for visibility filtering, which allows you to decide what to display, and whether options to download payloads and JSON versions should be usable. Additionally, you can sanitize certain fields from being presented.
 
 For detailed information, refer to the [Pro Enhanced Web UI Policies documentation](Pro-Web-UI-Policies).
-
-## Why does Karafka Web UI stop working after upgrading the Ruby slim/alpine Docker images?
-
-Recent changes in the official Ruby slim and alpine Docker images removed several system dependencies, including the `procps` package that provides the `ps` command. The `ps` command is required by Karafka Web UI for process management and monitoring.
-
-To resolve this issue, you need to explicitly add the `procps` package to your Dockerfile. For Debian-based images (slim), add:
-
-```shell
-RUN apt-get update && apt-get install -y procps
-```
-
-For Alpine-based images, add:
-
-```shell
-RUN apk add --no-cache procps
-```
-
-You can find the complete list of required system commands in our [Getting Started documentation](Web-UI-Getting-Started#external-shellos-required-commands).
 
 ## Why does installing `karafka-web` take exceptionally long?
 
