@@ -35,11 +35,11 @@ Below are the key settings you can modify.
 
 The `matchers` determine the criteria used for searching within messages. By default, the following matchers are available:
 
-- `Matchers::RawPayloadIncludes`: This matcher searches for the specified phrase within the raw payload of the message. It is case-sensitive and ignores encoding issues.
+- `RawPayloadIncludes`: This matcher searches for the specified phrase within the raw payload of the message. It is case-sensitive and ignores encoding issues.
 
-- `Matchers::RawKeyIncludes`: This matcher checks if the specified phrase exists within the raw key of the message. It is also case-sensitive and ignores encoding issues.
+- `RawKeyIncludes`: This matcher checks if the specified phrase exists within the raw key of the message. It is also case-sensitive and ignores encoding issues.
 
-- `Matchers::RawHeaderIncludes`: This matcher searches the message's raw headers. It is case-sensitive and checks if any header key or value contains the specified phrase.
+- `RawHeaderIncludes`: This matcher searches the message's raw headers. It is case-sensitive and checks if any header key or value contains the specified phrase.
 
 You can customize this list to include your own matchers or remove existing ones.
 
@@ -48,7 +48,7 @@ You can customize this list to include your own matchers or remove existing ones
 Karafka::Web.setup do |config|
   config.ui.search.matchers = [
     MyCustomMatcher,
-    Matchers::RawPayloadIncludes
+    Karafka::Web::Pro::Ui::Lib::Explorer::Search::Matchers::RawPayloadIncludes
   ]
 end
 ```
@@ -158,7 +158,7 @@ Creating custom matchers allows you to tailor the search functionality to meet y
 
 ### How to Build Custom Matchers
 
-To create a custom matcher, you need to define a class that inherits from the `Karafka::Web::Pro::Ui::Lib::Explorer::Search::Matchers::Base` class provided by Karafka. Your custom matcher must implement the call method, which takes a message and a phrase as arguments and returns a boolean indicating whether the phrase is found in the message.
+To create a custom matcher, you need to define a class that inherits from the `Karafka::Web::Pro::Ui::Lib::Explorer::Search::Matchers::Base` class provided by Karafka. Your custom matcher must implement the `#call` method. It takes a message and a phrase and returns a boolean indicating whether the phrase is found in the message.
 
 Here is an example of a custom matcher that searches within a specific JSON field:
 
