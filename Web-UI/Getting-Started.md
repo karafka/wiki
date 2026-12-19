@@ -6,7 +6,7 @@ To use it:
 
 1. Make sure Apache Kafka is running. You can start it by following instructions from [here](Kafka-Setup).
 
-1. Make sure you have the [listed OS commands](#external-shellos-required-commands) available; if not, install them. Not all Docker images and OSes have them out-of-the-box.
+1. On macOS, make sure you have the [listed OS commands](#external-shellos-required-commands) available; if not, install them. Linux systems require none.
 
 1. Add Karafka Web UI to your `Gemfile`:
 
@@ -264,7 +264,7 @@ Karafka Web UI requires external operating system commands only on macOS (Darwin
 
 ### Linux Systems
 
-On Linux systems (Debian, Alpine, Wolfi), external shell commands are not required, as the code now uses native Ruby methods or alternative approaches to gathering the same information.
+On Linux systems (Debian, Alpine, Wolfi), Karafka Web UI requires no external shell commands.
 
 This makes deployments on Linux systems (especially in containers) simpler and more reliable by eliminating dependencies on external tools.
 
