@@ -6,7 +6,7 @@ This page explains both models, compares their characteristics across key dimens
 
 !!! note "Share Group Support in Karafka"
 
-    Karafka's share group support is actively in progress. As librdkafka, the underlying C driver Karafka uses to communicate with Kafka, lands the share group protocol, Karafka is being extended to support share groups natively - including routing DSL integration, consumer APIs, and Web UI observability. The information below describes how share groups work at the Kafka level. Follow the progress in [GitHub issue #2953](https://github.com/karafka/karafka/issues/2953).
+    Karafka's share group support is actively in progress. Karafka is being extended to support share groups natively - including routing DSL integration, consumer APIs, and Web UI observability. The information below describes how share groups work at the Kafka level. Follow the progress in [GitHub issue #2953](https://github.com/karafka/karafka/issues/2953).
 
 ## Consumer Groups
 
@@ -185,7 +185,7 @@ If a record reaches the delivery count limit without being accepted, it transiti
 
 !!! note "Dead Letter Queues for Share Groups"
 
-    [KIP-1191](https://cwiki.apache.org/confluence/display/KAFKA/KIP-1191:+Dead-letter+queues+for+share+groups) proposes automatic dead-letter queue (DLQ) support for share groups, where rejected or max-retry records are automatically written to a configured DLQ topic. Kafka 4.2 shipped without this support. Until it lands in a future release, archived records are simply no longer delivered.
+    [KIP-1191](https://cwiki.apache.org/confluence/display/KAFKA/KIP-1191:+Dead-letter+queues+for+share+groups) proposes automatic dead-letter queue (DLQ) support for share groups, where rejected or max-retry records are automatically written to a configured DLQ topic. The proposal is not available yet, so archived records are no longer delivered.
 
 ### No Ordering Guarantees
 
@@ -255,7 +255,7 @@ The following table summarizes the key differences between consumer groups and s
     <tr>
       <td><strong>Kafka version</strong></td>
       <td>All versions</td>
-      <td>Kafka 4.0+ (early access), 4.1 (preview), 4.2+ (GA)</td>
+      <td>Generally available in Apache Kafka</td>
     </tr>
     <tr>
       <td><strong>Karafka support</strong></td>
@@ -309,4 +309,4 @@ Until share group support arrives in Karafka, you can achieve many of the benefi
 
 Consumer groups and share groups represent two different philosophies for consuming Kafka data. Consumer groups provide ordered, partition-exclusive delivery suited for event streaming and stateful processing. Share groups provide cooperative, unordered delivery suited for job queue patterns and elastic scaling. Both models operate on the same Kafka topics, and a single topic can be consumed by consumer groups and share groups simultaneously.
 
-For Karafka users, consumer groups with the framework's rich feature set (Virtual Partitions, DLQ, subscription groups, multiplexing) remain the production-ready choice today. When share group support becomes available, it will open new patterns for workloads that benefit from queue-like semantics without requiring a separate messaging system alongside Kafka.
+For Karafka users, consumer groups with the framework's rich feature set (Virtual Partitions, DLQ, subscription groups, multiplexing) remain the production-ready choice today. When Karafka's share group support becomes available, it will open new patterns for workloads that benefit from queue-like semantics without requiring a separate messaging system alongside Kafka.
