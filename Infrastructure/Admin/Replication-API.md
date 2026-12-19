@@ -199,7 +199,7 @@ begin
     topic: 'events',
     replication_factor: 5
   )
-rescue Karafka::Errors::InvalidConfigurationError => e
+rescue Karafka::Errors::InvalidArgumentError => e
   puts "Validation failed: #{e.message}"
   # Handle the error appropriately
 end
