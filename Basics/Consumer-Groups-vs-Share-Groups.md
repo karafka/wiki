@@ -185,7 +185,7 @@ If a record reaches the delivery count limit without being accepted, it transiti
 
 !!! note "Dead Letter Queues for Share Groups"
 
-    [KIP-1191](https://cwiki.apache.org/confluence/display/KAFKA/KIP-1191:+Dead-letter+queues+for+share+groups) adds automatic dead-letter queue (DLQ) support for share groups: a share group can write rejected or max-retry records to a DLQ topic. The DLQ is opt-in and requires the `share.version` feature level 2 on the cluster. Set the group config `errors.deadletterqueue.topic.name` (blank by default, which means no DLQ); the DLQ topic itself requires `errors.deadletterqueue.group.enable` to be `true`, and its name must start with the broker prefix `errors.deadletterqueue.topic.name.prefix` (default: `dlq.`). Without a DLQ topic, archived records are not delivered again.
+    [KIP-1191](https://cwiki.apache.org/confluence/display/KAFKA/KIP-1191:+Dead-letter+queues+for+share+groups) adds automatic dead-letter queue (DLQ) support for share groups: a share group can write rejected or max-retry records to a DLQ topic. The DLQ is opt-in and requires the `share.version` feature level 2 on the cluster. Set the group config `errors.deadletterqueue.topic.name` to the DLQ topic name. If it is blank (the default), the group has no DLQ. The DLQ topic itself requires `errors.deadletterqueue.group.enable` to be `true`. Its name must start with the broker prefix `errors.deadletterqueue.topic.name.prefix` (default: `dlq.`). Without a DLQ topic, archived records are not delivered again.
 
 ### No Ordering Guarantees
 
@@ -309,4 +309,4 @@ Until share group support arrives in Karafka, you can achieve many of the benefi
 
 Consumer groups and share groups represent two different philosophies for consuming Kafka data. Consumer groups provide ordered, partition-exclusive delivery suited for event streaming and stateful processing. Share groups provide cooperative, unordered delivery suited for job queue patterns and elastic scaling. Both models operate on the same Kafka topics, and a single topic can be consumed by consumer groups and share groups simultaneously.
 
-For Karafka users, consumer groups with the framework's rich feature set (Virtual Partitions, DLQ, subscription groups, multiplexing) remain the production-ready choice today. When Karafka's share group support becomes available, it will open new patterns for workloads that benefit from queue-like semantics without requiring a separate messaging system alongside Kafka.
+For Karafka users, consumer groups with their feature set (Virtual Partitions, DLQ, subscription groups, multiplexing) remain the production-ready choice today. When Karafka's share group support becomes available, it will open new patterns for workloads that benefit from queue-like semantics. These workloads then need no separate messaging system alongside Kafka.
