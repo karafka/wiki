@@ -130,7 +130,7 @@ class KarafkaApp < Karafka::App
   setup do |config|
     config.client_id = "my_application-#{Process.pid}-#{Socket.gethostname}"
 
-    # This value needs to be a string string with comma separated servers
+    # This value needs to be a string with comma separated servers
     config.kafka = {
       'bootstrap.servers': 'server1.address:9092, server2.address:9092'
     }
