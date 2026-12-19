@@ -185,7 +185,7 @@ If a record reaches the delivery count limit without being accepted, it transiti
 
 !!! note "Dead Letter Queues for Share Groups"
 
-    [KIP-1191](https://cwiki.apache.org/confluence/display/KAFKA/KIP-1191:+Dead-letter+queues+for+share+groups) adds automatic dead-letter queue (DLQ) support for share groups: a share group can write rejected or max-retry records to a DLQ topic. The DLQ is opt-in: set the group config `errors.deadletterqueue.topic.name` (blank by default, which means no DLQ), and the DLQ topic itself requires `errors.deadletterqueue.group.enable` to be `true`. DLQ topic names must start with the broker prefix `errors.deadletterqueue.topic.name.prefix` (default: `dlq.`). Without a DLQ topic, archived records are not delivered again.
+    [KIP-1191](https://cwiki.apache.org/confluence/display/KAFKA/KIP-1191:+Dead-letter+queues+for+share+groups) adds automatic dead-letter queue (DLQ) support for share groups: a share group can write rejected or max-retry records to a DLQ topic. The DLQ is opt-in and requires the `share.version` feature level 2 on the cluster. Set the group config `errors.deadletterqueue.topic.name` (blank by default, which means no DLQ); the DLQ topic itself requires `errors.deadletterqueue.group.enable` to be `true`, and its name must start with the broker prefix `errors.deadletterqueue.topic.name.prefix` (default: `dlq.`). Without a DLQ topic, archived records are not delivered again.
 
 ### No Ordering Guarantees
 
