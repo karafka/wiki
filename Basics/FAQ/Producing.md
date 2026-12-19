@@ -289,7 +289,7 @@ In summary, the hanging issue you are experiencing when attempting to close Wate
 
 ## What can be done to log why the `produce_sync` has failed?
 
-WaterDrop allows you to listen to all errors that occur while producing messages and in its internal background threads. Things like reconnecting to Kafka upon network errors and others unrelated to publishing messages are all available under error.occurred notification key. You can subscribe to this event to ensure your setup is healthy and without any problems that would otherwise go unnoticed as long as messages are delivered:
+WaterDrop allows you to listen to all errors that occur while producing messages and in its internal background threads. Things like reconnecting to Kafka upon network errors and others unrelated to producing messages are all available under error.occurred notification key. You can subscribe to this event to ensure your setup is healthy and without any problems that would otherwise go unnoticed as long as messages are delivered:
 
 ```ruby
 Karafka.producer.monitor.subscribe('error.occurred') do |event|
@@ -430,7 +430,7 @@ It depends on the type of error. Waterdrop will retry the delivery for intermedi
 
 ## In a Rails request, can I produce a message asynchronously, continue the request, and block at the end to wait for the produce to finish?
 
-Yes, you can produce a message asynchronously using Waterdrop. You can get the handler for the async produce and wait on it before the response is returned. This approach ensures that the request continues while the produce happens in parallel. It blocks only at the end to ensure the produce is complete.
+Yes, you can produce a message asynchronously using WaterDrop. You can get the handler for the async produce and wait on it before the response is returned. This approach ensures that the request continues while the produce happens in parallel. It blocks only at the end to ensure the produce is complete.
 
 ## Why do I see WaterDrop error events but no raised exceptions in sync producer?
 
