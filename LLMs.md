@@ -56,7 +56,7 @@
 - **Memory Management**: Set `MALLOC_ARENA_MAX=2` on Linux; consider `jemalloc`; use Pro Cleaner API for large payloads; monitor memory growth patterns
 - **WaterDrop Producer Lifecycle**: Create long-lived producers; always call `producer.close` before process shutdown; avoid short-lived producers per operation
 - **WaterDrop Transactions**: Use for exactly-once semantics; couple consuming and producing operations atomically; requires `enable.idempotence: true`
-- **Web UI Setup**: Requires `bundle exec karafka-web install` before first use; run `karafka-web migrate` for each environment; needs system commands like `ps`, `sysctl` (install `procps` in Docker)
+- **Web UI Setup**: Requires `bundle exec karafka-web install` before first use; run `karafka-web migrate` for each environment; needs system commands like `ps`, `sysctl` only on macOS
 - **Web UI Authentication**: Implement secure authentication with timing attack protection; use proper session secrets; can integrate with Rails authentication systems
 
 ## Acronyms are Commonly Used Shortcuts
