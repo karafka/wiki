@@ -30,7 +30,7 @@
 1. [What are some good default settings for sending large "trace" batches of messages for load testing?](#what-are-some-good-default-settings-for-sending-large-trace-batches-of-messages-for-load-testing)
 1. [Is it worth pursuing transactions for a low throughput but high-importance topic?](#is-it-worth-pursuing-transactions-for-a-low-throughput-but-high-importance-topic)
 1. [Does the Waterdrop producer retry to deliver messages after errors such as `librdkafka.error` and `librdkafka.dispatch_error`, or are the messages lost?](#does-the-waterdrop-producer-retry-to-deliver-messages-after-errors-such-as-librdkafkaerror-and-librdkafkadispatch_error-or-are-the-messages-lost)
-1. [In a Rails request, can I publish a message asynchronously, continue the request, and block at the end to wait for the publish to finish?](#in-a-rails-request-can-i-publish-a-message-asynchronously-continue-the-request-and-block-at-the-end-to-wait-for-the-publish-to-finish)
+1. [In a Rails request, can I produce a message asynchronously, continue the request, and block at the end to wait for the produce to finish?](#in-a-rails-request-can-i-produce-a-message-asynchronously-continue-the-request-and-block-at-the-end-to-wait-for-the-produce-to-finish)
 1. [Why do I see WaterDrop error events but no raised exceptions in sync producer?](#why-do-i-see-waterdrop-error-events-but-no-raised-exceptions-in-sync-producer)
 1. [What's the difference between `key` and `partition_key` in WaterDrop?](#whats-the-difference-between-key-and-partition_key-in-waterdrop)
 1. [How can I distinguish between sync and async producer errors in the `error.occurred` notification?](#how-can-i-distinguish-between-sync-and-async-producer-errors-in-the-erroroccurred-notification)
@@ -289,7 +289,7 @@ In summary, the hanging issue you are experiencing when attempting to close Wate
 
 ## What can be done to log why the `produce_sync` has failed?
 
-WaterDrop allows you to listen to all errors that occur while producing messages and in its internal background threads. Things like reconnecting to Kafka upon network errors and others unrelated to publishing messages are all available under error.occurred notification key. You can subscribe to this event to ensure your setup is healthy and without any problems that would otherwise go unnoticed as long as messages are delivered:
+WaterDrop allows you to listen to all errors that occur while producing messages and in its internal background threads. Things like reconnecting to Kafka upon network errors and others unrelated to producing messages are all available under the `error.occurred` notification key. You can subscribe to this event to make sure that your setup is healthy. It surfaces problems that would otherwise go unnoticed as long as messages are delivered:
 
 ```ruby
 Karafka.producer.monitor.subscribe('error.occurred') do |event|
@@ -428,9 +428,9 @@ Yes, for low throughput but high-importance topics, it is advisable to use trans
 
 It depends on the type of error. Waterdrop will retry the delivery for intermediate errors, such as network issues. However, for final errors like an unknown partition, the message will not be retried. If a message is purged, you should receive a final error notification indicating the purge.
 
-## In a Rails request, can I publish a message asynchronously, continue the request, and block at the end to wait for the publish to finish?
+## In a Rails request, can I produce a message asynchronously, continue the request, and block at the end to wait for the produce to finish?
 
-Yes, you can publish a message asynchronously using Waterdrop. You can get the handler for the async publish and wait on it before the response is returned. This approach ensures that the request continues while the publish happens in parallel. It blocks only at the end to ensure the publish is complete.
+Yes, you can produce a message asynchronously using WaterDrop. You can get the handler for the async produce and wait on it before the response is returned. This approach ensures that the request continues while the produce happens in parallel. It blocks only at the end to ensure the produce is complete.
 
 ## Why do I see WaterDrop error events but no raised exceptions in sync producer?
 
