@@ -59,11 +59,11 @@ Karafka provides ways to implement password protection, and you can find detaile
 
 Karafka Web UI requires external operating system commands only on macOS (Darwin). Linux systems require none. This error means the Web UI tried to run the `ps` command to collect process statistics, but the system could not locate it.
 
-This usually has one of the following causes:
+This can occur for a few reasons:
+
+- **The Command is Not Installed**: The `ps` command may not be installed in the environment running the Web UI.
 
 - **PATH Environment Variable**: The environment running the Web UI may not have its PATH variable set up correctly to include the directory where the `ps` command resides.
-
-- **Restricted Permissions**: The process or user running the Web UI may not have the necessary permissions to execute the `ps` command.
 
 Ensure you have **all** the Karafka Web UI required OS commands installed and executable. A complete list of the OS dependencies can be found [here](Web-UI-Getting-Started#external-shellos-required-commands).
 
