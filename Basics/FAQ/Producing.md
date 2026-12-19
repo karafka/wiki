@@ -289,7 +289,7 @@ In summary, the hanging issue you are experiencing when attempting to close Wate
 
 ## What can be done to log why the `produce_sync` has failed?
 
-WaterDrop allows you to listen to all errors that occur while producing messages and in its internal background threads. Things like reconnecting to Kafka upon network errors and others unrelated to producing messages are all available under error.occurred notification key. You can subscribe to this event to ensure your setup is healthy and without any problems that would otherwise go unnoticed as long as messages are delivered:
+WaterDrop allows you to listen to all errors that occur while producing messages and in its internal background threads. Things like reconnecting to Kafka upon network errors and others unrelated to producing messages are all available under the `error.occurred` notification key. You can subscribe to this event to make sure that your setup is healthy. It surfaces problems that would otherwise go unnoticed as long as messages are delivered:
 
 ```ruby
 Karafka.producer.monitor.subscribe('error.occurred') do |event|
