@@ -15,13 +15,13 @@ rdkafka-ruby is an FFI wrapper around librdkafka. **All KIP-932 functionality de
 | Component | Status | Notes |
 | --------- | ------ | ----- |
 | librdkafka KIP-932 | Preview | librdkafka [v2.15.0](https://github.com/confluentinc/librdkafka/releases/tag/v2.15.0) (2026-06-30) shipped a preview share consumer implementation with a new `rd_kafka_share_*` public API. See also [confluentinc/librdkafka#5441](https://github.com/confluentinc/librdkafka/issues/5441). |
-| rdkafka-ruby bindings | Blocked | `karafka-rdkafka` is still pinned to librdkafka 2.14.2 (per `ext/build_common.sh`), predating the Preview implementation |
+| rdkafka-ruby bindings | Shipped | `karafka-rdkafka` exposes the share consumer as `Rdkafka::ShareConsumer`, bound to the librdkafka `rd_kafka_share_*` API |
 
-Once librdkafka implements KIP-932, rdkafka-ruby will need to expose the new APIs through FFI bindings.
+rdkafka-ruby exposes the share group APIs through FFI bindings on `Rdkafka::ShareConsumer`.
 
 !!! info "No Known librdkafka Stability Blocker (2026-09)"
 
-    During early `karafka-rdkafka` share-consumer experimentation, interpreter segfaults were observed with both the plain consumer and the share consumer. These were traced to a corrupted/vanished mise-managed Ruby installation in an ephemeral development container - an environment artifact, **not** a librdkafka or karafka-rdkafka defect. No library-level stability blocker for the Preview share consumer is currently known; the remaining work is the version bump off 2.14.2 and the FFI bindings themselves.
+    During early `karafka-rdkafka` share-consumer experimentation, interpreter segfaults were observed with both the plain consumer and the share consumer. These were traced to a corrupted/vanished mise-managed Ruby installation in an ephemeral development container - an environment artifact, **not** a librdkafka or karafka-rdkafka defect. No library-level stability blocker for the Preview share consumer is currently known.
 
 ## KIP-932 Overview
 
@@ -130,7 +130,7 @@ The exact API signatures will depend on librdkafka's implementation decisions.
 
 ## API Design: Extended Consumer Class
 
-Following librdkafka's approach, rdkafka-ruby will extend the existing `Consumer` class rather than creating a separate class. The group type is determined by configuration.
+Following librdkafka's approach, this plan extends the existing `Consumer` class rather than creating a separate class. The group type is determined by configuration. The shipped design uses a separate `Rdkafka::ShareConsumer` class instead: `#acknowledge` and `#acknowledge_batch` live there.
 
 ### New Consumer Methods
 
@@ -140,6 +140,7 @@ module Rdkafka
     # Existing methods remain unchanged...
 
     # NEW: Share group acknowledgment
+    # Shipped on Rdkafka::ShareConsumer as #acknowledge(message, type = :accept)
     # @param message [Message] The message to acknowledge
     # @param type [Symbol] :accept, :release, or :reject
     def acknowledge(message, type = :accept)
