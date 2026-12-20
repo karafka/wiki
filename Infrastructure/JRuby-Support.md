@@ -2,7 +2,7 @@
 
 This page lists what you need to run Karafka and WaterDrop on JRuby, the limits that apply there, and the state of the Web UI. The target is JRuby 10.0, which is compatible with Ruby 3.4. Older JRuby versions are not a target. JRuby fixes land in the current releases of the gems. See the [Karafka](Changelog-Karafka) and [WaterDrop](Changelog-WaterDrop) changelogs for details.
 
-Every Karafka gem runs its test suite on JRuby 10.0 in CI as a required check on its default branch:
+Every Karafka gem runs its specs on JRuby 10.0 in CI as a required check on its default branch:
 
 - `karafka`
 - `waterdrop`
