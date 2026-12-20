@@ -17,7 +17,7 @@ rdkafka-ruby is an FFI wrapper around librdkafka. **All KIP-932 functionality de
 | librdkafka KIP-932 | Preview | librdkafka [v2.15.0](https://github.com/confluentinc/librdkafka/releases/tag/v2.15.0) (2026-06-30) shipped a preview share consumer implementation with a new `rd_kafka_share_*` public API. See also [confluentinc/librdkafka#5441](https://github.com/confluentinc/librdkafka/issues/5441). |
 | rdkafka-ruby bindings | Shipped | `karafka-rdkafka` exposes the share consumer as `Rdkafka::ShareConsumer`, bound to the librdkafka `rd_kafka_share_*` API |
 
-rdkafka-ruby exposes the share group APIs through FFI bindings on `Rdkafka::ShareConsumer`.
+karafka-rdkafka exposes the share group APIs through FFI bindings on `Rdkafka::ShareConsumer`.
 
 !!! info "No Known librdkafka Stability Blocker (2026-09)"
 
@@ -130,7 +130,7 @@ The exact API signatures will depend on librdkafka's implementation decisions.
 
 ## API Design: Extended Consumer Class
 
-Following librdkafka's approach, this plan extends the existing `Consumer` class rather than creating a separate class. The group type is determined by configuration. The shipped design uses a separate `Rdkafka::ShareConsumer` class instead: `#acknowledge` and `#acknowledge_batch` live there.
+This plan extends the existing `Consumer` class rather than creating a separate class. The shipped design uses a separate `Rdkafka::ShareConsumer` class instead: `#acknowledge` and `#acknowledge_batch` live there.
 
 ### New Consumer Methods
 
