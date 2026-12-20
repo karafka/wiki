@@ -147,6 +147,7 @@ module Rdkafka
     end
 
     # NEW: Batch acknowledgment
+    # Shipped on Rdkafka::ShareConsumer as #acknowledge_batch(messages, type = :accept)
     # @param messages [Array<Message>] Messages to acknowledge
     # @param type [Symbol] :accept, :release, or :reject
     def acknowledge_batch(messages, type = :accept)
@@ -160,6 +161,12 @@ module Rdkafka
   end
 end
 ```
+
+Batch acknowledgment shipped on `Rdkafka::ShareConsumer` as `#acknowledge_batch(messages, type = :accept)`, not on `Consumer`. It acknowledges messages delivered by `#poll` with one acknowledge type, as one call instead of one `#acknowledge` per message.
+
+Before acknowledging anything, `#acknowledge_batch` checks every entry. An entry that is not a `ShareConsumer::Message` and does not respond to `#topic`, `#partition` and `#offset` raises `ArgumentError` and nothing is acknowledged. `#poll` returns an `RdkafkaError` in place of a message that failed to build, so such error entries raise `ArgumentError` in a batch. Acknowledge each error entry on its own first with `#acknowledge` and an object built from the error's `details`, and leave it out of the batch.
+
+`#acknowledge_batch` acknowledges the messages in the given order. It stops at the first message that cannot be acknowledged and raises its `RdkafkaError`. The messages before it stay acknowledged. The ones after it are not acknowledged. An unknown `type` raises `ArgumentError` before anything is acknowledged, as with `#acknowledge`.
 
 ### New Constants
 
