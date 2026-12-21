@@ -310,7 +310,7 @@ Run this setup before you create the first FD-mode producer. A later change does
   </tbody>
 </table>
 
-All four values must be integers, and `poll_timeout`, `backoff_min` and `backoff_max` must be `1` or more. An invalid value makes `WaterDrop::Polling::Config.setup` raise `WaterDrop::Errors::ConfigurationInvalidError`.
+All four values must be integers, and `poll_timeout`, `backoff_min` and `backoff_max` must be `1` or more. An invalid value makes `WaterDrop::Polling::Config.setup` raise `WaterDrop::Errors::InvalidConfigurationError`.
 
 ### Priority Differentiation
 
@@ -432,7 +432,7 @@ There are three primary parameters to consider:
 
 Below you can find examples where each of the validations layers fails:
 
-1. WaterDrop raising the `WaterDrop::Errors::MessageInvalidError` because of the payload being too big (1MB):
+1. WaterDrop raising the `WaterDrop::Errors::InvalidMessageError` because of the payload being too big (1MB):
 
     ```ruby
     # Topic limit 1MB

@@ -185,7 +185,7 @@ producer = WaterDrop::Producer.new do |config|
 end
 ```
 
-The TTL is process-wide, so the last producer set up with a non-`nil` value wins. With the default `nil`, the producer does not change the TTL, so a value set by another producer or by `Rdkafka::Config.partition_count_cache_ttl_ms=` stays. The value must be `nil` or a positive Integer, else the setup raises `WaterDrop::Errors::ConfigurationInvalidError`.
+The TTL is process-wide, so the last producer set up with a non-`nil` value wins. With the default `nil`, the producer does not change the TTL, so a value set by another producer or by `Rdkafka::Config.partition_count_cache_ttl_ms=` stays. The value must be `nil` or a positive Integer, else the setup raises `WaterDrop::Errors::InvalidConfigurationError`.
 
 You can also set the TTL directly in karafka-rdkafka:
 
@@ -457,10 +457,10 @@ handles = producer.tombstone_many_async(tombstones)
 
 ### Validation
 
-Every tombstone requires `topic`, `key` (non-empty String), and `partition` (non-negative Integer). Omitting any of them raises `WaterDrop::Errors::MessageInvalidError`:
+Every tombstone requires `topic`, `key` (non-empty String), and `partition` (non-negative Integer). Omitting any of them raises `WaterDrop::Errors::InvalidMessageError`:
 
 ```ruby
-# This will raise MessageInvalidError - partition is missing
+# Raises InvalidMessageError - partition is missing
 producer.tombstone_sync(topic: 'users', key: 'user-42')
 ```
 
@@ -639,9 +639,9 @@ producer.close!
 
 While `#close!` can be helpful when you want to finalize your application quickly, be aware that it may result in messages not being successfully delivered or acknowledged, potentially leading to data loss. Therefore, use `#close!` with caution and only when you understand the implications of potentially losing undelivered messages.
 
-!!! warning "Avoid Closing Producers from Notification Callbacks"
+!!! note "A Close From a Callback Runs on Another Thread"
 
-    It is not recommended to close a producer from within its own notification callbacks, such as `message.acknowledged`, `statistics.emitted`, or other instrumentation events. When using FD polling mode, these callbacks execute on the poller thread. Closing the producer from within the callback can lead to synchronization issues or deadlocks, as the close operation waits for the poller thread to complete while the poller thread is blocked executing the callback. If you need to close a producer based on certain conditions detected in callbacks (e.g., too many errors), signal the main thread to perform the close operation asynchronously instead of invoking `#close` directly within the callback.
+    You can call `#close` or `#close!` from the producer's own notification callbacks, such as `message.acknowledged` or `error.occurred`, in both the `:fd` and the `:thread` polling modes. These callbacks run on a polling thread, so WaterDrop hands the close over to a new thread. The call returns before the producer is closed.
 
 ### Connection Pool Shutdown
 
