@@ -639,9 +639,9 @@ producer.close!
 
 While `#close!` can be helpful when you want to finalize your application quickly, be aware that it may result in messages not being successfully delivered or acknowledged, potentially leading to data loss. Therefore, use `#close!` with caution and only when you understand the implications of potentially losing undelivered messages.
 
-!!! note "A Close From a Polling Thread Listener Runs on Another Thread"
+!!! note "Closing From a Callback Returns Before the Producer Closes"
 
-    You can call `#close` or `#close!` from a listener that runs on a polling thread, in both the `:fd` and the `:thread` polling modes. WaterDrop then hands the close over to a new thread, and the call returns before the producer is closed. Listeners of delivery reports (`message.acknowledged`, and `error.occurred` with the `librdkafka.dispatch_error` type), of `statistics.emitted`, and of `error.occurred` with the `librdkafka.error` type run there. Other `error.occurred` events, such as the `message.produce_sync` type, run on the thread that calls the producer, and `#close` there does not hand the close over.
+    `#close` and `#close!` called from a listener of a librdkafka callback return before the producer is closed. These are listeners of delivery reports (`message.acknowledged`, and `error.occurred` with the `librdkafka.dispatch_error` type), of `statistics.emitted`, and of `error.occurred` with the `librdkafka.error` type. In other listeners, such as `error.occurred` with the `message.produce_sync` type, `#close` blocks like any other `#close` call.
 
 ### Connection Pool Shutdown
 
