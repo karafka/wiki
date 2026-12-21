@@ -639,9 +639,16 @@ producer.close!
 
 While `#close!` can be helpful when you want to finalize your application quickly, be aware that it may result in messages not being successfully delivered or acknowledged, potentially leading to data loss. Therefore, use `#close!` with caution and only when you understand the implications of potentially losing undelivered messages.
 
-!!! note "Closing From a librdkafka Callback Returns Before the Producer Closes"
+!!! note "`#close` in Some Listeners Returns Before the Producer Closes"
 
-    `#close` and `#close!` called from a listener of a librdkafka callback return before the producer is closed. These are listeners of delivery reports (`message.acknowledged`, and `error.occurred` with the `librdkafka.dispatch_error` type), of `statistics.emitted`, of `oauthbearer.token_refresh`, and of `error.occurred` with the `librdkafka.error` type. In `error.occurred` listeners of the produce calls, such as the `message.produce_sync` type, `#close` blocks like any other `#close` call.
+    When you call `#close` or `#close!` from one of these listeners, the call returns before the producer is closed:
+
+    - `message.acknowledged`
+    - `statistics.emitted`
+    - `oauthbearer.token_refresh`
+    - `error.occurred` with the `librdkafka.dispatch_error` or the `librdkafka.error` type
+
+    In `error.occurred` listeners of the produce calls, such as the `message.produce_sync` type, `#close` blocks like any other `#close` call.
 
 ### Connection Pool Shutdown
 
