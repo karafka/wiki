@@ -257,6 +257,7 @@ Tuning consumer configurations in Karafka involves adjusting various settings th
     <td>Maximum time a consumer will wait for messages before delegating them for processing.</td>
     <td>
       <ul>
+        <li>Must be an integer of at least 10 (milliseconds). A lower value fails validation. See <a href="/docs/Consumer-Groups-Routing/#overriding-defaults">Overriding Defaults</a>.</li>
         <li>Lower values reduce latency by ensuring they are processed faster.</li>
         <li>Higher values can improve throughput by allowing more messages to accumulate before processing.</li>
         <li>When lowering consider also lowering the <code>fetch.wait.max.ms</code>to at least match it</li>
