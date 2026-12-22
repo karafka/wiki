@@ -8,7 +8,7 @@ The Karafka FAQ is organized into the following categories for easier navigation
 | [Errors and Troubleshooting](Basics-FAQ-Errors-and-Troubleshooting) | Specific error messages, SSL/SASL, connectivity, debugging | 37 |
 | [Performance and Scaling](Basics-FAQ-Performance-and-Scaling) | Concurrency, Virtual Partitions, multiplexing, memory, latency | 29 |
 | [Error Handling and DLQ](Basics-FAQ-Error-Handling-and-DLQ) | DLQ strategies, poison pills, retries, backoff, validation | 17 |
-| [Web UI](Basics-FAQ-Web-UI) | Web UI setup, topics, ACLs, monitoring, Datadog | 24 |
+| [Web UI](Basics-FAQ-Web-UI) | Web UI setup, topics, ACLs, monitoring, Datadog | 23 |
 
 !!! note "See Pro Docs for Pro Questions"
 
