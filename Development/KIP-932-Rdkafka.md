@@ -217,14 +217,16 @@ When using a share group consumer, certain methods do not apply:
 | `subscribe` | Yes | Yes |
 | `poll` | Yes | Yes |
 | `each` | Yes | Yes |
-| `commit` | Yes | Yes (commits acknowledgments) |
+| `commit` | Yes | No |
+| `commit_sync` | No | Yes |
+| `commit_async` | No | Yes |
 | `acknowledge` | No | Yes |
 | `acknowledge_batch` | No | Yes |
-| `store_offset` | Yes | No (raises error) |
-| `seek` | Yes | No (raises error) |
-| `pause/resume` | Yes | No (raises error) |
+| `store_offset` | Yes | No |
+| `seek` | Yes | No |
+| `pause/resume` | Yes | No |
 
-Methods that do not apply to share groups will raise a descriptive error when called.
+`Rdkafka::ShareConsumer` does not define the methods that do not apply to share groups. `#commit_sync` and `#commit_async` send pending acknowledgments to the broker. `#commit_sync` waits for the responses, `#commit_async` does not.
 
 ## Statistics Exposure
 
