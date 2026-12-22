@@ -329,7 +329,7 @@ consumer = config.consumer
 
 KIP-932 defines two acknowledgment modes:
 
-- **Implicit**: Records acknowledged via `poll()` or `commit()`
+- **Implicit**: Records acknowledged via `poll()`, `commit_sync()` or `commit_async()`
 - **Explicit**: Per-record acknowledgment via `acknowledge()`
 
 ```ruby
