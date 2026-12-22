@@ -66,7 +66,7 @@ You can read more about the Karafka concurrency model [here](Consumer-Groups-Con
 
 ## How can I make polling faster?
 
-You can decrease the `max_wait_time` Karafka configuration or lower the `max_messages` setting.
+You can decrease the `max_wait_time` Karafka configuration or lower the `max_messages` setting. `max_wait_time` must be an integer of at least 10 (milliseconds).
 
 ```ruby
 class KarafkaApp < Karafka::App
