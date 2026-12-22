@@ -310,7 +310,7 @@ Run this setup before you create the first FD-mode producer. A later change does
   </tbody>
 </table>
 
-All four values must be integers, and `poll_timeout`, `backoff_min` and `backoff_max` must be `1` or more. An invalid value makes `WaterDrop::Polling::Config.setup` raise `WaterDrop::Errors::ConfigurationInvalidError`.
+All four values must be integers, and `poll_timeout`, `backoff_min` and `backoff_max` must be `1` or more. An invalid value makes `WaterDrop::Polling::Config.setup` raise `WaterDrop::Errors::InvalidConfigurationError`.
 
 ### Priority Differentiation
 
@@ -348,7 +348,7 @@ end
 When using FD mode, keep in mind:
 
 - **Callbacks execute on the poller thread.** Avoid performing blocking or expensive operations inside delivery callbacks, as they will delay polling of other producers sharing the same poller.
-- **Closing a producer from within its own callbacks is safe.** If you call `#close` from inside a delivery callback (e.g. `message.acknowledged` or `error.occurred`), WaterDrop detects it is running on the poller thread and delegates the close to a background thread instead, avoiding a deadlock.
+- **You can close a producer from within its own callbacks.** See [Shutdown](WaterDrop-Usage#shutdown) for when the call returns.
 - **Slow callbacks can starve other producers.** If one producer's callbacks take a long time, other producers on the same poller will not be polled until those callbacks complete.
 
 ### Queue Size
@@ -432,7 +432,7 @@ There are three primary parameters to consider:
 
 Below you can find examples where each of the validations layers fails:
 
-1. WaterDrop raising the `WaterDrop::Errors::MessageInvalidError` because of the payload being too big (1MB):
+1. WaterDrop raising the `WaterDrop::Errors::InvalidMessageError` because of the payload being too big (1MB):
 
     ```ruby
     # Topic limit 1MB

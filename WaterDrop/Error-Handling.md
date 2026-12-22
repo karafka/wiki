@@ -105,7 +105,7 @@ begin
   producer.produce_async(...)
 rescue => e
   case e
-  when WaterDrop::Errors::MessageInvalidError
+  when WaterDrop::Errors::InvalidMessageError
     puts "Message is invalid and was not sent"
     raise e
   when WaterDrop::Errors::ProduceError
