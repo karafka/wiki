@@ -182,9 +182,9 @@ end
 
 WaterDrop provides automatic recovery mechanisms for fatal errors that occur in both idempotent and transactional producers. Fatal errors are critical issues that prevent the producer from continuing to operate correctly, such as broker state inconsistencies or internal producer failures.
 
-!!! warning "Message Loss Risk During Reload"
+!!! warning "A Reload Purges the Buffer and the librdkafka Queue"
 
-    Fatal error recovery involves reloading the entire producer client, which causes a brief interruption in message production. Any messages in the internal buffer that were not yet delivered may be lost unless they are part of a transaction. However, the producer will always emit notification events for messages that are dropped during reload, and the Labeling API can be used to track and identify which messages were not delivered. Ensure your application can tolerate this behavior before enabling this feature.
+    A fatal error reload purges the WaterDrop buffer along with the librdkafka queue. Messages you buffered with `#buffer` or `#buffer_many` but did not flush are lost. This includes buffered messages unrelated to the failed transaction, and messages a failed `#flush_sync` put back into the buffer. The purge emits one `buffer.purged` event, not a per-message event, so that event is the only signal for the dropped buffered messages. Flush buffered messages before work that may fail with a fatal error if they must not be lost.
 
 ### Idempotent Producer Fatal Error Recovery
 

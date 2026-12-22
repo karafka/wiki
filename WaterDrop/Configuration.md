@@ -194,9 +194,9 @@ When enabled, WaterDrop will:
 
 The reload mechanism helps ensure that transient fatal errors do not permanently disable your producer, improving the overall resilience of your application.
 
-!!! warning "Producer Client Reload Impact"
+!!! warning "A Reload Purges the Buffer and the librdkafka Queue"
 
-    Fatal error recovery involves reloading the entire producer client, which may result in a brief interruption of message production. Any messages in the internal buffer that were not yet delivered may be lost unless they are part of a transaction. However, the producer will always emit notification events for messages that are dropped during reload, and the Labeling API can be used to track and identify which messages were not delivered. Ensure your application can tolerate this behavior before enabling this feature.
+    A reload purges the WaterDrop buffer along with the librdkafka queue, so messages you buffered but did not flush are lost. See [Fatal Error Recovery](WaterDrop-Error-Handling#fatal-error-recovery) for how to detect and avoid this.
 
 !!! note "Transactional Producer Support"
 
