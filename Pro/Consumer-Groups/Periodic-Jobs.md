@@ -80,7 +80,7 @@ To enable periodic jobs for a particular topic, specify it in the routing. This 
             </li>
           </ul>
         </td>
-        <td>Specifies whether periodic jobs should run when the partition is paused.</td>
+        <td>Specifies whether periodic jobs should run when the partition is paused. On LRJ topics, no periodic job starts on a partition while its <code>#consume</code> or <code>#tick</code> runs, even with <code>true</code>. See <a href="#managing-overlap-in-periodic-and-long-running-jobs">Managing Overlap in Periodic and Long-Running Jobs</a>.</td>
       </tr>
       <tr>
         <td><code>:during_retry</code></td>
