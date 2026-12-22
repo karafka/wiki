@@ -145,7 +145,7 @@ class Consumer < Karafka::BaseConsumer
   def consume
     # If flipper is off and we should not process this topic
     unless Flipper.enabled?(:topics_processing, topic.name)
-      # We need to make sure we indicate that sleeping is happening because we explicitely
+      # We need to make sure we indicate that sleeping is happening because we explicitly
       # wanted it and not because of some system events (LRJ, error, etc)
       @paused_because_of_flipper = true
       # Pause for a long time...
@@ -285,7 +285,7 @@ class KarafkaApp < Karafka::App
 end
 ```
 
-### Behaviour on Errors
+### Behavior on Errors
 
 In Karafka, handling errors occurring in periodic jobs within the `#tick` method is distinct from typical error-handling mechanisms like dead letter queues (DLQ) or retries applicable to the `#consume` method. The primary rationale for this approach is that the `#tick` method's functionality is not contingent on processing more data. Instead, it is designed to execute operations at predetermined intervals, irrespective of data presence.
 
