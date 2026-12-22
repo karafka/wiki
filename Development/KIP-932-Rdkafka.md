@@ -212,19 +212,72 @@ end
 
 When using a share group consumer, certain methods do not apply:
 
-| Method | Consumer Group | Share Group |
-| ------ | -------------- | ----------- |
-| `subscribe` | Yes | Yes |
-| `poll` | Yes | Yes |
-| `each` | Yes | Yes |
-| `commit` | Yes | No |
-| `commit_sync` | No | Yes |
-| `commit_async` | No | Yes |
-| `acknowledge` | No | Yes |
-| `acknowledge_batch` | No | Yes |
-| `store_offset` | Yes | No |
-| `seek` | Yes | No |
-| `pause/resume` | Yes | No |
+<table>
+  <thead>
+    <tr>
+      <th>Method</th>
+      <th>Consumer Group</th>
+      <th>Share Group</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>subscribe</code></td>
+      <td>Yes</td>
+      <td>Yes</td>
+    </tr>
+    <tr>
+      <td><code>poll</code></td>
+      <td>Yes</td>
+      <td>Yes</td>
+    </tr>
+    <tr>
+      <td><code>each</code></td>
+      <td>Yes</td>
+      <td>Yes</td>
+    </tr>
+    <tr>
+      <td><code>commit</code></td>
+      <td>Yes</td>
+      <td>No</td>
+    </tr>
+    <tr>
+      <td><code>commit_sync</code></td>
+      <td>No</td>
+      <td>Yes</td>
+    </tr>
+    <tr>
+      <td><code>commit_async</code></td>
+      <td>No</td>
+      <td>Yes</td>
+    </tr>
+    <tr>
+      <td><code>acknowledge</code></td>
+      <td>No</td>
+      <td>Yes</td>
+    </tr>
+    <tr>
+      <td><code>acknowledge_batch</code></td>
+      <td>No</td>
+      <td>Yes</td>
+    </tr>
+    <tr>
+      <td><code>store_offset</code></td>
+      <td>Yes</td>
+      <td>No</td>
+    </tr>
+    <tr>
+      <td><code>seek</code></td>
+      <td>Yes</td>
+      <td>No</td>
+    </tr>
+    <tr>
+      <td><code>pause/resume</code></td>
+      <td>Yes</td>
+      <td>No</td>
+    </tr>
+  </tbody>
+</table>
 
 `Rdkafka::ShareConsumer` does not define the methods that do not apply to share groups. `#commit_sync` and `#commit_async` send pending acknowledgments to the broker. `#commit_sync` waits for the responses, `#commit_async` does not.
 
@@ -329,7 +382,7 @@ consumer = config.consumer
 
 KIP-932 defines two acknowledgment modes:
 
-- **Implicit**: Records acknowledged via `poll()`, `commit_sync()` or `commit_async()`
+- **Implicit**: Records acknowledged via `#poll`, `#commit_sync` or `#commit_async`
 - **Explicit**: Per-record acknowledgment via `acknowledge()`
 
 ```ruby
