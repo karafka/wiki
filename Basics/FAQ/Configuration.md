@@ -14,7 +14,7 @@
 1. [What is Karafka `client_id` used for?](#what-is-karafka-client_id-used-for)
 1. [How can I increase Kafka and Karafka max message size?](#how-can-i-increase-kafka-and-karafka-max-message-size)
 1. [Can Karafka ask Kafka to list available topics?](#can-karafka-ask-kafka-to-list-available-topics)
-1. [Why am I seeing a "needs to be consistent namespacing style" error?](#why-am-i-seeing-a-needs-to-be-consistent-namespacing-style-error)
+1. [Why am I seeing a "must follow a consistent namespacing style" error?](#why-am-i-seeing-a-must-follow-a-consistent-namespacing-style-error)
 1. [Should I TSTP, wait a while, then send TERM or set a longer `shutdown_timeout` and only send a TERM signal?](#should-i-tstp-wait-a-while-then-send-term-or-set-a-longer-shutdown_timeout-and-only-send-a-term-signal)
 1. [Can I dynamically add consumer groups and topics to a running Karafka process?](#can-i-dynamically-add-consumer-groups-and-topics-to-a-running-karafka-process)
 1. [Do you provide an upgrade support when upgrading from EOL versions?](#do-you-provide-an-upgrade-support-when-upgrading-from-eol-versions)
@@ -308,7 +308,7 @@ info = Karafka::Admin.cluster_info
 puts info.topics.map { |topic| topic[:topic_name] }.join(', ')
 ```
 
-## Why am I seeing a "needs to be consistent namespacing style" error?
+## Why am I seeing a "must follow a consistent namespacing style" error?
 
 Due to limitations in metric names, topics with a period (`.`) or underscore (`_`) could collide. To avoid issues, it is best to use either but not both.
 
@@ -458,7 +458,7 @@ topic :topic_name do
 end
 ```
 
-A consumer that is not a class or a class name (`String` or `Symbol`), such as a consumer instance, raises `Karafka::Errors::InvalidConfigurationError`. Its message includes `needs to be a consumer class or its name as a String or Symbol`.
+A consumer that is not a class or a class name (`String` or `Symbol`), such as a consumer instance, raises `Karafka::Errors::InvalidConfigurationError`. Its message includes `must be a consumer class or its name as a String or Symbol`.
 
 This design decision offers several important benefits:
 
