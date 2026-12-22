@@ -212,19 +212,74 @@ end
 
 When using a share group consumer, certain methods do not apply:
 
-| Method | Consumer Group | Share Group |
-| ------ | -------------- | ----------- |
-| `subscribe` | Yes | Yes |
-| `poll` | Yes | Yes |
-| `each` | Yes | Yes |
-| `commit` | Yes | Yes (commits acknowledgments) |
-| `acknowledge` | No | Yes |
-| `acknowledge_batch` | No | Yes |
-| `store_offset` | Yes | No (raises error) |
-| `seek` | Yes | No (raises error) |
-| `pause/resume` | Yes | No (raises error) |
+<table>
+  <thead>
+    <tr>
+      <th>Method</th>
+      <th>Consumer Group</th>
+      <th>Share Group</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>subscribe</code></td>
+      <td>Yes</td>
+      <td>Yes</td>
+    </tr>
+    <tr>
+      <td><code>poll</code></td>
+      <td>Yes</td>
+      <td>Yes</td>
+    </tr>
+    <tr>
+      <td><code>each</code></td>
+      <td>Yes</td>
+      <td>Yes</td>
+    </tr>
+    <tr>
+      <td><code>commit</code></td>
+      <td>Yes</td>
+      <td>No</td>
+    </tr>
+    <tr>
+      <td><code>commit_sync</code></td>
+      <td>No</td>
+      <td>Yes</td>
+    </tr>
+    <tr>
+      <td><code>commit_async</code></td>
+      <td>No</td>
+      <td>Yes</td>
+    </tr>
+    <tr>
+      <td><code>acknowledge</code></td>
+      <td>No</td>
+      <td>Yes</td>
+    </tr>
+    <tr>
+      <td><code>acknowledge_batch</code></td>
+      <td>No</td>
+      <td>Yes</td>
+    </tr>
+    <tr>
+      <td><code>store_offset</code></td>
+      <td>Yes</td>
+      <td>No</td>
+    </tr>
+    <tr>
+      <td><code>seek</code></td>
+      <td>Yes</td>
+      <td>No</td>
+    </tr>
+    <tr>
+      <td><code>pause/resume</code></td>
+      <td>Yes</td>
+      <td>No</td>
+    </tr>
+  </tbody>
+</table>
 
-Methods that do not apply to share groups will raise a descriptive error when called.
+`Rdkafka::ShareConsumer` does not define the methods that do not apply to share groups. `#commit_sync` and `#commit_async` send pending acknowledgments to the broker. `#commit_sync` waits for the responses, `#commit_async` does not.
 
 ## Statistics Exposure
 
@@ -327,7 +382,7 @@ consumer = config.consumer
 
 KIP-932 defines two acknowledgment modes:
 
-- **Implicit**: Records acknowledged via `poll()` or `commit()`
+- **Implicit**: Records acknowledged via `#poll`, `#commit_sync` or `#commit_async`
 - **Explicit**: Per-record acknowledgment via `acknowledge()`
 
 ```ruby
