@@ -1,14 +1,12 @@
 Karafka Data Explorer lets you view the data produced to Kafka. The Explorer understands the routing table and can deserialize data before display.
 
-Below you can find the primary features of the Karafka Data Explorer.
-
 !!! warning "Large Payloads and Performance Considerations"
 
     Explorer is **not** suited for viewing and managing messages with large payloads (e.g., tens of MB in size). This is because it downloads all payloads for each page load, leading to significant network and memory usage. While it does not deserialize the data, the sheer volume of data transferred can cause performance bottlenecks.
 
 ### Topics List View
 
-Before diving deep into the data, having a bird's eye view of all available topics is essential. This feature offers a list of all the topics, allowing users to select and focus on specific ones. It serves as a starting point for data exploration, giving a clear overview of the topics landscape.
+This view lists the available topics. You select one to explore.
 
 <p align="center">
   <img src="https://karafka.io/assets/misc/printscreens/web-ui/pro-explorer1.png" alt="Karafka Web UI topics list view"/>
@@ -42,11 +40,11 @@ Dive deeper into each partition and scroll through the data using offset-based p
 
 ### Time-Based Offset Lookups
 
-Ever wanted to see a message generated at a particular moment? This feature facilitates precisely that. You can navigate to messages produced at specific times by performing time-based offset lookups. This functionality is particularly advantageous for debugging, allowing for precise tracking and resolution.
+You can navigate to messages produced at specific times by performing time-based offset lookups.
 
 ### Timestamp-Based Offset Lookups
 
-Need to investigate messages from a specific moment in time? Karafka Web UI provides Kafka messages timestamp-based offset lookups that enable you to jump directly to messages produced at exact Unix timestamps. This feature is invaluable for incident analysis, allowing you to correlate message production with system events or errors. Enter the timestamp, and the Explorer will navigate to the corresponding offset, making historical data exploration efficient and precise.
+Enter a Unix timestamp in milliseconds and the Explorer navigates to the first message produced at or after that time. If the timestamp is after the last message, the Explorer shows the latest page.
 
 <p align="center">
   <img src="https://karafka.io/assets/misc/printscreens/web-ui/explorer_timestamp_input.png" alt="Karafka Web UI timestamp-based offset lookup"/>
@@ -106,10 +104,6 @@ Publishing is controlled by the `#publish?` method of the messages policy and is
 ### Surroundings Lookup
 
 "Surroundings Lookup" enhances Karafka Web UI's debugging capabilities. It lets you navigate directly to a specific message and instantly view its preceding and subsequent messages. This is essential for understanding the context, especially during batch processing.
-
-### Summary
-
-The Karafka Data Explorer is your go-to solution for an in-depth exploration of data produced to Kafka. It is not just about viewing the data; it is about understanding it.
 
 ## See Also
 
