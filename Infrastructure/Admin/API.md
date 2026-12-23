@@ -1020,7 +1020,7 @@ The `Karafka::Admin.trigger_rebalance` method forces a rebalance for a given con
 Karafka::Admin.trigger_rebalance('my-group')
 ```
 
-Karafka always detects topics from the routing configuration and takes consumer settings from the first topic in the group to stay consistent with the actual consumer configuration. Karafka raises `Karafka::Errors::InvalidArgumentError` if the routing does not contain the group, or `Karafka::Errors::InvalidConfigurationError` if the group has no topics.
+Karafka always detects topics from the routing configuration. It takes consumer settings from the first topic in the group to stay consistent with the actual consumer configuration. Karafka raises `Karafka::Errors::InvalidArgumentError` if the routing does not contain the group, or `Karafka::Errors::InvalidConfigurationError` if the group has no topics.
 
 !!! note "Behavior Depends on the Rebalance Protocol"
 
