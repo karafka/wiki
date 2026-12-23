@@ -76,7 +76,7 @@ After adding new brokers to your cluster, existing topics will not automatically
 plan = Karafka::Admin::Replication.rebalance(topic: 'events')
 
 # Export and execute as usual
-plan.export_to_file('/tmp/rebalance.json')
+plan.export_to_file('reassignment.json')
 ```
 
 This is particularly useful after cluster expansion to ensure even load distribution.
@@ -225,7 +225,7 @@ kafka-reassign-partitions.sh \
   --verify
 ```
 
-The verify command will show progress for each partition. The reassignment is complete when all partitions show "completed successfully".
+The verify command will show progress for each partition. The reassignment is complete when each partition reports `Reassignment of partition <partition> is completed`.
 
 ## Validation and Error Handling
 
