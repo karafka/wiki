@@ -105,10 +105,10 @@ One reason it may be worth subscribing only to particular partitions of a topic 
 
 Another reason subscribing only to particular partitions can be helpful is to save time. When consuming all partitions of a topic, the iterator needs to search through all the partitions to find the data that matches the consumer's criteria. If you know to which partition the data you are looking for goes, you can skip the unnecessary search in other partitions, which can save a lot of time.
 
-To do so, you need to provide the list of the partitions with the initial offset or time. You can set the initial offset to `0` if you want to start from the beginning. If the `0` offset is unavailable, Karafka will seek to the beginning of the partition. You may also use negative per-partition offsets similar to how you use them for whole-topic subscriptions.
+To do so, you need to provide the list of the partitions with the initial offset or time. You can set the initial offset to `0` if you want to start from the beginning. If the `0` offset is unavailable, `auto.offset.reset` applies. It is `beginning` by default, so Karafka seeks to the beginning of the partition. If you override `settings`, keep `auto.offset.reset` set to `beginning`. You may also use negative per-partition offsets similar to how you use them for whole-topic subscriptions.
 
 ```ruby
-# Go through two partitions: 0, 5 and 7
+# Go through four partitions: 0, 5, 7 and 9
 # Get 100 most recent messages for partition 0
 # Get 10 000 most recent messages for partition 5
 # Get messages from last 60 seconds from partition 7
