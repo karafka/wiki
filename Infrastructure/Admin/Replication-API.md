@@ -87,24 +87,73 @@ The `plan_topic_replication` and `rebalance` methods return a `Replication` obje
 
 ### Plan Attributes
 
-| Attribute                    | Description                                                       |
-| ---------------------------- | ----------------------------------------------------------------- |
-| `topic`                      | The target topic name                                             |
-| `current_replication_factor` | The topic's current replication factor                            |
-| `target_replication_factor`  | The desired replication factor                                    |
-| `partitions_assignment`      | Hash mapping partition IDs to arrays of broker IDs                |
-| `reassignment_json`          | Kafka-compatible JSON string (version 1 format)                   |
-| `topics_to_move_json`        | Kafka-compatible topics-to-move JSON, for `--generate` comparison |
-| `execution_commands`         | Hash with `:generate`, `:execute`, and `:verify` CLI commands     |
-| `steps`                      | Array of human-readable step-by-step instructions                 |
+<table>
+  <thead>
+    <tr>
+      <th>Attribute</th>
+      <th>Description</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>topic</code></td>
+      <td>The target topic name</td>
+    </tr>
+    <tr>
+      <td><code>current_replication_factor</code></td>
+      <td>The topic's current replication factor</td>
+    </tr>
+    <tr>
+      <td><code>target_replication_factor</code></td>
+      <td>The desired replication factor</td>
+    </tr>
+    <tr>
+      <td><code>partitions_assignment</code></td>
+      <td>Hash mapping partition IDs to arrays of broker IDs</td>
+    </tr>
+    <tr>
+      <td><code>reassignment_json</code></td>
+      <td>Kafka-compatible JSON string (version 1 format)</td>
+    </tr>
+    <tr>
+      <td><code>topics_to_move_json</code></td>
+      <td>Kafka-compatible topics-to-move JSON, for <code>--generate</code> comparison</td>
+    </tr>
+    <tr>
+      <td><code>execution_commands</code></td>
+      <td>Hash with <code>:generate</code>, <code>:execute</code>, and <code>:verify</code> CLI commands</td>
+    </tr>
+    <tr>
+      <td><code>steps</code></td>
+      <td>Array of human-readable step-by-step instructions</td>
+    </tr>
+  </tbody>
+</table>
 
 ### Plan Methods
 
-| Method                             | Description                                               |
-| ---------------------------------- | --------------------------------------------------------- |
-| `export_to_file(path)`             | Writes the reassignment JSON to the specified file path   |
-| `export_topics_to_move_file(path)` | Writes the topics-to-move JSON to the specified file path |
-| `summary`                          | Returns a human-readable description of the plan          |
+<table>
+  <thead>
+    <tr>
+      <th>Method</th>
+      <th>Description</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>export_to_file(path)</code></td>
+      <td>Writes the reassignment JSON to the specified file path</td>
+    </tr>
+    <tr>
+      <td><code>export_topics_to_move_file(path)</code></td>
+      <td>Writes the topics-to-move JSON to the specified file path</td>
+    </tr>
+    <tr>
+      <td><code>summary</code></td>
+      <td>Returns a human-readable description of the plan</td>
+    </tr>
+  </tbody>
+</table>
 
 ### Example: Inspecting a Plan
 
@@ -181,15 +230,52 @@ The verify command will show progress for each partition. The reassignment is co
 
 The Replication API validates your request before generating a plan. Common validation errors include:
 
-| Error                           | Cause                                           | Solution                                           |
-| ------------------------------- | ----------------------------------------------- | -------------------------------------------------- |
-| Target RF must exceed current   | Attempting to decrease or maintain current RF   | Use a higher replication factor value              |
-| Target RF exceeds broker count  | Not enough brokers available                    | Add more brokers or use a lower RF                 |
-| Missing partition assignments   | Manual assignment does not cover all partitions | Include all partition IDs in the brokers hash      |
-| Duplicate brokers in assignment | Same broker listed twice for a partition        | Each broker ID must appear only once per partition |
-| Invalid broker ID               | Referenced broker does not exist                | Use only broker IDs present in the cluster         |
-| Invalid partition               | Partition not in the manual brokers hash        | Only reference partitions that exist in the topic  |
-| Wrong broker count              | Broker array size does not match target RF      | Match broker array size to the target RF           |
+<table>
+  <thead>
+    <tr>
+      <th>Error</th>
+      <th>Cause</th>
+      <th>Solution</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Target RF must exceed current</td>
+      <td>Attempting to decrease or maintain current RF</td>
+      <td>Use a higher replication factor value</td>
+    </tr>
+    <tr>
+      <td>Target RF exceeds broker count</td>
+      <td>Not enough brokers available</td>
+      <td>Add more brokers or use a lower RF</td>
+    </tr>
+    <tr>
+      <td>Missing partition assignments</td>
+      <td>Manual assignment does not cover all partitions</td>
+      <td>Include all partition IDs in the brokers hash</td>
+    </tr>
+    <tr>
+      <td>Duplicate brokers in assignment</td>
+      <td>Same broker listed twice for a partition</td>
+      <td>Each broker ID must appear only once per partition</td>
+    </tr>
+    <tr>
+      <td>Invalid broker ID</td>
+      <td>Referenced broker does not exist</td>
+      <td>Use only broker IDs present in the cluster</td>
+    </tr>
+    <tr>
+      <td>Invalid partition</td>
+      <td>Partition not in the manual brokers hash</td>
+      <td>Only reference partitions that exist in the topic</td>
+    </tr>
+    <tr>
+      <td>Wrong broker count</td>
+      <td>Broker array size does not match target RF</td>
+      <td>Match broker array size to the target RF</td>
+    </tr>
+  </tbody>
+</table>
 
 ### Example: Handling Validation Errors
 
