@@ -6,7 +6,7 @@ Developers can customize their data processing logic and perform data lookups ac
 
 One of the major benefits of the Iterator API is its flexibility. You can use it from any Ruby process, including Rake tasks, custom scripts, and the Rails console. This means you can easily integrate Kafka data processing into their existing workflows and automation tasks. It also makes it easy to perform ad-hoc data processing and analysis without complex infrastructure.
 
-!!! info "Iterator API Skips Compacted and Transaction Offsets"
+!!! info "Iterator API Skips Compacted Messages, Aborted Transactions, and Control Markers"
 
     When using the Iterator API to access Kafka data, it skips offsets of compacted messages. With the default `isolation.level` (`read_committed`), it also does not return messages of aborted transactions or transaction control markers. Messages of committed transactions are returned. With `read_uncommitted`, the Iterator also returns messages of aborted transactions. Skipped messages still take up offsets, so they are included in the total counts for the partition.
 
@@ -53,7 +53,7 @@ end
 
 One everyday use case for Karafka Pro Iterator API is to fetch the last N messages from each topic partition and process them instead of starting from the beginning. This can be useful when you need to perform data analysis or processing on the most recent data without dealing with the entire dataset. By using the Iterator API to fetch the last N messages from each partition, you can save time and resources and focus on processing only the most relevant data.
 
-When subscribing with a negative offset, Karafka will compute the offset from which it should start for each partition independently, ensuring that at least the requested number of messages is being processed.
+When subscribing with a negative offset, Karafka will compute the offset from which it should start for each partition independently. The start is the requested number of offsets before the high watermark, so the requested number counts offsets, not messages.
 
 ```ruby
 # Read and iterate over the last 10 000 messages available in each
