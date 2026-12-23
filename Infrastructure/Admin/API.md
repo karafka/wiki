@@ -354,9 +354,9 @@ By using the `.read_topic` method, you can read data from a given topic partitio
 
 !!! note "`.read_topic` Skips Compacted and Transaction Offsets"
 
-    When using the `.read_topic` method in the Karafka Admin API to retrieve messages from a topic partition, this method skips offsets of compacted messages and transactions-related messages. This means that these specific messages will not be fetched or displayed even if they exist in the topic partition. However, while these messages are skipped during retrieval, they are still included in the total counts for those in that partition.
+    When using the `.read_topic` method in the Karafka Admin API to retrieve messages from a topic partition, this method skips offsets of compacted messages. With the default `isolation.level` (`read_committed`), it also does not return messages of aborted transactions or transaction control markers. Messages of committed transactions are returned. With `read_uncommitted`, `.read_topic` also returns messages of aborted transactions. Skipped messages still take up offsets, so they are included in the total counts for the partition.
 
-    This behavior implies that if you request a certain number of the most recent messages, say the last 10, and all these 10 messages were either related to transactions or were compacted, then the `.read_topic` method will return no data. Thus, you might find situations where you expect data based on the total count but get none due to this offset-skipping behavior.
+    This behavior implies that if you request a certain number of the most recent messages, say the last 10, and all these 10 offsets hold compacted messages, aborted transaction messages, or transaction control markers, then the `.read_topic` method returns no data. You might find situations where you expect data based on the total count but get none due to this offset-skipping behavior.
 
 ### Getting Last N Messages
 
