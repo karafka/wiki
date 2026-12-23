@@ -6,9 +6,11 @@ Developers can customize their data processing logic and perform data lookups ac
 
 One of the major benefits of the Iterator API is its flexibility. You can use it from any Ruby process, including Rake tasks, custom scripts, and the Rails console. This means you can easily integrate Kafka data processing into their existing workflows and automation tasks. It also makes it easy to perform ad-hoc data processing and analysis without complex infrastructure.
 
-!!! info "Iterator API and Compacted Messages"
+!!! info "Iterator API Skips Compacted and Transaction Offsets"
 
-    When using Karafka's Iterator API to access Kafka data, it skips compacted messages and transactions-related messages during reading. However, these skipped messages are still included in the overall count. For instance, if you request the last 10 messages and all are transaction-related or compacted, the API will return no data, but they are counted in the total.
+    When using the Iterator API to access Kafka data, it skips offsets of compacted messages. With the default `isolation.level` (`read_committed`), it also does not return messages of aborted transactions or transaction control markers. Messages of committed transactions are returned. With `read_uncommitted`, the Iterator also returns messages of aborted transactions. Skipped messages still take up offsets, so they are included in the total counts for the partition.
+
+    This behavior implies that if you request a certain number of the most recent messages, say the last 10, and all these 10 offsets hold compacted messages, aborted transaction messages, or transaction control markers, then the Iterator returns no data. You might find situations where you expect data based on the total count but get none due to this offset-skipping behavior.
 
 ## Usage
 
