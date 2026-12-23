@@ -69,7 +69,7 @@ Manual assignment is useful when you need to:
 
 ## Rebalancing Replicas
 
-After adding new brokers to your cluster, existing topics will not automatically use them. The `rebalance` method helps redistribute replicas across all available brokers while maintaining the current replication factor:
+After adding new brokers to your cluster, existing topics do not automatically use them. The `rebalance` method helps redistribute replicas across all available brokers while maintaining the current replication factor:
 
 ```ruby
 # Rebalance replicas across all brokers without changing replication factor
@@ -225,7 +225,7 @@ kafka-reassign-partitions.sh \
   --verify
 ```
 
-The verify command will show progress for each partition. The reassignment is complete when each partition reports `Reassignment of partition <partition> is completed`.
+The verify command shows progress for each partition. The reassignment is complete when each partition reports `Reassignment of partition <partition> is completed`.
 
 ## Validation and Error Handling
 
