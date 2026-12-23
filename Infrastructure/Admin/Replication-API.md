@@ -178,7 +178,7 @@ puts plan.reassignment_json
 
 ## Executing the Plan
 
-After generating a plan, you need to execute it using Kafka's native `kafka-reassign-partitions.sh` tool. The process involves three phases: generate (validate), execute, and verify.
+After generating a plan, you need to execute it using Kafka's native `kafka-reassign-partitions.sh` tool. The `execution_commands` hash provides `:generate`, `:execute`, and `:verify` commands. `:generate` is optional: it asks Kafka to propose its own plan so you can compare it with the Karafka plan.
 
 ### Step-by-Step Execution
 
@@ -195,10 +195,10 @@ plan.export_to_file('/tmp/reassignment.json')
 plan.steps.each { |step| puts step }
 ```
 
-The execution commands hash provides ready-to-use CLI commands:
+Each command is a template with a `<KAFKA_BROKERS>` placeholder you replace with your broker addresses:
 
 ```ruby
-# Validate the plan (optional but recommended)
+# (Optional) Ask Kafka to propose its own plan for comparison
 puts plan.execution_commands[:generate]
 
 # Execute the reassignment
@@ -266,7 +266,7 @@ The Replication API validates your request before generating a plan. Common vali
     </tr>
     <tr>
       <td>Invalid partition</td>
-      <td>Partition not in the manual brokers hash</td>
+      <td>Manual assignment references a partition not in the topic</td>
       <td>Only reference partitions that exist in the topic</td>
     </tr>
     <tr>
