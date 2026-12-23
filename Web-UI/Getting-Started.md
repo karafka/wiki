@@ -264,7 +264,7 @@ Karafka Web UI requires external operating system commands only on macOS (Darwin
 
 ### Linux Systems
 
-On Linux systems (Debian, Alpine, Wolfi), external shell commands are not required, as the code now uses native Ruby methods or alternative approaches to gathering the same information.
+On Linux systems (Debian, Alpine, Wolfi), Karafka Web UI requires no external shell commands.
 
 This makes deployments on Linux systems (especially in containers) simpler and more reliable by eliminating dependencies on external tools.
 
