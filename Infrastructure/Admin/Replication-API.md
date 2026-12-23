@@ -38,7 +38,7 @@ plan = Karafka::Admin.plan_topic_replication(
 puts plan.summary
 
 # Export the JSON file for kafka-reassign-partitions.sh
-plan.export_to_file('/tmp/reassignment.json')
+plan.export_to_file('reassignment.json')
 
 # Get the execution commands
 puts plan.execution_commands[:execute]
@@ -189,16 +189,17 @@ plan = Karafka::Admin.plan_topic_replication(
 )
 
 # 1. Export the reassignment JSON
-plan.export_to_file('/tmp/reassignment.json')
+plan.export_to_file('reassignment.json')
 
 # 2. View the recommended commands
 plan.steps.each { |step| puts step }
 ```
 
-Each command is a template with a `<KAFKA_BROKERS>` placeholder you replace with your broker addresses:
+Each command is a template. Replace `<KAFKA_BROKERS>` with your broker addresses. Each command reads a JSON file from the current directory: `reassignment.json` for `:execute` and `:verify`, and `topics-to-move.json` for `:generate`. Export to those names before you run the commands:
 
 ```ruby
-# (Optional) Ask Kafka to propose its own plan for comparison
+# (Optional) Export the topics-to-move file, then ask Kafka to propose its own plan
+plan.export_topics_to_move_file('topics-to-move.json')
 puts plan.execution_commands[:generate]
 
 # Execute the reassignment
@@ -214,13 +215,13 @@ puts plan.execution_commands[:verify]
 # Execute the reassignment
 kafka-reassign-partitions.sh \
   --bootstrap-server localhost:9092 \
-  --reassignment-json-file /tmp/reassignment.json \
+  --reassignment-json-file reassignment.json \
   --execute
 
 # Monitor progress (run periodically until complete)
 kafka-reassign-partitions.sh \
   --bootstrap-server localhost:9092 \
-  --reassignment-json-file /tmp/reassignment.json \
+  --reassignment-json-file reassignment.json \
   --verify
 ```
 
