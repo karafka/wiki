@@ -32,7 +32,7 @@ The dashboard provides an all-encompassing insight into your Karafka operations.
 
     [Karafka Pro](https://karafka.io/#become-pro) adds more consumer metrics and detailed consumer inspection.
 
-The consumers status view allows users to view and monitor the performance of Kafka-running consumers. The page displays real-time data and aggregated metrics about the status of the consumers, such as their current offset, lag, the current state of consumers, and others.
+The consumers status view allows users to view and monitor the performance of Kafka-running consumers. The page displays real-time data and aggregated metrics about the status of the consumers. These include their current offset, lag, the current state of consumers, and others.
 
 <p align="center">
   <img src="https://karafka.io/assets/misc/printscreens/web-ui/consumers.png" alt="karafka web consumers view" />
@@ -134,7 +134,7 @@ This dashboard shows the health and lags of consumer groups, as Karafka processe
 
 ## Routing
 
-The Routing UI view allows users to inspect Karafka's routing configuration, including details about particular topics. It recognizes the routing patterns, though it is worth remembering that it can take Karafka Web UI up to 5 minutes to identify and map newly detected topics due to the internal caching layer (this delay is at most 5 seconds outside `production`).
+The Routing UI view allows users to inspect Karafka's routing configuration, including details about particular topics. It recognizes the routing patterns. Due to the internal caching layer, it can take Karafka Web UI up to 5 minutes to identify and map newly detected topics. Outside `production`, this delay is at most 5 seconds.
 
 <p align="center">
   <img src="https://karafka.io/assets/misc/printscreens/web-ui/routing1.png" alt="karafka web routing view" />
@@ -248,7 +248,7 @@ An empty listing shows `No ACLs to show: the cluster has none, does not enforce 
 
 Some rules use a resource type or operation that cannot be decoded, such as a delegation-token rule or a token-related operation. When such a rule is present, the Web UI cannot list the rules. It shows `The ACL rules of this cluster cannot be listed.` with the reason instead of the table.
 
-In Pro, the Distribution view shows how partitions are spread across brokers: a chart of leader partitions per broker, plus each broker's leader, follower and replica counts, their shares, and out-of-sync replicas. Brokers that carry noticeably more or less than their share are flagged, which helps you spot an unbalanced cluster before it becomes a hot spot. You can open the view for a single broker to see its partitions.
+In Pro, the Distribution view shows how partitions are spread across brokers. It includes a chart of leader partitions per broker, plus each broker's leader, follower and replica counts, their shares, and out-of-sync replicas. Brokers that carry noticeably more or less than their share are flagged, which helps you spot an unbalanced cluster before it becomes a hot spot. You can open the view for a single broker to see its partitions.
 
 ## Status
 
@@ -274,7 +274,7 @@ Each check may display one of the following statuses:
       </tr>
       <tr>
           <td>Failure</td>
-          <td>Check has failed. Additional information should be provided to explain the nature of the issue.</td>
+          <td>Check has failed. More information should be provided to explain the nature of the issue.</td>
       </tr>
       <tr>
           <td>Halted</td>

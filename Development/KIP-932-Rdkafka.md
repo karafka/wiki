@@ -15,13 +15,13 @@ rdkafka-ruby is an FFI wrapper around librdkafka. **All KIP-932 functionality de
 | Component | Status | Notes |
 | --------- | ------ | ----- |
 | librdkafka KIP-932 | Preview | librdkafka [v2.15.0](https://github.com/confluentinc/librdkafka/releases/tag/v2.15.0) (2026-06-30) shipped a preview share consumer implementation with a new `rd_kafka_share_*` public API. See also [confluentinc/librdkafka#5441](https://github.com/confluentinc/librdkafka/issues/5441). |
-| rdkafka-ruby bindings | Blocked | `karafka-rdkafka` is still pinned to librdkafka 2.14.2 (per `ext/build_common.sh`), predating the Preview implementation |
+| rdkafka-ruby bindings | Shipped | `karafka-rdkafka` exposes the share consumer as `Rdkafka::ShareConsumer`, bound to the librdkafka `rd_kafka_share_*` API |
 
-Once librdkafka implements KIP-932, rdkafka-ruby will need to expose the new APIs through FFI bindings.
+karafka-rdkafka exposes the share group APIs through FFI bindings on `Rdkafka::ShareConsumer`.
 
 !!! info "No Known librdkafka Stability Blocker (2026-09)"
 
-    During early `karafka-rdkafka` share-consumer experimentation, interpreter segfaults were observed with both the plain consumer and the share consumer. These were traced to a corrupted/vanished mise-managed Ruby installation in an ephemeral development container - an environment artifact, **not** a librdkafka or karafka-rdkafka defect. No library-level stability blocker for the Preview share consumer is currently known; the remaining work is the version bump off 2.14.2 and the FFI bindings themselves.
+    During early `karafka-rdkafka` share-consumer experimentation, interpreter segfaults were observed with both the plain consumer and the share consumer. These were traced to a corrupted/vanished mise-managed Ruby installation in an ephemeral development container - an environment artifact, **not** a librdkafka or karafka-rdkafka defect. No library-level stability blocker for the Preview share consumer is currently known.
 
 ## KIP-932 Overview
 
@@ -130,7 +130,7 @@ The exact API signatures will depend on librdkafka's implementation decisions.
 
 ## API Design: Extended Consumer Class
 
-Following librdkafka's approach, rdkafka-ruby will extend the existing `Consumer` class rather than creating a separate class. The group type is determined by configuration.
+This plan extends the existing `Consumer` class rather than creating a separate class. The shipped design uses a separate `Rdkafka::ShareConsumer` class instead: `#acknowledge` and `#acknowledge_batch` live there.
 
 ### New Consumer Methods
 
@@ -140,6 +140,7 @@ module Rdkafka
     # Existing methods remain unchanged...
 
     # NEW: Share group acknowledgment
+    # Shipped on Rdkafka::ShareConsumer as #acknowledge(message, type = :accept)
     # @param message [Message] The message to acknowledge
     # @param type [Symbol] :accept, :release, or :reject
     def acknowledge(message, type = :accept)
@@ -147,6 +148,7 @@ module Rdkafka
     end
 
     # NEW: Batch acknowledgment
+    # Shipped on Rdkafka::ShareConsumer as #acknowledge_batch(messages, type = :accept)
     # @param messages [Array<Message>] Messages to acknowledge
     # @param type [Symbol] :accept, :release, or :reject
     def acknowledge_batch(messages, type = :accept)
@@ -160,6 +162,12 @@ module Rdkafka
   end
 end
 ```
+
+Batch acknowledgment shipped on `Rdkafka::ShareConsumer` as `#acknowledge_batch(messages, type = :accept)`, not on `Consumer`. It acknowledges messages delivered by `#poll` with one acknowledge type, as one call instead of one `#acknowledge` per message.
+
+Before acknowledging anything, `#acknowledge_batch` checks every entry. An entry that is not a `ShareConsumer::Message` and does not respond to `#topic`, `#partition` and `#offset` raises `ArgumentError` and nothing is acknowledged. `#poll` returns an `RdkafkaError` in place of a message that failed to build, so such error entries raise `ArgumentError` in a batch. Acknowledge each error entry on its own first with `#acknowledge` and an object built from the error's `details`, and leave it out of the batch.
+
+`#acknowledge_batch` acknowledges the messages in the given order. It stops at the first message that cannot be acknowledged and raises its `RdkafkaError`. The messages before it stay acknowledged. The ones after it are not acknowledged. An unknown `type` raises `ArgumentError` before anything is acknowledged, as with `#acknowledge`.
 
 ### New Constants
 
@@ -204,19 +212,74 @@ end
 
 When using a share group consumer, certain methods do not apply:
 
-| Method | Consumer Group | Share Group |
-| ------ | -------------- | ----------- |
-| `subscribe` | Yes | Yes |
-| `poll` | Yes | Yes |
-| `each` | Yes | Yes |
-| `commit` | Yes | Yes (commits acknowledgments) |
-| `acknowledge` | No | Yes |
-| `acknowledge_batch` | No | Yes |
-| `store_offset` | Yes | No (raises error) |
-| `seek` | Yes | No (raises error) |
-| `pause/resume` | Yes | No (raises error) |
+<table>
+  <thead>
+    <tr>
+      <th>Method</th>
+      <th>Consumer Group</th>
+      <th>Share Group</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>subscribe</code></td>
+      <td>Yes</td>
+      <td>Yes</td>
+    </tr>
+    <tr>
+      <td><code>poll</code></td>
+      <td>Yes</td>
+      <td>Yes</td>
+    </tr>
+    <tr>
+      <td><code>each</code></td>
+      <td>Yes</td>
+      <td>Yes</td>
+    </tr>
+    <tr>
+      <td><code>commit</code></td>
+      <td>Yes</td>
+      <td>No</td>
+    </tr>
+    <tr>
+      <td><code>commit_sync</code></td>
+      <td>No</td>
+      <td>Yes</td>
+    </tr>
+    <tr>
+      <td><code>commit_async</code></td>
+      <td>No</td>
+      <td>Yes</td>
+    </tr>
+    <tr>
+      <td><code>acknowledge</code></td>
+      <td>No</td>
+      <td>Yes</td>
+    </tr>
+    <tr>
+      <td><code>acknowledge_batch</code></td>
+      <td>No</td>
+      <td>Yes</td>
+    </tr>
+    <tr>
+      <td><code>store_offset</code></td>
+      <td>Yes</td>
+      <td>No</td>
+    </tr>
+    <tr>
+      <td><code>seek</code></td>
+      <td>Yes</td>
+      <td>No</td>
+    </tr>
+    <tr>
+      <td><code>pause/resume</code></td>
+      <td>Yes</td>
+      <td>No</td>
+    </tr>
+  </tbody>
+</table>
 
-Methods that do not apply to share groups will raise a descriptive error when called.
+`Rdkafka::ShareConsumer` does not define the methods that do not apply to share groups. `#commit_sync` and `#commit_async` send pending acknowledgments to the broker. `#commit_sync` waits for the responses, `#commit_async` does not.
 
 ## Statistics Exposure
 
@@ -319,7 +382,7 @@ consumer = config.consumer
 
 KIP-932 defines two acknowledgment modes:
 
-- **Implicit**: Records acknowledged via `poll()` or `commit()`
+- **Implicit**: Records acknowledged via `#poll`, `#commit_sync` or `#commit_async`
 - **Explicit**: Per-record acknowledgment via `acknowledge()`
 
 ```ruby

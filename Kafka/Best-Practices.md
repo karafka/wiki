@@ -22,9 +22,9 @@ When upgrading to Kafka 4.0, ensure all brokers and clients are at version 2.1+ 
 
 The [new consumer group protocol](Kafka-New-Rebalance-Protocol) (`group.protocol=consumer`) delivers up to 20x faster rebalancing when available - worth enabling once your cluster supports it.
 
-!!! warning "Share Groups Are Preview Only"
+!!! note "Share Groups Are Not Yet Available in Karafka"
 
-    Kafka 4.0 introduces Share Groups (KIP-932), which provide queue-like semantics where multiple consumers can read from the same partition with per-message acknowledgment - similar to RabbitMQ. However, clusters using this early-access feature cannot upgrade to Kafka 4.1 because the internal data format may change between versions. Keep Share Groups out of production for now.
+    Share groups (KIP-932) are generally available in Apache Kafka. They provide queue-like semantics where multiple consumers can read from the same partition with per-message acknowledgment - similar to RabbitMQ. Karafka's share group support is in progress, so you cannot use share groups through Karafka yet. Follow the progress in [GitHub issue #2953](https://github.com/karafka/karafka/issues/2953) and read [Consumer Groups vs Share Groups](Basics-Consumer-Groups-vs-Share-Groups).
 
 ## Choosing Partition Counts
 

@@ -353,7 +353,7 @@ The `enable.partition.eof` configuration option changes how Karafka responds whe
 
 ### Downsides of Early Yield
 
-- **Potential for Increased CPU Usage**: In highly active systems where new messages are frequently published, constantly checking for the end of partition could lead to increased CPU utilization. This is because the system needs to manage and check state transitions more frequently.
+- **Potential for Increased CPU Usage**: In highly active systems where new messages are frequently produced, constantly checking for the end of partition could lead to increased CPU utilization. This is because the system needs to manage and check state transitions more frequently.
 
 - **Complexity in Batch Processing**: For applications that are optimized for batch processing, this setting might disrupt the batching logic, as messages could be processed in smaller batches, potentially leading to inefficiencies.
 

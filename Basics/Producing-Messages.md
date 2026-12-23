@@ -134,7 +134,7 @@ SolidQueue.on_worker_stop do
   ::Karafka.producer.close
 end
 
-# Below is optional - useful only when publishing events to Kafka
+# Below is optional - useful only when producing messages to Kafka
 # from the supervisor process
 SolidQueue.on_stop do
   ::Karafka.producer.close

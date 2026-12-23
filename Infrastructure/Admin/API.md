@@ -867,7 +867,7 @@ Karafka::Admin.describe_consumer_groups(%w[billing orders-processor]).each do |g
 end
 ```
 
-Each group id must be a `String` with valid UTF-8 bytes and without a null byte. Otherwise, `.describe_consumer_groups` raises `Karafka::Errors::InvalidConfigurationError`. The `.seek_consumer_group`, `.copy_consumer_group`, `.rename_consumer_group`, `.delete_consumer_group`, `.delete_consumer_group_offsets`, `.read_lags_with_offsets` and `.read_committed_offsets` methods also raise this error for a group id with a null byte.
+Each group id must be a `String` with valid UTF-8 bytes and without a null byte. Otherwise, `.describe_consumer_groups` raises `Karafka::Errors::InvalidArgumentError`. This error is a subclass of `Karafka::Errors::InvalidConfigurationError`, so `rescue InvalidConfigurationError` also catches it. The `.seek_consumer_group`, `.copy_consumer_group`, `.rename_consumer_group`, `.delete_consumer_group`, `.delete_consumer_group_offsets`, `.read_lags_with_offsets`, and `.read_committed_offsets` methods also raise this error for a group id with a null byte.
 
 The `.read_topic`, `.create_topic`, `.delete_topic`, `.create_partitions`, `.read_watermark_offsets`, `.read_partition_offsets`, `.delete_records`, `.topic_info`, `.describe_topics`, `.seek_consumer_group`, `.copy_consumer_group`, `.rename_consumer_group`, `.delete_consumer_group_offsets` and `.read_lags_with_offsets` methods also raise this error for a topic name with a null byte. The same rule applies to the resource names of the [Admin Configs API](Infrastructure-Admin-Configs-API) and to the `resource_name`, `principal` and `host` of the [Admin ACLs API](Infrastructure-Admin-Acls-API).
 
@@ -1020,7 +1020,7 @@ The `Karafka::Admin.trigger_rebalance` method forces a rebalance for a given con
 Karafka::Admin.trigger_rebalance('my-group')
 ```
 
-Karafka always detects topics from the routing configuration and takes consumer settings from the first topic in the group to stay consistent with the actual consumer configuration. Karafka raises `Karafka::Errors::InvalidConfigurationError` if the routing does not contain the group or the group has no topics.
+Karafka always detects topics from the routing configuration. It takes consumer settings from the first topic in the group to stay consistent with the actual consumer configuration. Karafka raises `Karafka::Errors::InvalidArgumentError` if the routing does not contain the group, or `Karafka::Errors::InvalidConfigurationError` if the group has no topics.
 
 !!! note "Behavior Depends on the Rebalance Protocol"
 

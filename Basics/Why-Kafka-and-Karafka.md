@@ -4,7 +4,7 @@ Apache Kafka is a distributed event streaming platform built around a simple ide
 
 ## The Core Difference: A Log, Not a Queue
 
-Traditional message queues - including Sidekiq backed by Redis, RabbitMQ, and Solid Queue - are built around the concept of work delivery: a job goes in, a worker picks it up, and the queue forgets it ever existed. This model is excellent for background tasks that fit neatly into a command pattern ("send this email," "resize this image").
+Traditional message queues - including Sidekiq backed by Redis, RabbitMQ, and Solid Queue - are built around the concept of work delivery. A job goes in, a worker picks it up, and the queue forgets it ever existed. This model is excellent for background tasks that fit neatly into a command pattern ("send this email," "resize this image").
 
 Kafka is built around a different abstraction: the **event log**. When something happens in your system, you append a message describing what happened. That message stays in Kafka. Every consumer who is interested in that message reads it on their own schedule, at their own pace, from their own position in the log. Kafka does not care how many consumers you have or whether they are keeping up.
 
@@ -103,7 +103,7 @@ Choosing a message system is a trade-off. Here is how Kafka compares to the tool
 
 ### Key Kafka Capabilities / Throughput and Latency
 
-Kafka's architecture is optimized for sustained high throughput. Sequential disk writes, zero-copy I/O via `sendfile`, and aggressive batching at every layer allow Kafka to move data at rates that other systems cannot match without significant infrastructure.
+Kafka's architecture is optimized for sustained high throughput. Sequential disk writes, zero-copy I/O via `sendfile`, and aggressive batching at every layer allow Kafka to move data at high rates. Other systems cannot match those rates without significant infrastructure.
 
 A single Karafka process can comfortably handle tens of thousands of messages per second. At the cluster level, throughput scales horizontally by adding brokers and partitions.
 
@@ -156,7 +156,7 @@ Kafka tends to be the right choice when:
 
 Kafka adds real operational complexity. It is **not** the right tool for every situation.
 
-Sidekiq is simpler, well-understood, and enough for the vast majority of Rails background processing. If your use case is "send a welcome email when a user signs up" or "generate a PDF in the background," you do not need Kafka.
+Sidekiq is simpler, well-understood, and enough for the vast majority of Rails background processing. Use cases like "send a welcome email when a user signs up" or "generate a PDF in the background" do not need Kafka.
 
 Consider staying with simpler alternatives when:
 
@@ -169,11 +169,11 @@ Consider staying with simpler alternatives when:
 
 ## Kafka Queues: Queue Semantics for Kafka
 
-Kafka has historically required partitioning upfront: you need to know how much parallelism you want and configure partitions accordingly. Consumer groups are limited to one consumer per partition, which can make certain workloads - those that need many workers processing jobs from a single stream - harder to express naturally.
+Kafka has historically required partitioning upfront: you need to know how much parallelism you want and configure partitions accordingly. Consumer groups are limited to one consumer per partition. This can make certain workloads - those that need many workers processing jobs from a single stream - harder to express naturally.
 
 KIP-932 introduces **share groups**, a new consumer model that brings queue-like semantics to Kafka. Share groups allow multiple consumers to cooperatively consume from the same partition with individual per-message acknowledgment. Each message can be accepted, released for retry, or rejected after a configurable number of delivery attempts. Unlike traditional consumer groups, share groups have no upper bound on consumer count tied to partition count.
 
-This closes the gap between Kafka and classic message queues for workloads that benefit from it, while keeping all of Kafka's durability, replication, and multi-consumer group capabilities intact.
+This closes the gap between Kafka and classic message queues for workloads that benefit from it. It keeps all of Kafka's durability, replication, and multi-consumer group capabilities intact.
 
 !!! note "Kafka Queues support in Karafka is under development"
     Karafka support for Kafka Queues (KIP-932 / share groups) is in progress. The feature is production-ready in Kafka. librdkafka and Karafka-Rdkafka have a preview share consumer that is not production-ready. Follow [GitHub issue #2953](https://github.com/karafka/karafka/issues/2953) for updates.
@@ -184,11 +184,11 @@ This closes the gap between Kafka and classic message queues for workloads that 
 
 Karafka is a production-ready Ruby and Rails framework for building Kafka consumers. It handles the operational concerns that would otherwise fall on you: consumer lifecycle management, offset committing, partition rebalancing, multi-threaded processing, error handling, and observability.
 
-WaterDrop, part of the same ecosystem, handles the producer side - producing messages to Kafka topics from any Ruby process, including Rails controllers, Active Job callbacks, and Rake tasks.
+WaterDrop, part of the same ecosystem, handles the producer side. It produces messages to Kafka topics from any Ruby process, including Rails controllers, Active Job callbacks, and Rake tasks.
 
-Karafka Web UI rounds out the picture on the operational side. It is a self-hosted monitoring interface that gives you real-time visibility into consumer group health, partition lag, message throughput, and individual consumer status - all without leaving your browser and without any external dependencies beyond what you already run. When something goes wrong at two in the morning, you will want it.
+Karafka Web UI rounds out the picture on the operational side. It is a self-hosted monitoring interface that gives you real-time visibility into consumer group health, partition lag, message throughput, and individual consumer status. You get all of this without leaving your browser and without any external dependencies beyond what you already run. When something goes wrong at two in the morning, you will want it.
 
-Together, these three components give you the full Kafka integration surface within familiar Ruby idioms: WaterDrop for producing, Karafka for consuming, and a Web UI for observing and exploring.
+Together, these three components give you the full Kafka integration surface within familiar Ruby idioms. WaterDrop is for producing, Karafka for consuming, and a Web UI for observing and exploring.
 
 <p align="center">
   <img src="https://karafka.io/assets/misc/printscreens/web-ui.png" alt="Karafka Web UI dashboard"/>
@@ -198,17 +198,17 @@ Together, these three components give you the full Kafka integration surface wit
 
 Karafka is used by thousands of organizations in production - from early-stage startups processing their first event streams to enterprises moving billions of messages a day. That scale of adoption is not just a vanity metric. It is a direct, practical benefit to every user.
 
-Every bug that surfaces in one environment gets fixed for all of them. Every edge case that bites a company running Kafka on degraded infrastructure becomes a hardened code path. Every disaster - lag spikes, rebalance storms, broker failures, poison-pill messages - that has been encountered and survived by someone in the community has shaped how Karafka handles the same scenario for you. You inherit years of battle-tested recovery protocols without having to experience the disasters yourself.
+Every bug that surfaces in one environment gets fixed for all of them. Every edge case that bites a company running Kafka on degraded infrastructure becomes a hardened code path. Every disaster that someone in the community has encountered and survived has shaped how Karafka handles the same scenario for you. Examples include lag spikes, rebalance storms, broker failures, and poison-pill messages. You inherit years of battle-tested recovery protocols without having to experience the disasters yourself.
 
-The same applies to capabilities. Features that started as specific production needs - Virtual Partitions, Long-Running Jobs, Parallel Segments, the Enhanced Dead Letter Queue - exist because real teams hit real limits and the solutions were folded back into the framework. When you adopt Karafka, you get the accumulated discoveries of an active ecosystem, not just the code that existed when you first ran `bundle install`.
+The same applies to capabilities. Features that started as specific production needs - Virtual Partitions, Long-Running Jobs, Parallel Segments, the Enhanced Dead Letter Queue - exist because real teams hit real limits. The solutions were folded back into the framework. When you adopt Karafka, you get the accumulated discoveries of an active ecosystem, not just the code that existed when you first ran `bundle install`.
 
 ## Administrative APIs and Operational Control
 
 Kafka is operationally dense. Partitions need to be managed. Offsets need to be reset. Consumer groups need to be inspected, paused, or stopped cleanly without losing data. Topics need to be created, altered, and monitored. None of this is optional in a production system - it is the work that keeps everything running.
 
-Karafka exposes extensive administrative APIs that make these operations first-class Ruby citizens. You can query cluster state, manage consumer group offsets, inspect topic configurations, and coordinate consumer lifecycle from within your application or from a Rake task - without dropping into the Kafka CLI or writing bespoke JVM tooling.
+Karafka exposes extensive administrative APIs that make these operations first-class Ruby citizens. You can query cluster state, manage consumer group offsets, inspect topic configurations, and coordinate consumer lifecycle from within your application or from a Rake task. This avoids dropping into the Kafka CLI or writing bespoke JVM tooling.
 
-This matters most at the worst moments. When lag is climbing at two in the morning, the difference between resolving an incident in minutes and resolving it in hours is often whether you can act precisely and quickly from a familiar interface. Karafka's administrative APIs, combined with the Web UI, give you that use. Pause a consumer, inspect what is backed up, reset to a safe offset, and resume - without a deployment, without waking up a second person, and without guessing.
+This matters most at the worst moments. When lag is climbing at two in the morning, you want to resolve the incident in minutes, not hours. That difference often comes down to whether you can act precisely and quickly from a familiar interface. Karafka's administrative APIs, combined with the Web UI, give you that use. Pause a consumer, inspect what is backed up, reset to a safe offset, and resume. You do this without a deployment, without waking up a second person, and without guessing.
 
 <p align="center">
   <img src="https://karafka.io/assets/misc/printscreens/web-ui/health.png" alt="Karafka Web UI health dashboard"/>
@@ -223,7 +223,7 @@ The question "what would I actually use Kafka for?" comes up frequently. Below a
 
 ### Marketplace Order Checkout That Triggers Ten Things at Once
 
-A Rails marketplace app has a `PlaceOrder` service. Today, placing an order means: decrement inventory, capture the Stripe payment, email the buyer, notify the seller, generate a shipping label, update the search index so the listing shows "sold," push an event to the analytics warehouse, and enqueue a review-request email for 7 days later. All of that lives in one fat service object or a chain of Sidekiq jobs kicked off from a single controller action. Adding a loyalty points feature means editing the checkout code. Removing the review email means coordinating with whoever owns the order flow.
+A Rails marketplace app has a `PlaceOrder` service. Today, placing an order means: decrement inventory, capture the Stripe payment, email the buyer, and notify the seller. It also means: generate a shipping label, update the search index so the listing shows "sold," and push an event to the analytics warehouse. It also means: enqueue a review-request email for 7 days later. All of that lives in one fat service object or a chain of Sidekiq jobs kicked off from a single controller action. Adding a loyalty points feature means editing the checkout code. Removing the review email means coordinating with whoever owns the order flow.
 
 With Kafka, the checkout controller produces a single `order.placed` message and returns a 200:
 
@@ -296,7 +296,7 @@ The controller responds in under a millisecond. A Karafka consumer processes web
 
 A Rails app lets users update their profile: name, email, avatar, notification preferences. Each update is a background job. With Sidekiq, if a user changes their email to `new@example.com` and then changes it again to `final@example.com`, there is no guarantee which job runs first. The user might end up with `new@example.com` because the second job finished before the first.
 
-With Kafka, using the user ID as the message key guarantees every update for user 12345 goes to the same partition and is processed in exactly the order it was produced. The first email change processes, then the second. No race conditions, no locks, no retries.
+With Kafka, using the user ID as the message key guarantees every update for user 12345 goes to the same partition. With `enable.idempotence` set to `true`, each is processed in exactly the order you produce it. The first email change processes, then the second. No race conditions, no locks, no retries.
 
 ```ruby
 # The key: parameter ensures all updates for the same user
@@ -312,7 +312,7 @@ Karafka's [Active Job](Consumer-Groups-Active-Job) adapter lets you keep the sta
 
 ### E-Commerce Fraud Detection With a Cancellation Window
 
-An online store processes thousands of orders per hour. Some are fraudulent. The team wants a short window - say 5 minutes - between when an order is placed and when fulfillment begins, so the fraud detection model can score it. If the order is flagged, it gets moved to a review queue. If the customer cancels within the window, the cancellation is free.
+An online store processes thousands of orders per hour. Some are fraudulent. The team wants a short window - say 5 minutes - between when an order is placed and when fulfillment begins. This gives the fraud detection model time to score it. If the order is flagged, it gets moved to a review queue. If the customer cancels within the window, the cancellation is free.
 
 [Delayed Topics](Pro-Consumer-Groups-Delayed-Topics) handle this naturally: order messages are delayed by 5 minutes before the fulfillment consumer sees them. During that window, a separate fraud-scoring consumer evaluates each order in real time. Flagged orders are moved to a [Dead Letter Queue](Consumer-Groups-Dead-Letter-Queue) for human review. Clean orders proceed to fulfillment after the delay.
 
@@ -388,7 +388,7 @@ class SearchIndexConsumer < ApplicationConsumer
 end
 ```
 
-The search team, recommendations team, browse team, and analytics team each deploy independently, process at their own pace, and the marketplace team never hears about it.
+The search team, recommendations team, browse team, and analytics team each deploy independently and process at their own pace. The marketplace team never hears about it.
 
 ## See Also
 
