@@ -1,4 +1,4 @@
-Karafka's Scheduled Messages feature allows users to designate specific times for messages to be sent to particular Kafka topics. Karafka dispatches the messages at or shortly after their designated times, optimizing workflows and allowing for precise processing and message handling timing in case a message should not arrive immediately.
+Karafka's Scheduled Messages feature allows users to designate specific times for messages to be sent to particular Kafka topics. Karafka dispatches the messages at or shortly after their designated times.
 
 Conceptually, it works in a similar way to the [ETF1 Kafka Message Scheduler](https://github.com/etf1/kafka-message-scheduler/).
 
@@ -498,13 +498,11 @@ This feature is designed to ensure error handling and efficient retry mechanisms
 
 - **Rolling Deployments**: The halt-on-incompatibility feature supports rolling deployments by allowing parts of a system to be updated incrementally. During this process, message dispatching is safely paused until all components are confirmed to be compatible, minimizing downtime and disruption.
 
-This feature's error handling and retry strategies ensure that the system remains resilient and reliable, even in the face of operational challenges. Its approach to managing dispatch errors, retries, and schema changes supports continuous and dependable operations.
-
 ## Warranties
 
 Karafka's Scheduled Messages feature offers a set of warranties designed to ensure functionality and reliability within production environments. Here is a summary of the key guarantees and limitations:
 
-- **Message Delivery Guarantee**: A message whose delivery fails is normally dispatched again: when delivery of a batch fails, Karafka dispatches that batch again on a later cycle, including when delivery fails after `message.timeout.ms` passes. After a restart, the scheduler re-reads the schedules topic and dispatches schedules that have no tombstone and are due, including those from earlier days, late if their time has passed. Schedules due later wait for their time. These retries can dispatch a message more than once. With a non-transactional producer the message and its tombstone are written independently. If the tombstone reaches Kafka while the message does not, for example when the process is killed mid-send or only the message delivery fails, the schedule is treated as dispatched and the message can be lost. A transactional producer commits both together and closes this window. See [Transactional Support](#transactional-support).
+- **Message Delivery Guarantee**: A message whose delivery fails is normally dispatched again: when delivery of a batch fails, Karafka dispatches that batch again on a later cycle, including when delivery fails after `message.timeout.ms` passes. After a restart, the scheduler re-reads the schedules topic and dispatches schedules that have no tombstone and are due, including those from earlier days, late if their time has passed. Schedules due later wait for their time. These retries can dispatch a message more than once. With a non-transactional producer the message and its tombstone are written independently. If the tombstone reaches Kafka while the message does not, for example when the process is killed mid-send or only the message delivery fails, the schedule is treated as dispatched and the message can be lost. A transactional producer commits both together and prevents this loss. See [Transactional Support](#transactional-support).
 
 - **Timeliness of Message Dispatch**: While Karafka aims to dispatch messages close to their scheduled times, there is a flexibility window influenced by the dispatch frequency (default is every 15 seconds). This means that exact second-by-second scheduling might see slight deviations.
 
@@ -536,7 +534,7 @@ While Scheduled Messages offer message scheduling and dispatch capabilities, use
 
 1. **No Real-Time Cancellation Feedback**: When a scheduled message is canceled, there is no immediate feedback or confirmation that the message has been successfully removed from the schedule.
 
-1. **Message Duplication Risks**: Due to the nature of Kafka and the possibility of retries in the event of critical delivery errors, message duplication is a risk unless a transactional producer is used. Duplicate messages may be delivered under certain failure scenarios. Without a transactional producer, a message can also be lost when its tombstone reaches Kafka while the message itself does not. See [Warranties](#warranties).
+1. **Message Duplication Risks**: Due to the nature of Kafka and the possibility of retries in the event of critical delivery errors, message duplication is a risk unless a transactional producer is used. Without a transactional producer, a message can also be lost when its tombstone reaches Kafka while the message itself does not. See [Warranties](#warranties).
 
 1. **No Priority Queueing**: Karafka does not support priority queueing for scheduled messages. Messages are dispatched in the order they are due, without any mechanism to prioritize specific messages over others, regardless of urgency.
 
