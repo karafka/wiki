@@ -13,7 +13,7 @@ Karafka.producer.produce_async(
 
 WaterDrop is thread-safe and operates well at scale.
 
-If you need to produce messages within Karafka consumers, you have several convenient alias methods at your disposal, including `#producer`, `#produce_sync`, `#produce_async`, `#produce_many_sync`, and `#produce_many_async`, as shown in the following example:
+If you need to produce messages within Karafka consumers, you have several convenient alias methods, including `#producer`, `#produce_sync`, `#produce_async`, `#produce_many_sync`, and `#produce_many_async`, as shown in the following example:
 
 ```ruby
 class VisitsConsumer < ApplicationConsumer
