@@ -6,7 +6,7 @@
 
 [Karafka's Web UI](Web-UI-About) displays aggregated metrics and graphs. There is an intermediate entity at its core - the Karafka Web UI consumer. This consumer is responsible for collecting per-process data, processing it, and producing the unified, comprehensive states you see on the Web UI.
 
-For it to be possible, the Karafka framework adopts a dual-process method by default. How does this work? It injects a separate consumer group into your Karafka setup. So, when you start a `karafka server`, one of its processes consumes the `karafka_consumers_reports` topic next to the topics you want it to consume.
+For it to be possible, the Karafka framework adopts a dual-process method by default. How does this work? It injects a separate consumer group into your Karafka setup. So, when you start your `karafka server` processes, one of them consumes the `karafka_consumers_reports` topic next to the topics you want it to consume.
 
 This approach is the default because the Web UI Rack application was designed to be [embeddable](Infrastructure-Embedding) within your Rails and Ruby projects, whether you run a single Puma process or multiple. There is, however, a second approach. There is a tailored solution, particularly for those who do not intend to integrate the Web UI directly into their application but want to serve it through an independent process - say, via a standalone rack application. The Karafka Web UI consumer does not necessarily have to run from `karafka server` process. It can operate within Puma itself in the "Embedded mode".
 
