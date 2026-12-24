@@ -12,7 +12,7 @@ This approach is the default because the Web UI Rack application was designed to
 
 ## Benefits
 
-Single Process Setup provides few benefits over the default one:
+Single Process Setup provides a few benefits over the default one:
 
 1. **Ease of Management**: You simplify the entire management process by consolidating the tasks into a single process type, like Puma or another HTTP server. The Web UI consumer runs in the Web UI's Puma process, not in your `karafka server` processes. When Puma runs in single node mode, one Ruby process handles data aggregation and presentation.
 
@@ -129,8 +129,6 @@ To operate the Karafka Web UI in the single process mode, a couple of essential 
     end
     ```
 
-1. When running puma, set the `WEB_UI_PUMA` to `true`: `WEB_UI_PUMA=true bundle exec puma`, so Karafka will start consuming and materializing the Web UI inside of the Puma process.
-
-By taking these steps, you effectively configure the system for an optimal Single Process Setup experience.
+1. When running puma, set the `WEB_UI_PUMA` to `true`: `WEB_UI_PUMA=true bundle exec puma`, so Karafka starts consuming and materializing the Web UI inside of the Puma process.
 
 After you start your Puma process, it consumes the `karafka_consumers_reports` topic to process and materialize the state data.
