@@ -117,7 +117,7 @@ Share groups, introduced by [KIP-932: Queues for Kafka](https://cwiki.apache.org
 
 In a share group, the Kafka broker distributes available records from a topic's partitions across all consumers in the group. There is no exclusive partition assignment. Multiple consumers can receive records from the same partition, and the number of consumers can exceed the number of partitions.
 
-At the Kafka protocol level, a share group consumer uses `group.type=share` instead of the default consumer group type. A dedicated share-partition leader on the broker manages the distribution of records and tracks their delivery state.
+At the Kafka protocol level, a client joins a share group with a separate share consumer that uses its own protocol requests, not with a configuration setting. A dedicated share-partition leader on the broker manages the distribution of records and tracks their delivery state.
 
 ### Record Lifecycle and Acknowledgment
 
