@@ -335,11 +335,11 @@ Consistency in consumer configuration within a group is vital to prevent this er
 
 1. **Configuration Errors**: Incorrect settings in Kafka configuration files, such as the `server.properties` file, can cause this issue. Make sure that properties such as `advertised.listeners` are correct.
 
-1. **Incorrect Consumer Group**: If you consume from a topic that another consumer in the same group already consumed, you do not see any messages. Kafka uses consumer groups to track which messages are consumed. Use a new group or reset the offset of the existing group.
+1. **Incorrect Consumer Group**: Kafka tracks consumed messages per consumer group. If another consumer in your group already consumed the messages, the group's committed offset is past them, so you do not see them. The group still gets messages produced after that offset. Use a new group or reset the offset of the existing group.
 
 1. **Security Protocols**: If your Kafka instance uses security protocols such as SSL/TLS or SASL, make sure that your consumer uses the same protocols.
 
-1. **Offset Issue**: `initial_offset` sets the `auto.offset.reset` value unless you set that option in the `kafka` scope. With `latest`, Karafka skips messages produced before the consumer started. Set `initial_offset` to `earliest` (the default) to read them. See [Setting Initial Offset Position](Basics-Consuming-Messages#setting-initial-offset-position).
+1. **Offset Issue**: A consumer group with no committed offset for a partition starts where `auto.offset.reset` points. Karafka sets it from `initial_offset` (`earliest` by default) unless you set `auto.offset.reset` in the `kafka` scope. With `latest`, Karafka skips messages produced before the consumer started, so set `initial_offset` to `earliest` to read them. See [Setting Initial Offset Position](Basics-Consuming-Messages#setting-initial-offset-position).
 
 ## Why am I getting `Broker: Group authorization failed (group_authorization_failed)` when using Admin API or the Web UI?
 
