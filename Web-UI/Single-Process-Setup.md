@@ -14,7 +14,7 @@ This approach is the default because the Web UI Rack application was designed to
 
 Single Process Setup provides few benefits over the default one:
 
-1. **Ease of Management**: You simplify the entire management process by consolidating the tasks into a single process type, like Puma or another HTTP server. You no longer run a separate process for the Web UI consumer. When Puma runs in single node mode, one Ruby process handles data aggregation and presentation.
+1. **Ease of Management**: You simplify the entire management process by consolidating the tasks into a single process type, like Puma or another HTTP server. The Web UI consumer runs in the Web UI's Puma process, not in your `karafka server` processes. When Puma runs in single node mode, one Ruby process handles data aggregation and presentation.
 
 1. **Ease of Upgrade**: The Web UI's Puma (or your chosen HTTP server) and the Embedded consumer run in the same process, so you update them together. Your `karafka server` processes still run `karafka-web` and report to the Web UI, so you update them separately.
 
