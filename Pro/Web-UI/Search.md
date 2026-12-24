@@ -82,7 +82,7 @@ end
 
 Below, you can find a detailed list of search capabilities' limitations from an end-user perspective. Understanding these limitations is important for effectively using the search functionality and managing expectations regarding its performance and scope.
 
-!!! tip "Possibility Of Reconfiguration"
+!!! tip "Possibility of Reconfiguration"
 
     Certain limitations of the search capabilities can be changed by reconfiguring the search defaults during the Web UI configuration. This includes adjusting the search timeout, modifying the limits on the number of messages, and customizing matchers to better fit specific use cases.
 
@@ -100,8 +100,6 @@ Below, you can find a detailed list of search capabilities' limitations from an 
 
 1. **Complex Data Types and Encodings**: The search matchers ignore encoding issues. This could be problematic when dealing with complex data types or non-standard encodings.
 
-These limitations highlight the trade-offs made to balance performance, simplicity, and functionality within the Karafka Web UI search capabilities.
-
 ## Metadata Details
 
 The Search Metadata Details section provides detailed insights into the performance and outcomes of your search query. This type of information may be crucial for understanding the efficiency and effectiveness of your search and can help diagnose potential issues.
@@ -116,9 +114,9 @@ The summary table at the top of the Search Metadata Details section highlights t
 
 1. **Total Messages Checked**: This figure represents the total number of messages that the search operation scanned. Understanding how many messages were checked can help you gauge the scope and thoroughness of the search. For instance, if you specified a limit for the search, this metric will show how close the operation came to reaching that limit.
 
-1. **Matches**: This count shows the number of messages that matched the search criteria. By looking at the number of matches, you can quickly determine how relevant their search query was. A higher number of matches indicates that the search criteria were effective, while fewer matches might suggest that the criteria need adjustment.
+1. **Matches**: This count shows the number of messages that matched the search criteria. By looking at the number of matches, you can quickly determine how relevant your search query was. A higher number of matches indicates that the search criteria were effective, while fewer matches might suggest that the criteria need adjustment.
 
-1. **Search Time**: The duration of the search operation is also displayed and measured in seconds. This metric is crucial for evaluating the performance of the search. If the search time is too long, you might consider refining their search criteria or limiting the partitions you search in to improve efficiency.
+1. **Search Time**: The duration of the search operation is also displayed and measured in seconds. This metric is crucial for evaluating the performance of the search. If the search time is too long, you might consider refining your search criteria or lowering the limit on the number of messages to scan.
 
 Beneath the summary table, the partition details table provides more granular insights into how the search performed across different partitions:
 
@@ -132,13 +130,13 @@ Beneath the summary table, the partition details table provides more granular in
 
 1. **Matches**: This column displays the number of matches found in each partition. Seeing the distribution of matches across partitions can help users identify which partitions contain the most relevant data according to the search criteria.
 
-The Search Metadata Details are highly useful for several reasons:
+You can use the Search Metadata Details for:
 
 1. **Performance Monitoring**: By reviewing the search time and the number of messages checked, users can gauge the performance of their search queries and make adjustments to improve efficiency.
 
 1. **Debugging and Optimization**: Detailed partition statistics can help identify any partitions requiring further investigation or optimization.
 
-1. **Relevance Assessment**: By examining the number of matches, you can quickly assess the relevance of their search criteria and refine them if necessary.
+1. **Relevance Assessment**: By examining the number of matches, you can quickly assess the relevance of your search criteria and refine them if necessary.
 
 1. **Temporal Analysis**: The lookup range provides insights into the temporal scope of the search, which helps analyze data trends over time.
 
@@ -237,10 +235,6 @@ end
 - **Error Handling**: Ensure any errors within your custom matcher are properly handled. Unhandled exceptions will bubble up and cause a 500 error in the Web UI. To prevent this, it is crucial to catch and manage potential errors within the matcher.
 
 - **Network Traffic**: Searches retrieve all messages within the specified range, which can increase network traffic, especially with Kafka vendors that charge based on usage. If live polling is enabled, it will re-trigger searches every 5 seconds by default, further increasing data transfer and potentially raising costs. Consider disabling or adjusting live-polling intervals to manage these costs effectively if you use a Kafka vendor that charges for the network traffic.
-
-## Summary
-
-By creating and configuring custom matchers, you can extend the functionality of Karafka Web UI to suit your needs better, providing more precise and relevant search capabilities. The `.active?` method allows you to conditionally activate matchers, ensuring that only the necessary matchers are applied to each topic, optimizing performance and relevance.
 
 ## See Also
 
