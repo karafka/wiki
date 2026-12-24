@@ -26,11 +26,11 @@ end
 
 Recurring Tasks use Kafka to manage scheduled tasks efficiently without needing third-party databases.
 
-Karafka, with its unique approach, stores the state of each recurring task, including the last and next execution times, directly in a Kafka topic. This use of Kafka keeps the task state across crashes and restarts, so Karafka can resume execution from the last saved state. Kafka also handles commands like `enable`, `disable`, or `trigger`, which are sent to and processed by the managing consumer, allowing for dynamic task management at runtime.
+Karafka stores the state of each recurring task, including the last and next execution times, directly in a Kafka topic. This use of Kafka keeps the task state across crashes and restarts, so Karafka can resume execution from the last saved state. Kafka also handles commands like `enable`, `disable`, or `trigger`, which are sent to and processed by the managing consumer, allowing for dynamic task management at runtime.
 
 One key advantage of Recurring Tasks is its independence from external databases for managing task schedules. All necessary information is stored in Kafka, simplifying deployment and maintenance.
 
-Karafka uses Kafka's partition assignment so that only the process assigned to the relevant topic executes the tasks. In normal operation, that process runs each due task once, at or after its scheduled time. [Warranties](#warranties) describes these guarantees and their limits.
+Karafka uses Kafka's partition assignment so that only the process assigned to the schedules topic executes the tasks. In normal operation, that process runs each due task once, at or after its scheduled time. [Warranties](#warranties) describes these guarantees and their limits.
 
 If a process crashes, Kafka reassigns the partitions to another available consumer. The new process first restores the task state from Kafka, then resumes execution from the last saved state. Takeover is not instantaneous, and runs that came due while no process held the assignment are not made up one by one. This automatic failover keeps task execution available during unexpected failures.
 
@@ -245,7 +245,7 @@ end
 
 You can manage tasks dynamically using the following`Karafka::Pro::RecurringTasks` methods:
 
-- **Enable a Task**: `Karafka::Pro::RecurringTasks.enable(task_id)` enables a specific task based on its `task_id`. If a scheduled run came due while the task was disabled, enabling it runs the task at once. A task that has never run counts from the process start, so a run that came due before the process started is skipped.
+- **Enable a Task**: `Karafka::Pro::RecurringTasks.enable(task_id)` enables a specific task based on its `task_id`. If a scheduled run came due while the task was disabled, enabling it runs the task at once. A task that has never run counts from when the managing consumer's process started, so a run that came due before then is skipped.
 
 - **Disable a Task**: `Karafka::Pro::RecurringTasks.disable(task_id)` disables the task, preventing scheduled runs until you re-enable it. A manual `trigger` still runs a disabled task.
 
@@ -286,9 +286,9 @@ Versioning is an optional feature that adds a layer of safety and consistency du
 
 When defining your recurring tasks schedule, you can specify a version number. This version is a safeguard during deployments, particularly in scenarios where multiple instances of your application might run simultaneously with both older and newer schedule definitions.
 
-During a rolling deployment, some instances of your application may still run an older code version with a different schedule. Once a newer instance has held the assignment and saved its schedule to Kafka, an older instance that takes over sees a stored version newer than its own, halts task execution, and raises an error, so it does not run an outdated schedule. Until a newer instance has saved its schedule, and while an older instance already holds the assignment, the older schedule keeps running.
+During a rolling deployment, some instances of your application may still run an older code version with a different schedule. Once a newer instance has held the assignment and saved its schedule to Kafka, an older instance that takes over sees a stored version newer than its own, halts task execution, and raises an error, so it does not run an outdated schedule. Until a newer instance has saved its schedule, an older instance that takes over keeps running the older schedule. An older instance that already holds the assignment keeps running its own schedule until the next rebalance hands it to another process.
 
-If you do not specify a version, Karafka will operate without this safeguard. Regardless of its deployment stage, Karafka will attempt to execute the schedule it has in memory if it receives the schedules topic assignment. Versioning is recommended if you want older instances to stop running an outdated schedule as soon as a newer one is stored in Kafka.
+If you do not specify a version, Karafka operates without this safeguard. Regardless of its deployment stage, Karafka attempts to execute the schedule it has in memory if it receives the schedules topic assignment. Versioning is recommended if you want older instances to stop running an outdated schedule as soon as a newer one is stored in Kafka.
 
 ## Tasks Execution Logging
 
