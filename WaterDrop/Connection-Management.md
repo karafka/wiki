@@ -20,7 +20,7 @@ Kafka brokers themselves also manage connections through their own connection re
 
 - **Addressing the leader connection limitation**: Unlike  native idle connection handling in librdkafka, WaterDrop can close all connections, including the persistent leader connection.
 - **Producer-level control**: WaterDrop operates at the producer instance level rather than individual broker connections.
-- **Complete resource cleanup**: WaterDrop ensures full connection pool cleanup during extended idle periods.
+- **Complete resource cleanup**: When idle disconnection is enabled, WaterDrop closes all the connections of an idle producer.
 
 ## Automatic Idle Producer Disconnection
 
