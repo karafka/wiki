@@ -156,8 +156,8 @@ module Rdkafka
     end
 
     # NEW: Check if this consumer is using a share group
+    # Did not ship
     def share_group?
-      # Check group.type config
     end
   end
 end
@@ -359,14 +359,14 @@ Set these client properties in `Rdkafka::Config`. `group.id` is required:
 | Config Key | Default | Description |
 | ---------- | ------- | ----------- |
 | `group.id` | none | Share group id. Required |
-| `share.acknowledgement.mode` | `implicit` | Acknowledgement mode: `implicit` or `explicit` |
+| `share.acknowledgement.mode` | `implicit` | Acknowledgment mode: `implicit` or `explicit` |
 | `max.poll.records` | `500` | Maximum records per poll (a soft limit; share consumers only) |
 
 ### Broker-Side Share Group Settings
 
 The acquisition lock, heartbeat and session timings are Kafka broker settings for the share
-group, set on the broker. They are not client properties: passing one to `Rdkafka::Config.new`
-raises `Rdkafka::Config::ConfigError`.
+group, set on the broker. They are not client properties. Setting one makes `#share_consumer`
+raise `Rdkafka::Config::ConfigError`.
 
 | Config Key | Default | Description |
 | ---------- | ------- | ----------- |
@@ -422,8 +422,9 @@ config = Rdkafka::Config.new(
 consumer = config.share_consumer
 consumer.subscribe('jobs')
 
-# A record that fails to build is yielded as an RdkafkaError. Build an acknowledge target from
-# its details so it can be acknowledged before the next poll.
+# A record that fails to build is yielded as an RdkafkaError. In explicit mode it must be
+# acknowledged before the next poll. It cannot be processed, so reject it, using an acknowledge
+# target built from its details.
 ack_target = Struct.new(:topic, :partition, :offset)
 
 consumer.each do |message|
@@ -431,13 +432,13 @@ consumer.each do |message|
     details = message.details
     consumer.acknowledge(
       ack_target.new(details[:topic], details[:partition], details[:offset]),
-      :accept
+      :reject
     )
     next
   end
 
-  # A record-level error (for example an unauthorized topic) carries no payload and needs no
-  # acknowledgment.
+  # A record-level error (for example an unauthorized topic): its payload is not a consumed
+  # record. It needs no acknowledgment.
   next if message.error?
 
   puts "Processing job (delivery #{message.delivery_count})"
