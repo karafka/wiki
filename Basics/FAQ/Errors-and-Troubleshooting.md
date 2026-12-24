@@ -15,7 +15,7 @@
 1. [Why do I see `SASL authentication error` after AWS MSK finished the `Heal cluster` operation?](#why-do-i-see-sasl-authentication-error-after-aws-msk-finished-the-heal-cluster-operation)
 1. [Why Karafka and WaterDrop are behaving differently than `rdkafka`?](#why-karafka-and-waterdrop-are-behaving-differently-than-rdkafka)
 1. [Why am I seeing `Inconsistent group protocol` in Karafka logs?](#why-am-i-seeing-inconsistent-group-protocol-in-karafka-logs)
-1. [Why can I produce messages to my local Kafka docker instance but cannot consume?](#why-can-i-produce-messages-to-my-local-kafka-docker-instance-but-cannot-consume)
+1. [Why can I produce messages to my local Kafka Docker instance but cannot consume?](#why-can-i-produce-messages-to-my-local-kafka-docker-instance-but-cannot-consume)
 1. [Why am I getting `Broker: Group authorization failed (group_authorization_failed)` when using Admin API or the Web UI?](#why-am-i-getting-broker-group-authorization-failed-group_authorization_failed-when-using-admin-api-or-the-web-ui)
 1. [Why am I getting an `ArgumentError: undefined class/module YAML::Syck` when trying to install `karafka-license`?](#why-am-i-getting-an-argumenterror-undefined-classmodule-yamlsyck-when-trying-to-install-karafka-license)
 1. [Why do I see `Rdkafka::Config::ClientCreationError` when changing the `partition.assignment.strategy`?](#why-do-i-see-rdkafkaconfigclientcreationerror-when-changing-the-partitionassignmentstrategy)
@@ -329,21 +329,17 @@ Misconfiguration during consumer setup: If you have recently made changes to you
 
 Consistency in consumer configuration within a group is vital to prevent this error. Review your consumers' settings and configurations to ensure they use the same group protocol, and adjust if necessary.
 
-## Why can I produce messages to my local Kafka docker instance but cannot consume?
+## Why can I produce messages to my local Kafka Docker instance but cannot consume?
 
-There are several potential reasons why you can produce messages to your local Kafka Docker instance but cannot consume them. Here are some of the common issues and how to resolve them:
+1. **Network Issues**: Use `docker inspect` to examine the network settings of your containers.
 
-1. **Network Issues**: Use the `docker inspect` command to examine the network settings of your containers.
+1. **Configuration Errors**: Incorrect settings in Kafka configuration files, such as the `server.properties` file, can cause this issue. Make sure that properties such as `advertised.listeners` are correct.
 
-1. **Configuration Errors**: Incorrect settings in Kafka configuration files, such as the `server.properties` file, could lead to this issue. Make sure that you have configured things like the `advertised.listeners` property correctly.
+1. **Incorrect Consumer Group**: Kafka tracks consumed messages per consumer group. If another consumer in your group already consumed the messages, the group's committed offset is past them, so you do not see them. The group still gets messages produced after that offset. Use a new group or reset the offset of the existing group.
 
-1. **Incorrect Consumer Group**: If you are consuming messages from a topic that a different consumer has already consumed in the same group, you will not see any messages. Kafka uses consumer groups to manage which messages have been consumed. You should use a new group or reset the offset of the existing group.
+1. **Security Protocols**: If your Kafka instance uses security protocols such as SSL/TLS or SASL, make sure that your consumer uses the same protocols.
 
-1. **Security Protocols**: If you have set up your Kafka instance with security protocols like SSL/TLS or SASL, you will need to ensure that your consumer is correctly configured to use these protocols.
-
-1. **Offset Issue**: The consumer might be reading from an offset where no messages exist. This often happens if the offset is set to the latest, but the messages were produced before the consumer started. Try consuming from the earliest offset to see if this resolves the issue.
-
-Remember, these issues are common, so do not worry if you face them. Persistence and careful debugging are key in these situations.
+1. **Offset Issue**: A consumer group with no committed offset for a partition starts where `auto.offset.reset` points. Karafka sets it from `initial_offset` (`earliest` by default) unless you set `auto.offset.reset` in the `kafka` scope. With `latest`, Karafka skips messages produced before the consumer started, so set `initial_offset` to `earliest` to read them. See [Setting Initial Offset Position](Basics-Consuming-Messages#setting-initial-offset-position).
 
 ## Why am I getting `Broker: Group authorization failed (group_authorization_failed)` when using Admin API or the Web UI?
 
