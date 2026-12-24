@@ -28,7 +28,7 @@ To achieve this, you can either:
 
     For a production environment, the ideal setup would involve:
 
-    - Running one or more Karafka server instances dedicated **solely** to the Web UI consumer group. These processes should only handle the Web UI consumer group and not process any other consumer groups.
+    - Running one or more Karafka server instances dedicated **solely** to the Web UI consumer group.
 
     - For the remaining Karafka server instances that handle your application's consumers, either:
         - Set `config.processing.active` to `false` to exclude the Web UI consumer group, or
@@ -75,7 +75,7 @@ To configure a dedicated node for the Web UI, follow these steps:
     Karafka::Web.enable!
     ```
 
-1. After enabling the Web UI, assign the dedicated node to the `karafka_consumers_reports` topic. Since the Web UI routes are injected after your application routes, you need to locate and modify it:
+1. After enabling the Web UI, assign the dedicated node to the `karafka_consumers_reports` topic. Since the Web UI routes are injected after your application routes, you need to locate and modify that topic:
 
     ```ruby
     Karafka::App

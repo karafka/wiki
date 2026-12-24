@@ -129,6 +129,6 @@ To operate the Karafka Web UI in the single process mode, a couple of essential 
     end
     ```
 
-1. When running puma, set the `WEB_UI_PUMA` to `true`: `WEB_UI_PUMA=true bundle exec puma`, so Karafka starts consuming and materializing the Web UI inside of the Puma process.
+1. When running puma, set `WEB_UI_PUMA` to `true`: `WEB_UI_PUMA=true bundle exec puma`, so Karafka runs the Web UI consumer inside the Puma process.
 
 After you start your Puma process, it consumes the `karafka_consumers_reports` topic to process and materialize the state data.
