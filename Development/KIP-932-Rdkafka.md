@@ -34,7 +34,7 @@ rdkafka-ruby is an FFI wrapper around librdkafka. **All KIP-932 functionality de
   </tbody>
 </table>
 
-karafka-rdkafka exposes the share group APIs through FFI bindings on `Rdkafka::ShareConsumer`. The share consumer requires a broker with share groups enabled (Apache Kafka 4.2.0+).
+karafka-rdkafka exposes the share group APIs through FFI bindings on `Rdkafka::ShareConsumer`. The share consumer requires a broker with share groups enabled.
 
 !!! info "No Known librdkafka Stability Blocker (2026-09)"
 
@@ -78,7 +78,7 @@ Share groups represent a new consumption model where:
     <tr>
       <td><strong>Rebalancing</strong></td>
       <td>Client or server-side</td>
-      <td>Server-side only (SimpleAssignor)</td>
+      <td>Server-side only (SimpleAssignor by default)</td>
     </tr>
     <tr>
       <td><strong>Group States</strong></td>
@@ -366,7 +366,7 @@ config.consumer_statistics_callback = ->(stats) {
     <tr>
       <th>Metric</th>
       <th>Consumer Group</th>
-      <th>Share Group</th>
+      <th>Share Group (expected)</th>
     </tr>
   </thead>
   <tbody>
@@ -387,7 +387,7 @@ config.consumer_statistics_callback = ->(stats) {
     </tr>
     <tr>
       <td><strong>Partition lag</strong></td>
-      <td><code>cgrp.topics.*.partitions.*.lag</code></td>
+      <td><code>topics.*.partitions.*.consumer_lag</code></td>
       <td>N/A (different semantics)</td>
     </tr>
     <tr>
@@ -429,9 +429,9 @@ KIP-932 introduces new error codes that librdkafka will expose:
       <td>Re-establish session</td>
     </tr>
     <tr>
-      <td><code>SHARE_PARTITION_NOT_FOUND</code></td>
-      <td>Partition not available</td>
-      <td>Retry or resubscribe</td>
+      <td><code>SHARE_SESSION_LIMIT_REACHED</code></td>
+      <td>Share session limit reached</td>
+      <td>librdkafka resets the share session</td>
     </tr>
     <tr>
       <td><code>INVALID_SHARE_SESSION_EPOCH</code></td>
@@ -441,7 +441,7 @@ KIP-932 introduces new error codes that librdkafka will expose:
     <tr>
       <td><code>FENCED_STATE_EPOCH</code></td>
       <td>State epoch mismatch</td>
-      <td>Internal retry</td>
+      <td></td>
     </tr>
     <tr>
       <td><code>INVALID_RECORD_STATE</code></td>
