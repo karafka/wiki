@@ -1,4 +1,4 @@
-1. [Why some of consumer subscriptions are not visible in the Web UI?](#why-some-of-consumer-subscriptions-are-not-visible-in-the-web-ui)
+1. [Why are some consumer subscriptions not visible in the Web UI?](#why-are-some-consumer-subscriptions-not-visible-in-the-web-ui)
 1. [Can I create all the topics needed by the Web UI manually?](#can-i-create-all-the-topics-needed-by-the-web-ui-manually)
 1. [Why after moving from Racecar to Karafka, my Confluent Datadog integration stopped working?](#why-after-moving-from-racecar-to-karafka-my-confluent-datadog-integration-stopped-working)
 1. [Can I password-protect Karafka Web UI?](#can-i-password-protect-karafka-web-ui)
@@ -22,12 +22,12 @@
 1. [What Kafka ACLs are required for the Karafka Web UI to work?](#what-kafka-acls-are-required-for-the-karafka-web-ui-to-work)
 1. [How can I check if a specific message was processed using the Karafka Web UI?](#how-can-i-check-if-a-specific-message-was-processed-using-the-karafka-web-ui)
 
-## Why some of consumer subscriptions are not visible in the Web UI?
+## Why are some consumer subscriptions not visible in the Web UI?
 
 If some of your Karafka consumer subscriptions are not visible in the Karafka Web UI, there could be a few reasons for this:
 
-- The consumer group that the subscription belongs to is not active. Karafka only displays active consumer groups in the Web UI. Make - sure that your consumer group is up and running.
-The subscription is not properly configured. Ensure that your subscription is appropriately defined, has the correct topic, and is active.
+- The consumer group that the subscription belongs to is not active. Karafka only displays active consumer groups in the Web UI. Make sure that your consumer group is up and running.
+- The subscription is not properly configured. Ensure that your subscription is appropriately defined, has the correct topic, and is active.
 - There is a delay in the Karafka Web UI updating its data. Karafka Web UI may take a few seconds to update its data, especially if many subscriptions or messages are being processed.
 
 If none of these reasons explain why your subscriptions are not visible in the Karafka Web UI, you may need to investigate further and check your Karafka logs for any errors or warnings.
