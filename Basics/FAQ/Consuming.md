@@ -238,7 +238,7 @@ So the difference between the two libraries is mainly due to their different des
 
 ## What is Karafka's assignment strategy for topics and partitions?
 
-As of Karafka `2.0`, the default assignment strategy is `range`, which means that it attempts to assign partitions contiguously. For instance, if you have ten partitions and two consumers, then the first consumer might be assigned partitions 0-4, and the second consumer would be given partitions 5-9.
+The default assignment strategy is `range`, which means that it attempts to assign partitions contiguously. For instance, if you have ten partitions and two consumers, then the first consumer might be assigned partitions 0-4, and the second consumer would be given partitions 5-9.
 
 The `range` strategy has some advantages over the `round-robin` strategy, where partitions are distributed evenly but not contiguously among consumers.
 
@@ -384,7 +384,7 @@ If your data retention policy has compacted the data, then the data from the dow
 
 ## Is it possible to fetch messages per topic based on a specific time period in Karafka?
 
-Yes, in newer versions of Karafka, you can use the [Iterator API](Pro-Iterator-API) or the [Enhanced Web UI](Web-UI-Features#explorer) to perform time-based offset lookups.
+Yes, you can use the [Iterator API](Pro-Iterator-API) or the [Enhanced Web UI](Web-UI-Features#explorer) to perform time-based offset lookups.
 
 ## Does the open-source (OSS) version of Karafka offer time-based offset lookup features?
 
