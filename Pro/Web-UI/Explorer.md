@@ -40,11 +40,7 @@ Dive deeper into each partition and scroll through the data using offset-based p
 
 ### Time-Based Offset Lookups
 
-You can navigate to messages produced at specific times by performing time-based offset lookups.
-
-### Timestamp-Based Offset Lookups
-
-Enter a Unix timestamp in milliseconds and the Explorer navigates to the first message produced at or after that time. If the timestamp is after the last message, the Explorer shows the latest page.
+In the Per Partition View, pick a date and time or enter a Unix timestamp in milliseconds. The Explorer navigates to the first message produced at or after that time. If that time is after the last message, it shows the latest page.
 
 <p align="center">
   <img src="https://karafka.io/assets/misc/printscreens/web-ui/explorer_timestamp_input.png" alt="Karafka Web UI timestamp-based offset lookup"/>
@@ -52,7 +48,7 @@ Enter a Unix timestamp in milliseconds and the Explorer navigates to the first m
 
 ### Real-Time Display of the Recent Message
 
-Stay updated with the latest information. The Explorer can display the most recent message from a given topic partition in real time. It also supports an auto-refresh feature, so you always have the current data.
+The Explorer can display the most recent message from a given topic partition in real time. It also supports auto-refresh.
 
 ### Detailed Message View
 
@@ -103,7 +99,7 @@ Publishing is controlled by the `#publish?` method of the messages policy and is
 
 ### Surroundings Lookup
 
-"Surroundings Lookup" enhances Karafka Web UI's debugging capabilities. It lets you navigate directly to a specific message and instantly view its preceding and subsequent messages. This is essential for understanding the context, especially during batch processing.
+From a specific message, you can navigate directly to its position in the partition and see the messages before and after it. This is useful during batch processing.
 
 ## See Also
 
