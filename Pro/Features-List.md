@@ -50,7 +50,7 @@ Below you can find the list of the Pro features with their brief description:
 
 - [Piping](Pro-Consumer-Groups-Piping) - Feature allowing applications to forward processing results to subsequent stages or other applications.
 
-- [Recurring Tasks](Pro-Recurring-Tasks) - Supports defining tasks that run at specific times on a regular basis, similar to cron jobs. It is ideal for automating periodic operations directly within Karafka, ensuring consistent and reliable execution.
+- [Recurring Tasks](Pro-Recurring-Tasks) - Supports defining tasks that run at specific times on a regular basis, similar to cron jobs. It is ideal for automating periodic operations directly within Karafka.
 
 - [Scheduled Messages](Pro-Scheduled-Messages) - Allows you to schedule Kafka messages for delivery at a future time you set.
 
