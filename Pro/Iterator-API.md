@@ -6,9 +6,11 @@ Developers can customize their data processing logic and perform data lookups ac
 
 One of the major benefits of the Iterator API is its flexibility. You can use it from any Ruby process, including Rake tasks, custom scripts, and the Rails console. This means you can easily integrate Kafka data processing into their existing workflows and automation tasks. It also makes it easy to perform ad-hoc data processing and analysis without complex infrastructure.
 
-!!! info "Iterator API and Compacted Messages"
+!!! info "Iterator API Skips Compacted Messages, Aborted Transactions, and Control Markers"
 
-    When using Karafka's Iterator API to access Kafka data, it skips compacted messages and transactions-related messages during reading. However, these skipped messages are still included in the overall count. For instance, if you request the last 10 messages and all are transaction-related or compacted, the API will return no data, but they are counted in the total.
+    When using the Iterator API to access Kafka data, this API skips offsets of compacted messages. With the default `isolation.level` (`read_committed`), it also does not return messages of aborted transactions or transaction control markers. Messages of committed transactions are returned. With `read_uncommitted`, the Iterator also returns messages of aborted transactions. Skipped messages still take up offsets, so they are included in the total counts for the partition.
+
+    This behavior implies that if you request a certain number of the most recent messages, say the last 10, and all these 10 offsets hold compacted messages, aborted transaction messages, or transaction control markers, then the Iterator returns no data. You might find situations where you expect data based on the total count but get none due to this offset-skipping behavior.
 
 ## Usage
 
@@ -51,7 +53,7 @@ end
 
 One everyday use case for Karafka Pro Iterator API is to fetch the last N messages from each topic partition and process them instead of starting from the beginning. This can be useful when you need to perform data analysis or processing on the most recent data without dealing with the entire dataset. By using the Iterator API to fetch the last N messages from each partition, you can save time and resources and focus on processing only the most relevant data.
 
-When subscribing with a negative offset, Karafka will compute the offset from which it should start for each partition independently, ensuring that at least the requested number of messages is being processed.
+When subscribing with a negative offset, Karafka computes the offset from which it should start for each partition independently. The start is the requested number of offsets before the high watermark, so the requested number counts offsets, not messages.
 
 ```ruby
 # Read and iterate over the last 10 000 messages available in each
@@ -103,10 +105,10 @@ One reason it may be worth subscribing only to particular partitions of a topic 
 
 Another reason subscribing only to particular partitions can be helpful is to save time. When consuming all partitions of a topic, the iterator needs to search through all the partitions to find the data that matches the consumer's criteria. If you know to which partition the data you are looking for goes, you can skip the unnecessary search in other partitions, which can save a lot of time.
 
-To do so, you need to provide the list of the partitions with the initial offset or time. You can set the initial offset to `0` if you want to start from the beginning. If the `0` offset is unavailable, Karafka will seek to the beginning of the partition. You may also use negative per-partition offsets similar to how they use them for whole-topic subscriptions.
+To do so, you need to provide the list of the partitions with the initial offset or time. You can set the initial offset to `0` if you want to start from the beginning. If the `0` offset is unavailable, `auto.offset.reset` applies. It is `beginning` by default, so Karafka seeks to the beginning of the partition. If you override `settings`, keep `auto.offset.reset` set to `beginning`. You may also use negative per-partition offsets similar to how you use them for whole-topic subscriptions.
 
 ```ruby
-# Go through two partitions: 0, 5 and 7
+# Go through four partitions: 0, 5, 7 and 9
 # Get 100 most recent messages for partition 0
 # Get 10 000 most recent messages for partition 5
 # Get messages from last 60 seconds from partition 7
