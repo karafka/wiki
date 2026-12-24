@@ -6,7 +6,7 @@
 
 [Karafka's Web UI](Web-UI-About) displays aggregated metrics and graphs. There is an intermediate entity at its core - the Karafka Web UI consumer. This consumer is responsible for collecting per-process data, processing it, and producing the unified, comprehensive states you see on the Web UI.
 
-For it to be possible, the Karafka framework adopts a dual-process method by default. How does this work? It injects a separate consumer group into your Karafka setup. So, when you start a `karafka server` one of the processes, apart from the topics you want it to consume, will also consume the `karafka_consumers_reports` topic.
+For it to be possible, the Karafka framework adopts a dual-process method by default. How does this work? It injects a separate consumer group into your Karafka setup. So, when you start a `karafka server`, one of its processes consumes the `karafka_consumers_reports` topic next to the topics you want it to consume.
 
 This approach is the default because the Web UI Rack application was designed to be [embeddable](Infrastructure-Embedding) within your Rails and Ruby projects, whether you run a single Puma process or multiple. There is, however, a second approach. There is a tailored solution, particularly for those who do not intend to integrate the Web UI directly into their application but want to serve it through an independent process - say, via a standalone rack application. The Karafka Web UI consumer does not necessarily have to run from `karafka server` process. It can operate within Puma itself in the "Embedded mode".
 
@@ -18,7 +18,7 @@ Single Process Setup provides few benefits over the default one:
 
 1. **Ease of Upgrade**: The Web UI's Puma (or your chosen HTTP server) and the Embedded consumer run in the same process, so you update them together. Your `karafka server` processes still run `karafka-web` and report to the Web UI, so you update them separately.
 
-1. **Ease of Deployment**: Deployment complexities are minimized when the Web UI needs no separate consumer process. This unified approach ensures quicker deployment cycles and reduces the chances of deployment-related issues.
+1. **Ease of Deployment**: The Web UI needs no separate consumer process.
 
 1. **Consistent Setup**: The Web UI server and the Embedded consumer run in the same process, so they always use the same `karafka-web` version. Your `karafka server` processes can still run a different `karafka-web` version until you update them.
 
@@ -133,4 +133,4 @@ To operate the Karafka Web UI in the single process mode, a couple of essential 
 
 By taking these steps, you effectively configure the system for an optimal Single Process Setup experience.
 
-After you start your Puma process, it will consume the `karafka_consumers_reports` topic to process and materialize the state data.
+After you start your Puma process, it consumes the `karafka_consumers_reports` topic to process and materialize the state data.
