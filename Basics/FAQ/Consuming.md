@@ -238,7 +238,7 @@ So the difference between the two libraries is mainly due to their different des
 
 ## What is Karafka's assignment strategy for topics and partitions?
 
-The default assignment strategy is `range`, which means that it attempts to assign partitions contiguously. For instance, if you have ten partitions and two consumers, then the first consumer might be assigned partitions 0-4, and the second consumer would be given partitions 5-9.
+With the classic protocol, the default assignment strategy is `range`, which means that it attempts to assign partitions contiguously. For instance, if you have ten partitions and two consumers, then the first consumer might be assigned partitions 0-4, and the second consumer would be given partitions 5-9. The `partition.assignment.strategy` setting does not apply with `group.protocol` set to `consumer`; use `group.remote.assignor` instead.
 
 The `range` strategy has some advantages over the `round-robin` strategy, where partitions are distributed evenly but not contiguously among consumers.
 
