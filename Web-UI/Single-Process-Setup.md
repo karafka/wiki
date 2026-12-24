@@ -14,17 +14,17 @@ This approach is the default because the Web UI Rack application was designed to
 
 Single Process Setup provides few benefits over the default one:
 
-1. **Ease of Management**: You simplify the entire management process by consolidating the tasks into a single process type, like Puma or another HTTP server. The necessity for juggling multiple processes vanishes. When Puma runs in single node mode, one Ruby process handles data aggregation and presentation.
+1. **Ease of Management**: You simplify the entire management process by consolidating the tasks into a single process type, like Puma or another HTTP server. You no longer run a separate process for the Web UI consumer. When Puma runs in single node mode, one Ruby process handles data aggregation and presentation.
 
 1. **Ease of Upgrade**: The Web UI's Puma (or your chosen HTTP server) and the Embedded consumer run in the same process, so you update them together. Your `karafka server` processes still run `karafka-web` and report to the Web UI, so you update them separately.
 
-1. **Ease of Deployment**: Deployment complexities are minimized when there is only one process to contend with. This unified approach ensures quicker deployment cycles and reduces the chances of deployment-related issues.
+1. **Ease of Deployment**: Deployment complexities are minimized when the Web UI needs no separate consumer process. This unified approach ensures quicker deployment cycles and reduces the chances of deployment-related issues.
 
 1. **Consistent Setup**: The Web UI server and the Embedded consumer run in the same process, so they always use the same `karafka-web` version. Your `karafka server` processes can still run a different `karafka-web` version until you update them.
 
 1. **Resource Efficiency**: Operating in a single process mode can lead to better resource utilization, especially since, within this setup, your `karafka server` processes do not have to handle the Web UI consumer group.
 
-1. **Reduced Complexity**: Having everything in one process simplifies the architecture, making it easier to understand for developers new to the project or those unfamiliar with Karafka's intricacies.
+1. **Reduced Complexity**: Having the Web UI server and the Embedded consumer in one process simplifies the architecture, making it easier to understand for developers new to the project or those unfamiliar with Karafka's intricacies.
 
 ## Configuration
 
