@@ -4,7 +4,7 @@ Conceptually, it works in a similar way to the [ETF1 Kafka Message Scheduler](ht
 
 ## How Does It Work?
 
-Karafka's Scheduled Messages feature provides a straightforward approach to scheduling Kafka messages for future delivery, allowing users to set precise timings for when messages should reach the desired topics. Using a specialized API, Karafka allows users to easily specify the delivery time for messages without having to handle the complex scheduling details directly. This is achieved by wrapping the messages in an envelope that includes all necessary scheduling information and dispatching them to a special "in-the-middle" topic, which is then managed automatically by Karafka.
+Karafka's Scheduled Messages feature schedules Kafka messages for future delivery. A specialized API lets you set when each message should reach its target topic, without handling the scheduling details yourself. The API wraps each message in an envelope that carries the scheduling information. You produce the envelope to a special "in-the-middle" topic. Karafka then dispatches the message to its target topic at or after the set time.
 
 Each day at midnight, Karafka's scheduler, a dedicated consumer, reloads and scans a specific Kafka topic designated for storing scheduled messages. This routine includes loading new messages meant for the day, ensuring they are ready for dispatch at specified times. To maintain a continuous operation, the scheduler dispatches messages at regular intervals, typically every 15 seconds, which is configurable.
 
@@ -649,7 +649,7 @@ Use Cases:
 
 ### Choosing Between Alternatives
 
-- **Scheduled Messages**: Best for cases where you need precise control over the exact dispatch time for individual messages.
+- **Scheduled Messages**: Best for cases where you need to set the dispatch time for each individual message.
 
 - **Delayed Processing**: The right choice when you need to delay the processing of all messages in a topic by a uniform time period, providing a sense of reassurance and organization.
 
@@ -661,7 +661,7 @@ Use Cases:
 
 - **Data Processing Kickoff**: Send a scheduled message to start a complex ETL process at the start of a financial quarter, ensuring data is processed at the right moment for analysis and reporting.
 
-- **SLA Compliance Check**: Set up a message to trigger an SLA compliance verification exactly when a new service level agreement goes into effect, automating the monitoring process without manual setup each time.
+- **SLA Compliance Check**: Set up a message to trigger an SLA compliance verification when a new service level agreement takes effect.
 
 - **Resource Scaling for Event Peaks**: Automate infrastructure scaling by scheduling messages to increase cloud resources just hours before anticipated high-traffic events like online sales or product launches.
 
