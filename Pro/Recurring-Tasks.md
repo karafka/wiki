@@ -440,7 +440,7 @@ Recurring Tasks uses Kafka's architecture to coordinate task execution. The proc
 
 - **Task Uniqueness**: Task IDs must be unique within a schedule version to avoid conflicts.
 
-- **State Retention**: The schedules topic keeps its data for one day by default (`retention.ms`). Karafka writes task state only when a task runs, a command arrives, or a process takes over. If nothing happens for longer than the retention, the state expires: a process that starts afterwards has no record of past executions, tasks count from the process start, and a task you disabled at runtime returns to the `enabled` value from your schedule definition.
+- **State Retention**: The schedules topic keeps its data for one day by default (`retention.ms`). Karafka writes task state only when a task runs, a command arrives, or a process takes over. If nothing happens for longer than the retention, the state expires. A process that takes over afterwards has no record of past executions and counts from its own start: a task can repeat its last run if the process started before that run, and a task you disabled at runtime returns to the `enabled` value from your schedule definition.
 
 - **Precision and Frequency Drift**: Karafka runs the scheduler every 15 seconds by default, with the next run starting 15 seconds after the previous one finishes. This can cause small timing drifts, especially if tasks take longer to complete. The interval is configurable.
 
