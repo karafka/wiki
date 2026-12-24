@@ -23,13 +23,13 @@
 1. [How does the batching process in WaterDrop works?](#how-does-the-batching-process-in-waterdrop-works)
 1. [Can you control the batching process in WaterDrop?](#can-you-control-the-batching-process-in-waterdrop)
 1. [How can I namespace messages for producing in Karafka?](#how-can-i-namespace-messages-for-producing-in-karafka)
-1. [Does librdkafka queue messages when using Waterdrop's `#produce_sync` method?](#does-librdkafka-queue-messages-when-using-waterdrops-produce_sync-method)
-1. [How reliable is the Waterdrop async produce? Will messages be recovered if the Karafka process dies before producing the message?](#how-reliable-is-the-waterdrop-async-produce-will-messages-be-recovered-if-the-karafka-process-dies-before-producing-the-message)
+1. [Does librdkafka queue messages when using WaterDrop's `#produce_sync` method?](#does-librdkafka-queue-messages-when-using-waterdrops-produce_sync-method)
+1. [How reliable is the WaterDrop async produce? Will messages be recovered if the Karafka process dies before producing the message?](#how-reliable-is-the-waterdrop-async-produce-will-messages-be-recovered-if-the-karafka-process-dies-before-producing-the-message)
 1. [Will WaterDrop start dropping messages upon librdkafka buffer overflow?](#will-waterdrop-start-dropping-messages-upon-librdkafka-buffer-overflow)
-1. [Is there any way to measure message sizes post-compression in Waterdrop?](#is-there-any-way-to-measure-message-sizes-post-compression-in-waterdrop)
+1. [Is there any way to measure message sizes post-compression in WaterDrop?](#is-there-any-way-to-measure-message-sizes-post-compression-in-waterdrop)
 1. [What are some good default settings for sending large "trace" batches of messages for load testing?](#what-are-some-good-default-settings-for-sending-large-trace-batches-of-messages-for-load-testing)
 1. [Is it worth pursuing transactions for a low throughput but high-importance topic?](#is-it-worth-pursuing-transactions-for-a-low-throughput-but-high-importance-topic)
-1. [Does the Waterdrop producer retry to deliver messages after errors such as `librdkafka.error` and `librdkafka.dispatch_error`, or are the messages lost?](#does-the-waterdrop-producer-retry-to-deliver-messages-after-errors-such-as-librdkafkaerror-and-librdkafkadispatch_error-or-are-the-messages-lost)
+1. [Does the WaterDrop producer retry to deliver messages after errors such as `librdkafka.error` and `librdkafka.dispatch_error`, or are the messages lost?](#does-the-waterdrop-producer-retry-to-deliver-messages-after-errors-such-as-librdkafkaerror-and-librdkafkadispatch_error-or-are-the-messages-lost)
 1. [In a Rails request, can I produce a message asynchronously, continue the request, and block at the end to wait for the produce to finish?](#in-a-rails-request-can-i-produce-a-message-asynchronously-continue-the-request-and-block-at-the-end-to-wait-for-the-produce-to-finish)
 1. [Why do I see WaterDrop error events but no raised exceptions in sync producer?](#why-do-i-see-waterdrop-error-events-but-no-raised-exceptions-in-sync-producer)
 1. [What's the difference between `key` and `partition_key` in WaterDrop?](#whats-the-difference-between-key-and-partition_key-in-waterdrop)
@@ -376,7 +376,7 @@ This depends on factors like your cluster, number of topics, number of partition
 
 ## How does the batching process in WaterDrop works?
 
-Waterdrop and librdkafka batch messages under the hood and dispatch in groups. There is an internal queue limit you can set. If exceeded, a backoff will occur.
+WaterDrop and librdkafka batch messages under the hood and dispatch in groups. There is an internal queue limit you can set. If exceeded, a backoff will occur.
 
 ## Can you control the batching process in WaterDrop?
 
@@ -386,17 +386,17 @@ It auto-batches the requests. If the queue is full, a throttle will kick in. You
 
 You can namespace messages topics for producing automatically in Karafka by using the [middleware in WaterDrop](WaterDrop-Middleware) to transform the destination topics.
 
-## Does librdkafka queue messages when using Waterdrop's `#produce_sync` method?
+## Does librdkafka queue messages when using WaterDrop's `#produce_sync` method?
 
 Yes, librdkafka does queue messages internally. Even when WaterDrop does not use additional queues to accumulate messages before passing them to librdkafka, librdkafka maintains an internal queue. This queue is used to build message batches that are dispatched to the appropriate brokers.
 
 By default, librdkafka flushes this internal queue every `5` milliseconds. This means that when you call `#produce_sync`, the message is moved to librdkafka's internal queue, flushed within this 5ms window. The synchronous produce call waits for the result of this flush.
 
-Waterdrop also manages buffer overflows for this internal queue in synchronous and asynchronous modes. Depending on the Waterdrop configuration, it will handle retries appropriately in case of overflows or raise an error.
+WaterDrop also manages buffer overflows for this internal queue in synchronous and asynchronous modes. Depending on the WaterDrop configuration, it will handle retries appropriately in case of overflows or raise an error.
 
-## How reliable is the Waterdrop async produce? Will messages be recovered if the Karafka process dies before producing the message?
+## How reliable is the WaterDrop async produce? Will messages be recovered if the Karafka process dies before producing the message?
 
-The Waterdrop async produce is not reliable in terms of message recovery if the Karafka process dies before producing the message. If the process is killed while a message is being sent to Kafka, the message will be lost. This applies to both asynchronous and synchronous message production. This, however, is not specific to Kafka. SQL database transactions in the middle of being sent will also be interrupted, as will any other type of communication that did not finish.
+The WaterDrop async produce is not reliable in terms of message recovery if the Karafka process dies before producing the message. If the process is killed while a message is being sent to Kafka, the message will be lost. This applies to both asynchronous and synchronous message production. This, however, is not specific to Kafka. SQL database transactions in the middle of being sent will also be interrupted, as will any other type of communication that did not finish.
 
 For improved performance and reliability, you might want to consider using the Karafka transactional producer. This feature can enhance the efficiency and robustness of your message production workflow.
 
@@ -410,11 +410,11 @@ If the queue remains full even after the backoff period, WaterDrop will continue
 
 This behavior can be aligned by changing appropriate configuration settings.
 
-## Is there any way to measure message sizes post-compression in Waterdrop?
+## Is there any way to measure message sizes post-compression in WaterDrop?
 
-Waterdrop metrics do not provide direct measurements for post-compression message sizes.
+WaterDrop metrics do not provide direct measurements for post-compression message sizes.
 
-To estimate message sizes post-client compression, you can use the `txmsgs` and `txbytes` metrics in Waterdrop instrumentation. These metrics provide information per topic partition and can give you a reasonable estimate of the message sizes after compression if the compression occurs on the client side.
+To estimate message sizes post-client compression, you can use the `txmsgs` and `txbytes` metrics in WaterDrop instrumentation. These metrics provide information per topic partition and can give you a reasonable estimate of the message sizes after compression if the compression occurs on the client side.
 
 ## What are some good default settings for sending large "trace" batches of messages for load testing?
 
@@ -424,9 +424,9 @@ You can use the `#produce_many_sync` method to send large batches of messages, a
 
 Yes, for low throughput but high-importance topics, it is advisable to use transactions. Transactions ensure that operations are tied together and can be managed atomically, reducing the risk of data inconsistency. Even though the finalization of a transaction is synchronous, it provides an additional layer of reliability for critical data flows.
 
-## Does the Waterdrop producer retry to deliver messages after errors such as `librdkafka.error` and `librdkafka.dispatch_error`, or are the messages lost?
+## Does the WaterDrop producer retry to deliver messages after errors such as `librdkafka.error` and `librdkafka.dispatch_error`, or are the messages lost?
 
-It depends on the type of error. Waterdrop will retry the delivery for intermediate errors, such as network issues. However, for final errors like an unknown partition, the message will not be retried. If a message is purged, you should receive a final error notification indicating the purge.
+It depends on the type of error. WaterDrop will retry the delivery for intermediate errors, such as network issues. However, for final errors like an unknown partition, the message will not be retried. If a message is purged, you should receive a final error notification indicating the purge.
 
 ## In a Rails request, can I produce a message asynchronously, continue the request, and block at the end to wait for the produce to finish?
 
