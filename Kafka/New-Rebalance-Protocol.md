@@ -308,7 +308,7 @@ KIP-848 delivers significant improvements in rebalance performance and stability
 
 - **Migration Complexity:** Low - configuration changes only, rolling restart supported, rollback possible.
 
-- **Risk Level:** Low with production Kafka 4.0 releases. Known issues are well-documented with workarounds.
+- **Risk Level:** Low with production Kafka 4.0 releases that include the fixes for the known rebalance bugs. Known issues are well-documented.
 
 - **Recommendation:** For new deployments on Kafka 4.0+, enable KIP-848 from the start. For existing deployments, test thoroughly in staging before migrating to production.
 
