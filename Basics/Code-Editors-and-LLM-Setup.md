@@ -53,7 +53,7 @@ The following process describes alternative approaches depending on your IDE's c
 ❌ Hunt through multiple pages.
 ❌ Miss important configuration details.
 ❌ Struggle with framework-specific patterns.
-❌ Get generic Kafka advice instead of Karafka-specific guidance .
+❌ Get generic Kafka advice instead of Karafka-specific guidance.
 
 **When you optimize your work with AI-enhanced documentation, you:**
 
