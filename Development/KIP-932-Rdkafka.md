@@ -354,13 +354,34 @@ end
 
 ### Share Group Client Settings
 
-Set these client properties in `Rdkafka::Config`. `group.id` is required:
+Set these client properties in `Rdkafka::Config`:
 
-| Config Key | Default | Description |
-| ---------- | ------- | ----------- |
-| `group.id` | none | Share group id. Required |
-| `share.acknowledgement.mode` | `implicit` | Acknowledgment mode: `implicit` or `explicit` |
-| `max.poll.records` | `500` | Maximum records per poll (a soft limit; share consumers only) |
+<table>
+  <thead>
+    <tr>
+      <th>Config Key</th>
+      <th>Default</th>
+      <th>Description</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>group.id</code></td>
+      <td>none</td>
+      <td>Share group id. Required</td>
+    </tr>
+    <tr>
+      <td><code>share.acknowledgement.mode</code></td>
+      <td><code>implicit</code></td>
+      <td>Acknowledgment mode: <code>implicit</code> or <code>explicit</code></td>
+    </tr>
+    <tr>
+      <td><code>max.poll.records</code></td>
+      <td><code>500</code></td>
+      <td>Maximum records per poll (a soft limit; share consumers only)</td>
+    </tr>
+  </tbody>
+</table>
 
 ### Broker-Side Share Group Settings
 
@@ -368,13 +389,42 @@ The acquisition lock, heartbeat and session timings are Kafka broker settings fo
 group, set on the broker. They are not client properties. Setting one makes `#share_consumer`
 raise `Rdkafka::Config::ConfigError`.
 
-| Config Key | Default | Description |
-| ---------- | ------- | ----------- |
-| `group.share.record.lock.duration.ms` | `30000` | Acquisition lock duration |
-| `group.share.heartbeat.interval.ms` | `5000` | Heartbeat interval |
-| `group.share.session.timeout.ms` | `45000` | Session timeout |
-| `group.share.min.record.lock.duration.ms` | `15000` | Minimum lock duration |
-| `group.share.max.record.lock.duration.ms` | `60000` | Maximum lock duration |
+<table>
+  <thead>
+    <tr>
+      <th>Config Key</th>
+      <th>Default</th>
+      <th>Description</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>group.share.record.lock.duration.ms</code></td>
+      <td><code>30000</code></td>
+      <td>Acquisition lock duration</td>
+    </tr>
+    <tr>
+      <td><code>group.share.heartbeat.interval.ms</code></td>
+      <td><code>5000</code></td>
+      <td>Heartbeat interval</td>
+    </tr>
+    <tr>
+      <td><code>group.share.session.timeout.ms</code></td>
+      <td><code>45000</code></td>
+      <td>Session timeout</td>
+    </tr>
+    <tr>
+      <td><code>group.share.min.record.lock.duration.ms</code></td>
+      <td><code>15000</code></td>
+      <td>Minimum lock duration</td>
+    </tr>
+    <tr>
+      <td><code>group.share.max.record.lock.duration.ms</code></td>
+      <td><code>60000</code></td>
+      <td>Maximum lock duration</td>
+    </tr>
+  </tbody>
+</table>
 
 ### Configuration Example
 
