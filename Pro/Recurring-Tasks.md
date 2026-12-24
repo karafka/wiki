@@ -42,7 +42,7 @@ To start using Recurring Tasks, follow a few essential setup steps. These tasks 
 
 1. **Enable Recurring Tasks in Routing**: Declare the `recurring_tasks` feature in your routing configuration.
 
-1. **Create Required Kafka Topics**: Once the routing is configured, you need to create the necessary Kafka topics that the recurring tasks will use for scheduling, logging, and task management.
+1. **Create Required Kafka Topics**: Once the routing is configured, you need to create the necessary Kafka topics that the recurring tasks use for scheduling, logging, and task management.
 
 1. **Define a Schedule**: Finally, you must define the tasks and their schedules.
 
@@ -77,7 +77,7 @@ class KarafkaApp < Karafka::App
 end
 ```
 
-This will automatically create a special consumer group dedicated to the consumption of the schedules topic.
+This automatically creates a special consumer group dedicated to the consumption of the schedules topic.
 
 ### Creating Required Kafka Topics
 
@@ -85,13 +85,13 @@ This will automatically create a special consumer group dedicated to the consump
 
     Before deploying to production, read the [Replication Factor Configuration for the Production Environment](Pro-Recurring-Tasks#replication-factor-configuration-for-the-production-environment) section. Ensuring the correct replication factor is set is vital for maintaining your Kafka topics' high availability and fault tolerance.
 
-When `recurring_tasks(true)` is invoked, this command will automatically create appropriate entries for Karafka [Declarative Topics](Infrastructure-Declarative-Topics). This means that all you need to do is to run the:
+When `recurring_tasks(true)` is invoked, this command automatically creates appropriate entries for Karafka [Declarative Topics](Infrastructure-Declarative-Topics). This means that all you need to do is to run the:
 
 ```shell
 bundle exec karafka topics migrate
 ```
 
-Two appropriate topics with the needed configuration will be created.
+Two appropriate topics with the needed configuration are created.
 
 If you do not use Declarative Topics, make sure to create those topics manually with below settings:
 
@@ -148,7 +148,7 @@ If you do not use Declarative Topics, make sure to create those topics manually 
 
 Setting the replication factor for Kafka topics used by the recurring tasks feature to more than 1 in production environments is crucial. The replication factor determines how many copies of the data are stored across different Kafka brokers. Having a replication factor greater than 1 ensures that the data is highly available and fault-tolerant, even in the case of broker failures.
 
-For example, if you set a replication factor of 3, Kafka will store the data on three different brokers. If one broker goes down, the data is still accessible from the other two brokers, ensuring that your recurring tasks continue to operate without interruption.
+For example, if you set a replication factor of 3, Kafka stores the data on three different brokers. If one broker goes down, the data is still accessible from the other two brokers, ensuring that your recurring tasks continue to operate without interruption.
 
 Here is an example of how to reconfigure the Recurring Tasks topics so they have replication factor of 3:
 
@@ -233,9 +233,9 @@ end
 
 - `producer`: Specifies the Kafka producer used for sending recurring tasks messages, like schedule updates and logs. Defaults to `Karafka.producer`.
 
-- `interval`: Determines the interval (in milliseconds) the scheduler will run to check for tasks that must be executed. The default is 15,000 milliseconds (15 seconds).
+- `interval`: Determines the interval (in milliseconds) the scheduler runs to check for tasks that must be executed. The default is 15,000 milliseconds (15 seconds).
 
-- `logging`: Enables or disables the logging of task execution details. If set to true (the default), Karafka will log each task's execution, including both successful and failed attempts.
+- `logging`: Enables or disables the logging of task execution details. If set to true (the default), Karafka logs each task's execution, including both successful and failed attempts.
 
 - `topics.schedules.name`: Specifies the Kafka topic used for storing and managing the task schedules. By default, this is set to `karafka_recurring_tasks_schedules`, but you can customize it to any topic name that suits your application's needs.
 
@@ -243,7 +243,7 @@ end
 
 ## Recurring Tasks Management
 
-You can manage tasks dynamically using the following`Karafka::Pro::RecurringTasks` methods:
+You can manage tasks dynamically using the following `Karafka::Pro::RecurringTasks` methods:
 
 - **Enable a Task**: `Karafka::Pro::RecurringTasks.enable(task_id)` enables a specific task based on its `task_id`. If a scheduled run came due while the task was disabled, enabling it runs the task at once. A task that has never run counts from when the managing consumer's process started, so a run that came due before then is skipped.
 
@@ -253,7 +253,7 @@ You can manage tasks dynamically using the following`Karafka::Pro::RecurringTask
 
 When you call these methods, a Kafka command event is produced, which is then processed by the consumer responsible for managing the recurring tasks. This mechanism ensures that only the designated consumer executes the commands, maintaining consistency across your application.
 
-If you use `'*'` as the `task_id`, the command will apply to all tasks available in the current schedule. This allows you to enable, disable, or trigger all tasks in one operation, giving you flexible control over task management.
+If you use `'*'` as the `task_id`, the command applies to all tasks available in the current schedule. This allows you to enable, disable, or trigger all tasks in one operation, giving you flexible control over task management.
 
 ```ruby
 Karafka::Pro::RecurringTasks.define('1.0.0') do
@@ -304,11 +304,11 @@ By default, after each task is executed, Karafka produces a log entry in the rec
 
 ### Logging Details
 
-- **Successful Executions**: For tasks that are completed successfully, the log will record essential details such as task ID, execution time, and status.
+- **Successful Executions**: For tasks that are completed successfully, the log records essential details such as task ID, execution time, and status.
 
-- **Failed Executions**: In the event of a task failure, Karafka will record the failure status in the logs. However, it will not capture detailed error information, such as backtraces, in these logs. Instead, errors are published through Karafka's regular instrumentation pipeline, allowing detailed error tracking and handling through your existing monitoring tools.
+- **Failed Executions**: In the event of a task failure, Karafka records the failure status in the logs. However, it does not capture detailed error information, such as backtraces, in these logs. Instead, errors are published through Karafka's regular instrumentation pipeline, allowing detailed error tracking and handling through your existing monitoring tools.
 
-Karafka's Web UI error tracking capabilities will automatically record and display failed task error details, similar to any other errors encountered.
+Karafka's Web UI error tracking capabilities automatically record and display failed task error details, similar to any other errors encountered.
 
 ### Viewing Execution Logs
 
@@ -353,7 +353,7 @@ Use the Web UI to manage and monitor recurring tasks:
 
 An important aspect of the Recurring Tasks feature is how it handles errors during task execution:
 
-- **No Automatic Retries**: If a task fails (e.g., due to a transient error or an unexpected exception), it will not be automatically retried. The failure will be instrumented, but the scheduler will not attempt to rerun the task.
+- **No Automatic Retries**: If a task fails (e.g., due to a transient error or an unexpected exception), it is not automatically retried. The failure is instrumented, but the scheduler does not attempt to rerun the task.
 
 - **Error Logging**: All errors during task execution are instrumented. This can be used for monitoring and alerting purposes but does not provide any built-in retry mechanism.
 
@@ -372,7 +372,7 @@ end
 
 In larger setups, it is advisable to run a dedicated consumer process for executing recurring tasks and managing the Web UI (if used) to prevent potential saturation with other workloads.
 
-By isolating the recurring tasks execution in its own consumer process, you ensure that these tasks do not compete with other consumers for resources, which can be particularly important in high-throughput environments. This dedicated process will handle all scheduling and execution, leaving other consumers free to manage their specific workloads.
+By isolating the recurring tasks execution in its own consumer process, you ensure that these tasks do not compete with other consumers for resources, which can be particularly important in high-throughput environments. This dedicated process handles all scheduling and execution, leaving other consumers free to manage their specific workloads.
 
 Karafka provides CLI flag to facilitate running only dedicated consumer groups:
 
