@@ -12,10 +12,27 @@ This document analyzes the changes required in rdkafka-ruby to support KIP-932.
 
 rdkafka-ruby is an FFI wrapper around librdkafka. **All KIP-932 functionality depends on librdkafka implementing share group support first.**
 
-| Component | Status | Notes |
-| --------- | ------ | ----- |
-| librdkafka KIP-932 | Preview | librdkafka [v2.15.0](https://github.com/confluentinc/librdkafka/releases/tag/v2.15.0) (2026-06-30) shipped a preview share consumer implementation with a new `rd_kafka_share_*` public API. See also [confluentinc/librdkafka#5441](https://github.com/confluentinc/librdkafka/issues/5441). |
-| rdkafka-ruby bindings | Shipped | `karafka-rdkafka` exposes the share consumer as `Rdkafka::ShareConsumer`, bound to the librdkafka `rd_kafka_share_*` API |
+<table>
+  <thead>
+    <tr>
+      <th>Component</th>
+      <th>Status</th>
+      <th>Notes</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>librdkafka KIP-932</td>
+      <td>Preview</td>
+      <td>librdkafka has a preview share consumer implementation with a new <code>rd_kafka_share_*</code> public API. See also <a href="https://github.com/confluentinc/librdkafka/issues/5441">confluentinc/librdkafka#5441</a>.</td>
+    </tr>
+    <tr>
+      <td>rdkafka-ruby bindings</td>
+      <td>Shipped</td>
+      <td><code>karafka-rdkafka</code> exposes the share consumer as <code>Rdkafka::ShareConsumer</code>, bound to the librdkafka <code>rd_kafka_share_*</code> API</td>
+    </tr>
+  </tbody>
+</table>
 
 karafka-rdkafka exposes the share group APIs through FFI bindings on `Rdkafka::ShareConsumer`.
 
@@ -156,8 +173,8 @@ module Rdkafka
     end
 
     # NEW: Check if this consumer is using a share group
+    # Did not ship
     def share_group?
-      # Check group.type config
     end
   end
 end
@@ -195,12 +212,14 @@ end
 module Rdkafka
   class Message
     # NEW: Delivery attempt count (share groups)
+    # Shipped on Rdkafka::ShareConsumer::Message as #delivery_count
     # Returns 1 for first delivery, increments on redelivery
     def delivery_attempt
       # FFI call to get delivery attempt from native message
     end
 
     # NEW: Check if this is a redelivered message
+    # Did not ship
     def redelivered?
       delivery_attempt > 1
     end
@@ -350,18 +369,79 @@ end
 
 ## Configuration Options
 
-### Share Group Specific Settings
+### Share Group Client Settings
 
-These configuration options will be passed through to librdkafka:
+Set these client properties in `Rdkafka::Config`:
 
-| Config Key | Default | Description |
-| ---------- | ------- | ----------- |
-| `group.type` | `consumer` | Group type: `consumer` or `share` |
-| `group.share.record.lock.duration.ms` | `30000` | Acquisition lock timeout |
-| `group.share.heartbeat.interval.ms` | `3000` | Heartbeat frequency |
-| `group.share.session.timeout.ms` | `45000` | Session timeout |
-| `group.share.min.record.lock.duration.ms` | `15000` | Minimum lock duration |
-| `group.share.max.record.lock.duration.ms` | `60000` | Maximum lock duration |
+<table>
+  <thead>
+    <tr>
+      <th>Config Key</th>
+      <th>Default</th>
+      <th>Description</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>group.id</code></td>
+      <td>none</td>
+      <td>Share group id. Required</td>
+    </tr>
+    <tr>
+      <td><code>share.acknowledgement.mode</code></td>
+      <td><code>implicit</code></td>
+      <td>Acknowledgment mode: <code>implicit</code> or <code>explicit</code></td>
+    </tr>
+    <tr>
+      <td><code>max.poll.records</code></td>
+      <td><code>500</code></td>
+      <td>Maximum records per poll (a soft limit; share consumers only)</td>
+    </tr>
+  </tbody>
+</table>
+
+### Broker-Side Share Group Settings
+
+The acquisition lock, heartbeat and session timings are Kafka broker settings for the share
+group, set on the broker. They are not client properties. Setting one makes `#share_consumer`
+raise `Rdkafka::Config::ConfigError`.
+
+<table>
+  <thead>
+    <tr>
+      <th>Config Key</th>
+      <th>Default</th>
+      <th>Description</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>group.share.record.lock.duration.ms</code></td>
+      <td><code>30000</code></td>
+      <td>Acquisition lock duration</td>
+    </tr>
+    <tr>
+      <td><code>group.share.heartbeat.interval.ms</code></td>
+      <td><code>5000</code></td>
+      <td>Heartbeat interval</td>
+    </tr>
+    <tr>
+      <td><code>group.share.session.timeout.ms</code></td>
+      <td><code>45000</code></td>
+      <td>Session timeout</td>
+    </tr>
+    <tr>
+      <td><code>group.share.min.record.lock.duration.ms</code></td>
+      <td><code>15000</code></td>
+      <td>Minimum lock duration</td>
+    </tr>
+    <tr>
+      <td><code>group.share.max.record.lock.duration.ms</code></td>
+      <td><code>60000</code></td>
+      <td>Maximum lock duration</td>
+    </tr>
+  </tbody>
+</table>
 
 ### Configuration Example
 
@@ -369,13 +449,10 @@ These configuration options will be passed through to librdkafka:
 config = Rdkafka::Config.new(
   'bootstrap.servers': 'localhost:9092',
   'group.id': 'my-share-group',
-  'group.type': 'share',
-  'group.share.record.lock.duration.ms': 30000,
-  'group.share.heartbeat.interval.ms': 3000,
-  'group.share.session.timeout.ms': 45000
+  'share.acknowledgement.mode': 'explicit'
 )
 
-consumer = config.consumer
+consumer = config.share_consumer
 ```
 
 ### Acknowledgment Mode
@@ -383,7 +460,7 @@ consumer = config.consumer
 KIP-932 defines two acknowledgment modes:
 
 - **Implicit**: Records acknowledged via `#poll`, `#commit_sync` or `#commit_async`
-- **Explicit**: Per-record acknowledgment via `acknowledge()`
+- **Explicit**: Per-record acknowledgment via `#acknowledge`
 
 ```ruby
 # Implicit mode (auto-acknowledge on next poll)
@@ -402,20 +479,36 @@ config = Rdkafka::Config.new(
 ## Usage Example
 
 ```ruby
-# Create share group consumer
+# Create a share group consumer
 config = Rdkafka::Config.new(
   'bootstrap.servers': 'localhost:9092',
   'group.id': 'job-processors',
-  'group.type': 'share',
   'share.acknowledgement.mode': 'explicit'
 )
 
-consumer = config.consumer
-consumer.subscribe(['jobs'])
+consumer = config.share_consumer
+consumer.subscribe('jobs')
 
-# Process messages
+# A record that fails to build is yielded as an RdkafkaError. In explicit mode it must be
+# acknowledged before the next poll. It cannot be processed, so reject it, using an acknowledge
+# target built from its details.
+ack_target = Struct.new(:topic, :partition, :offset)
+
 consumer.each do |message|
-  puts "Processing job (attempt #{message.delivery_attempt})"
+  if message.is_a?(Rdkafka::RdkafkaError)
+    details = message.details
+    consumer.acknowledge(
+      ack_target.new(details[:topic], details[:partition], details[:offset]),
+      :reject
+    )
+    next
+  end
+
+  # A record-level error (for example an unauthorized topic): its payload is not a consumed
+  # record. It needs no acknowledgment.
+  next if message.error?
+
+  puts "Processing job (delivery #{message.delivery_count})"
 
   begin
     process_job(message.payload)
@@ -424,7 +517,7 @@ consumer.each do |message|
     # Release for immediate redelivery to any consumer
     consumer.acknowledge(message, :release)
   rescue PermanentError
-    # Reject - won't be redelivered (archived after max attempts)
+    # Reject: archive the record, no more deliveries
     consumer.acknowledge(message, :reject)
   end
 end
