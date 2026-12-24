@@ -1,4 +1,4 @@
-Karafka's Scheduled Messages feature allows users to designate specific times for messages to be sent to particular Kafka topics. This capability ensures that messages are delivered at predetermined times, optimizing workflows and allowing for precise processing and message handling timing in case a message should not arrive immediately.
+Karafka's Scheduled Messages feature allows users to designate specific times for messages to be sent to particular Kafka topics. Karafka dispatches the messages at or shortly after their designated times, optimizing workflows and allowing for precise processing and message handling timing in case a message should not arrive immediately.
 
 Conceptually, it works in a similar way to the [ETF1 Kafka Message Scheduler](https://github.com/etf1/kafka-message-scheduler/).
 
