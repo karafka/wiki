@@ -116,7 +116,7 @@ The summary table at the top of the Search Metadata Details section highlights t
 
 1. **Matches**: This count shows the number of messages that matched the search criteria. By looking at the number of matches, you can quickly determine how relevant your search query was. A higher number of matches indicates that the search criteria were effective, while fewer matches might suggest that the criteria need adjustment.
 
-1. **Search Time**: The duration of the search operation is also displayed and measured in seconds. This metric is crucial for evaluating the performance of the search. If the search time is too long, you might consider refining your search criteria or limiting the partitions you search in to improve efficiency.
+1. **Search Time**: The duration of the search operation is also displayed and measured in seconds. This metric is crucial for evaluating the performance of the search. If the search time is too long, you might consider refining your search criteria or lowering the limit on the number of messages to scan.
 
 Beneath the summary table, the partition details table provides more granular insights into how the search performed across different partitions:
 
