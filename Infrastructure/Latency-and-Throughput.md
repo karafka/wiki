@@ -79,13 +79,13 @@ The `batch.size` parameter determines the maximum size of a batch of messages (i
 
 Larger batch sizes can improve throughput by reducing network request frequency but consume more memory through pre-allocated buffers. Smaller batch sizes reduce memory usage but may increase overhead due to more frequent network calls.
 
-**Sizing recommendation**: The default for `batch.size` is 1,000,000 bytes. Use this rough formula to compute the minimum that avoids forced early sends for your workload:
+**Sizing recommendation**: The default for `batch.size` is 1,000,000 bytes. Use this rough formula to estimate a `batch.size` for your workload:
 
 ```text
 batch.size >= (Max Write Throughput per Client in bytes/sec) × (queue.buffering.max.ms / 1000) / (Number of Brokers)
 ```
 
-For example, if your client produces 10 MB/sec with `queue.buffering.max.ms` set to `10` across 3 brokers: `batch.size >= 10,000,000 × 0.01 / 3 ≈ 33 KB` minimum. The 1,000,000-byte default already covers this, so raise `batch.size` only if your computed minimum exceeds it.
+For example, if your client produces 10 MB/sec with `queue.buffering.max.ms` set to `10` across 3 brokers: `batch.size >= 10,000,000 × 0.01 / 3 ≈ 33 KB` minimum. The 1,000,000-byte default already exceeds this.
 
 #### `compression.codec`
 
