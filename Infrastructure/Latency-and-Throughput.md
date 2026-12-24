@@ -60,18 +60,18 @@ vs.
 
 !!! warning "Counter-Intuitive Insight: When Zero Delay Increases Latency"
 
-    The examples above show individual dispatch times, which are faster with `queue.buffering.max.ms=0`. However, under high-throughput conditions, setting this to `0` can actually **increase overall system latency**.
+    The examples above show individual dispatch times, which are faster when `queue.buffering.max.ms` is `0`. However, under high-throughput conditions, setting this to `0` can actually **increase overall system latency**.
 
     Kafka's network protocol operates with strict sequential processing: the broker processes requests from a single connection one-by-one and only begins the next request after completing the previous one. When a producer sends many unbatched requests rapidly, they queue up on the broker side, increasing end-to-end latency rather than reducing it.
 
-    For example, with 1,000 records/second and 5 ms broker processing time:
+    For example, with 1,000 records/second, 5 ms broker processing time, and `max.in.flight.requests.per.connection` set to `5` (the value WaterDrop uses with idempotence enabled):
 
-    - `queue.buffering.max.ms=0`: Average latency ~27.5 ms (due to server-side queuing)
-    - `queue.buffering.max.ms=5`: Average latency ~7.5 ms (better batching efficiency)
+    - `queue.buffering.max.ms` is `0`: Average latency ~27.5 ms (due to server-side queuing)
+    - `queue.buffering.max.ms` is `5`: Average latency ~7.5 ms (better batching efficiency)
 
     The Apache Kafka Java producer defaults `linger.ms` (equivalent to `queue.buffering.max.ms`) to 5 ms, because larger batches typically give similar or lower latency.
 
-    **Recommendation**: Use `queue.buffering.max.ms=0` for low-volume, real-time scenarios where individual message latency matters. For high-throughput scenarios, a small delay (5 ms or more) often reduces overall latency by enabling efficient batching. A good starting point is to set `queue.buffering.max.ms` to at least your expected broker processing time.
+    **Recommendation**: Set `queue.buffering.max.ms` to `0` for low-volume, real-time scenarios where individual message latency matters. For high-throughput scenarios, a small delay (5 ms or more) often reduces overall latency by enabling efficient batching. A good starting point is to set `queue.buffering.max.ms` to at least your expected broker processing time.
 
 #### `batch.size`
 
@@ -79,13 +79,13 @@ The `batch.size` parameter determines the maximum size of a batch of messages (i
 
 Larger batch sizes can improve throughput by reducing network request frequency but consume more memory through pre-allocated buffers. Smaller batch sizes reduce memory usage but may increase overhead due to more frequent network calls.
 
-**Sizing recommendation**: For high-throughput scenarios, consider setting `batch.size` to 256 KB or higher to accommodate broker-side performance variations and prevent forced early sends. A rough formula for sizing:
+**Sizing recommendation**: The default for `batch.size` is 1,000,000 bytes. Use this rough formula to compute the minimum that avoids forced early sends for your workload:
 
 ```text
 batch.size >= (Max Write Throughput per Client in bytes/sec) × (queue.buffering.max.ms / 1000) / (Number of Brokers)
 ```
 
-For example, if your client produces 10 MB/sec with `queue.buffering.max.ms=10` across 3 brokers: `batch.size >= 10,000,000 × 0.01 / 3 ≈ 33 KB` minimum, though using 256 KB provides headroom for traffic spikes.
+For example, if your client produces 10 MB/sec with `queue.buffering.max.ms` set to `10` across 3 brokers: `batch.size >= 10,000,000 × 0.01 / 3 ≈ 33 KB` minimum. The 1,000,000-byte default already covers this, so raise `batch.size` only if your computed minimum exceeds it.
 
 #### `compression.codec`
 
@@ -117,7 +117,7 @@ Choosing the right acks setting depends on your application's requirements:
 
 The `socket.nagle.disable` parameter in librdkafka controls the use of the Nagle algorithm for Kafka broker connections. The Nagle algorithm is a TCP optimization that reduces the number of small packets sent over the network by combining them into larger packets. While this can improve network efficiency, it also introduces latency as small messages wait to be sent together.
 
-- `true` (default): Disables the Nagle algorithm, ensuring messages are sent immediately without waiting to combine them into larger packets. This setting significantly reduces latency, particularly in scenarios with many small messages, but may increase network overhead due to more frequent transmissions.
+- `true` (default): Disables the Nagle algorithm (TCP_NODELAY) on broker sockets, so the TCP stack sends small packets without waiting to combine them into larger ones. librdkafka still buffers messages for up to `queue.buffering.max.ms` to build batches. Disabling Nagle lowers latency in some use cases, for example over an SSL connection, but may increase network overhead from more frequent transmissions.
 
 - `false`: Enables the Nagle algorithm, which can reduce the number of packets sent by aggregating smaller messages. This setting may improve overall throughput by reducing network load but at the cost of higher latency.
 
