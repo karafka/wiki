@@ -21,8 +21,12 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           path: wiki
+          persist-credentials: false
 
       - name: Checkout GitHub Wiki
+        # bin/sync_gh pushes from this checkout with the REPO_TOKEN it
+        # persists, so its credentials must stay.
+        # zizmor: ignore[artipacked]
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: karafka/karafka.wiki
