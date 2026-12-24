@@ -60,11 +60,11 @@ vs.
 
 !!! warning "Counter-Intuitive Insight: When Zero Delay Increases Latency"
 
-    The examples above show individual dispatch times, which are faster when `queue.buffering.max.ms` is `0`. However, under high-throughput conditions, setting this to `0` can actually **increase overall system latency**.
+    The examples above show individual produce times, which are faster when `queue.buffering.max.ms` is `0`. However, under high-throughput conditions, setting this to `0` can actually **increase overall system latency**.
 
     Kafka's network protocol operates with strict sequential processing: the broker processes requests from a single connection one-by-one and only begins the next request after completing the previous one. When a producer sends many unbatched requests rapidly, they queue up on the broker side, increasing end-to-end latency rather than reducing it.
 
-    For example, with 1,000 records/second, 5 ms broker processing time, and `max.in.flight.requests.per.connection` set to `5` (the value WaterDrop uses with idempotence enabled):
+    For example, with 1,000 messages/second, 5 ms broker processing time, and `max.in.flight.requests.per.connection` set to `5` (the value WaterDrop uses with idempotence enabled):
 
     - `queue.buffering.max.ms` is `0`: Average latency ~27.5 ms (due to server-side queuing)
     - `queue.buffering.max.ms` is `5`: Average latency ~7.5 ms (better batching efficiency)
