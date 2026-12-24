@@ -75,7 +75,7 @@ To configure a dedicated node for the Web UI, follow these steps:
     Karafka::Web.enable!
     ```
 
-1. After enabling the Web UI, assign the dedicated node to the Web UI consumer group's topics. Since the Web UI routes are injected after your application routes, you need to locate and modify them:
+1. After enabling the Web UI, assign the dedicated node to the `karafka_consumers_reports` topic. Since the Web UI routes are injected after your application routes, you need to locate and modify it:
 
     ```ruby
     Karafka::App
@@ -87,7 +87,7 @@ To configure a dedicated node for the Web UI, follow these steps:
       .nodes = [3]
     ```
 
-This configuration ensures that node `3` (the fourth node, as indexing starts at `0`) is exclusively dedicated to processing the Web UI consumer topics, while nodes `0`, `1`, and `2` handle your application's regular workload.
+This configuration ensures that node `3` (the fourth node, as indexing starts at `0`) is exclusively dedicated to the Web UI consumer group, while nodes `0`, `1`, and `2` handle your application's regular workload.
 
 The key benefit of this setup is that the Web UI's performance remains consistent regardless of the load on your main application consumers. By isolating the Web UI to a dedicated node, you prevent resource contention that could otherwise impact the UI's responsiveness during high-traffic periods.
 
