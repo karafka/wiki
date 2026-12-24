@@ -34,7 +34,7 @@ rdkafka-ruby is an FFI wrapper around librdkafka. **All KIP-932 functionality de
   </tbody>
 </table>
 
-karafka-rdkafka exposes the share group APIs through FFI bindings on `Rdkafka::ShareConsumer`.
+karafka-rdkafka exposes the share group APIs through FFI bindings on `Rdkafka::ShareConsumer`. The share consumer requires a broker with share groups enabled (Apache Kafka 4.2.0+).
 
 !!! info "No Known librdkafka Stability Blocker (2026-09)"
 
@@ -46,14 +46,47 @@ karafka-rdkafka exposes the share group APIs through FFI bindings on `Rdkafka::S
 
 Share groups represent a new consumption model where:
 
-| Aspect | Consumer Groups (Current) | Share Groups (KIP-932) |
-| ------ | ------------------------- | ---------------------- |
-| **Partition Access** | Exclusive per consumer | Shared/cooperative |
-| **Scaling** | Limited by partition count | Can exceed partition count |
-| **Record Handling** | Offset-based commits | Per-record acknowledgment |
-| **Delivery Tracking** | Implicit via offsets | Explicit delivery counts |
-| **Rebalancing** | Client or server-side | Server-side only (SimpleAssignor) |
-| **Group States** | Multiple (PREPARING_REBALANCE, etc.) | Simple (EMPTY, STABLE, DEAD) |
+<table>
+  <thead>
+    <tr>
+      <th>Aspect</th>
+      <th>Consumer Groups (Current)</th>
+      <th>Share Groups (KIP-932)</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><strong>Partition Access</strong></td>
+      <td>Exclusive per consumer</td>
+      <td>Shared/cooperative</td>
+    </tr>
+    <tr>
+      <td><strong>Scaling</strong></td>
+      <td>Limited by partition count</td>
+      <td>Can exceed partition count</td>
+    </tr>
+    <tr>
+      <td><strong>Record Handling</strong></td>
+      <td>Offset-based commits</td>
+      <td>Per-record acknowledgment</td>
+    </tr>
+    <tr>
+      <td><strong>Delivery Tracking</strong></td>
+      <td>Implicit via offsets</td>
+      <td>Explicit delivery counts</td>
+    </tr>
+    <tr>
+      <td><strong>Rebalancing</strong></td>
+      <td>Client or server-side</td>
+      <td>Server-side only (SimpleAssignor)</td>
+    </tr>
+    <tr>
+      <td><strong>Group States</strong></td>
+      <td>Multiple (PREPARING_REBALANCE, etc.)</td>
+      <td>Simple (EMPTY, STABLE, DEAD)</td>
+    </tr>
+  </tbody>
+</table>
 
 ### Key Concepts
 
@@ -328,15 +361,52 @@ config.consumer_statistics_callback = ->(stats) {
 
 ### Statistics Schema Differences
 
-| Metric | Consumer Group | Share Group |
-| ------ | -------------- | ----------- |
-| **Group state** | `cgrp.state` (up, etc.) | `sgrp.state` (empty/stable/dead) |
-| **Join state** | `cgrp.join_state` | N/A (no client-side joining) |
-| **Rebalance** | `cgrp.rebalance_*` | N/A (server-side assignment) |
-| **Partition lag** | `cgrp.topics.*.partitions.*.lag` | N/A (different semantics) |
-| **SPSO/SPEO** | N/A | `sgrp.topics.*.partitions.*.spso/speo` |
-| **In-flight** | N/A | `sgrp.topics.*.partitions.*.in_flight` |
-| **Acquired** | N/A | `sgrp.topics.*.partitions.*.acquired` |
+<table>
+  <thead>
+    <tr>
+      <th>Metric</th>
+      <th>Consumer Group</th>
+      <th>Share Group</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><strong>Group state</strong></td>
+      <td><code>cgrp.state</code> (up, etc.)</td>
+      <td><code>sgrp.state</code> (empty/stable/dead)</td>
+    </tr>
+    <tr>
+      <td><strong>Join state</strong></td>
+      <td><code>cgrp.join_state</code></td>
+      <td>N/A (no client-side joining)</td>
+    </tr>
+    <tr>
+      <td><strong>Rebalance</strong></td>
+      <td><code>cgrp.rebalance_*</code></td>
+      <td>N/A (server-side assignment)</td>
+    </tr>
+    <tr>
+      <td><strong>Partition lag</strong></td>
+      <td><code>cgrp.topics.*.partitions.*.lag</code></td>
+      <td>N/A (different semantics)</td>
+    </tr>
+    <tr>
+      <td><strong>SPSO/SPEO</strong></td>
+      <td>N/A</td>
+      <td><code>sgrp.topics.*.partitions.*.spso/speo</code></td>
+    </tr>
+    <tr>
+      <td><strong>In-flight</strong></td>
+      <td>N/A</td>
+      <td><code>sgrp.topics.*.partitions.*.in_flight</code></td>
+    </tr>
+    <tr>
+      <td><strong>Acquired</strong></td>
+      <td>N/A</td>
+      <td><code>sgrp.topics.*.partitions.*.acquired</code></td>
+    </tr>
+  </tbody>
+</table>
 
 ## Error Handling
 
@@ -344,13 +414,42 @@ config.consumer_statistics_callback = ->(stats) {
 
 KIP-932 introduces new error codes that librdkafka will expose:
 
-| Error Code | Description | Handling |
-| ---------- | ----------- | -------- |
-| `SHARE_SESSION_NOT_FOUND` | Share session expired/invalid | Re-establish session |
-| `SHARE_PARTITION_NOT_FOUND` | Partition not available | Retry or resubscribe |
-| `INVALID_SHARE_SESSION_EPOCH` | Stale session epoch | Re-poll to get new epoch |
-| `FENCED_STATE_EPOCH` | State epoch mismatch | Internal retry |
-| `INVALID_RECORD_STATE` | Invalid state transition | Check acknowledgment logic |
+<table>
+  <thead>
+    <tr>
+      <th>Error Code</th>
+      <th>Description</th>
+      <th>Handling</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>SHARE_SESSION_NOT_FOUND</code></td>
+      <td>Share session expired/invalid</td>
+      <td>Re-establish session</td>
+    </tr>
+    <tr>
+      <td><code>SHARE_PARTITION_NOT_FOUND</code></td>
+      <td>Partition not available</td>
+      <td>Retry or resubscribe</td>
+    </tr>
+    <tr>
+      <td><code>INVALID_SHARE_SESSION_EPOCH</code></td>
+      <td>Stale session epoch</td>
+      <td>Re-poll to get new epoch</td>
+    </tr>
+    <tr>
+      <td><code>FENCED_STATE_EPOCH</code></td>
+      <td>State epoch mismatch</td>
+      <td>Internal retry</td>
+    </tr>
+    <tr>
+      <td><code>INVALID_RECORD_STATE</code></td>
+      <td>Invalid state transition</td>
+      <td>Check acknowledgment logic</td>
+    </tr>
+  </tbody>
+</table>
 
 ### Error Class Extensions
 
@@ -529,15 +628,12 @@ end
 
 - What will the statistics JSON structure look like for share groups?
 - Will there be new callbacks for share group events (member joined, etc.)?
-- How will librdkafka handle implicit vs explicit acknowledgment mode?
 
 ### rdkafka-ruby API Decisions
 
-- How should batch acknowledgment handle partial failures?
 - Should statistics parsing be unified or separate for consumer/share groups?
 
 ### Compatibility
 
 - Minimum librdkafka version required for KIP-932?
-- Kafka broker version requirements (4.0+)?
 - Will there be feature detection for share group support?
