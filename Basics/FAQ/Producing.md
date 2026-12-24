@@ -381,7 +381,7 @@ librdkafka batches messages under the hood and produces them in groups. WaterDro
 
 ## Can you control the batching process in WaterDrop?
 
-librdkafka batches the requests automatically. If the queue is full, a throttle will kick in. WaterDrop waits on queue full errors by default; set `wait_on_queue_full` to `false` to raise instead. The general approach is to produce in batches (or in transactions) and wait on batches or finalize a transaction.
+librdkafka batches the requests automatically. WaterDrop waits on queue full errors by default; set `wait_on_queue_full` to `false` to raise instead. The general approach is to produce in batches (or in transactions) and wait on batches or finalize a transaction.
 
 ## How can I namespace messages for producing in Karafka?
 
@@ -393,7 +393,7 @@ Yes, librdkafka does queue messages internally. Even when WaterDrop does not use
 
 By default, librdkafka flushes this internal queue every `5` milliseconds. This means that when you call `#produce_sync`, the message is moved to librdkafka's internal queue, flushed within this 5ms window. The synchronous produce call waits for the result of this flush.
 
-WaterDrop also manages buffer overflows for this internal queue in synchronous and asynchronous modes. Depending on the WaterDrop configuration, it will handle retries appropriately in case of overflows or raise an error.
+WaterDrop also manages buffer overflows for this internal queue in synchronous and asynchronous modes. It backs off and retries until `wait_timeout_on_queue_full` passes and then raises `WaterDrop::Errors::ProduceError`, or raises at once with `wait_on_queue_full` set to `false`.
 
 ## How reliable is the WaterDrop async produce? Will messages be recovered if the Karafka process dies before producing the message?
 
@@ -427,7 +427,7 @@ Yes, for low throughput but high-importance topics, it is advisable to use trans
 
 ## Does the WaterDrop producer retry to deliver messages after errors such as `librdkafka.error` and `librdkafka.dispatch_error`, or are the messages lost?
 
-It depends on the type of error. librdkafka retries intermediate errors, such as network issues, until `message.timeout.ms` passes (150 seconds by default in WaterDrop) or the `retries` limit is reached. The delivery then fails with a final `librdkafka.dispatch_error` notification. For final errors like an unknown partition, the message is not retried. If a message is purged, a non-transactional producer reports it on `error.occurred`; a transactional producer reports it on `message.purged`.
+It depends on the type of error. librdkafka retries intermediate errors, such as network issues, until `message.timeout.ms` passes (150 seconds by default in WaterDrop) or the `retries` limit is reached. The delivery then fails with a final `librdkafka.dispatch_error` notification. For final errors like `unknown_partition`, the message is not retried. If a message is purged, a non-transactional producer reports it on `error.occurred`; a transactional producer reports it on `message.purged`.
 
 ## In a Rails request, can I produce a message asynchronously, continue the request, and block at the end to wait for the produce to finish?
 
