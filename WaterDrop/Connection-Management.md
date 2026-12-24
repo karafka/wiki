@@ -18,7 +18,7 @@ Kafka brokers themselves also manage connections through their own connection re
 
 #### Key Advantages
 
-- **Addressing the leader connection limitation**: Unlike  native idle connection handling in librdkafka, WaterDrop can close all connections, including the persistent leader connection.
+- **Addressing the leader connection limitation**: Unlike native idle connection handling in librdkafka, WaterDrop can close all connections, including the persistent leader connection.
 - **Producer-level control**: WaterDrop operates at the producer instance level rather than individual broker connections.
 - **Complete resource cleanup**: When idle disconnection is enabled, WaterDrop closes all the connections of an idle producer.
 
@@ -71,7 +71,7 @@ end
 
 ### Idle Disconnection Mechanism
 
-The idle disconnection feature monitors producer activity and automatically disconnects the producers that haven not transmitted messages within the configured timeout period.The following process is aplied.
+The idle disconnection feature monitors producer activity and automatically disconnects the producers that have not transmitted messages within the configured timeout period. The following process is applied.
 
 1. **Activity Monitoring**: WaterDrop tracks the last message transmission time for each producer.
 2. **Timeout Check**: WaterDrop periodically checks if producers have exceeded the idle timeout.
@@ -152,7 +152,7 @@ Understanding the performance implications of idle disconnection will help you m
 #### Benefits
 
 - **Reduced Resource Usage**: Fewer idle TCP connections consume less system resources.
-- **Better Connection Pool Management**: Prevents connection pool exhaustion in broker clusters.
+- **Fewer Broker Connections**: Brokers hold fewer open connections, because a disconnected idle producer closes all of its connections, including the leader connection.
 - **Cost Optimization**: Reduces network overhead in cloud environments.
 
 #### Trade-offs
