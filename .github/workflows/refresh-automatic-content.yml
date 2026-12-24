@@ -11,16 +11,21 @@ concurrency:
   group: refresh-automatic-content
   cancel-in-progress: true
 
-permissions:
-  contents: write
-  pull-requests: write
+permissions: {}
 
 jobs:
   refresh-automatic-content:
     runs-on: ubuntu-latest
     environment: automatic-content-refresh
+    # Writes go through REPO_TOKEN (checkout, create-pull-request, the force
+    # push below); the job's own GITHUB_TOKEN only ever reads.
+    permissions:
+      contents: read
     steps:
     - name: Checkout repository
+      # The "Trigger CI with force push" step pushes with the REPO_TOKEN this
+      # checkout persists, so its credentials must stay.
+      # zizmor: ignore[artipacked]
       uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       with:
         token: ${{ secrets.REPO_TOKEN }}
