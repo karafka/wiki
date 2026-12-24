@@ -6,7 +6,7 @@ Conceptually, it works in a similar way to the [ETF1 Kafka Message Scheduler](ht
 
 Karafka's Scheduled Messages feature provides a straightforward approach to scheduling Kafka messages for future delivery, allowing users to set precise timings for when messages should reach the desired topics. Using a specialized API, Karafka allows users to easily specify the delivery time for messages without having to handle the complex scheduling details directly. This is achieved by wrapping the messages in an envelope that includes all necessary scheduling information and dispatching them to a special "in-the-middle" topic, which is then managed automatically by Karafka.
 
-Each day at midnight, Karafka's scheduler, a dedicated consumer, reloads and scans a specific Kafka topic designated for storing scheduled messages. This routine includes loading new messages meant for the day, ensuring they are ready for dispatch at specified times. To maintain a continuous operation, the scheduler dispatches messages at regular intervals, typically every 15 seconds, which is configurable. This ensures that all scheduled messages are delivered when needed.
+Each day at midnight, Karafka's scheduler, a dedicated consumer, reloads and scans a specific Kafka topic designated for storing scheduled messages. This routine includes loading new messages meant for the day, ensuring they are ready for dispatch at specified times. To maintain a continuous operation, the scheduler dispatches messages at regular intervals, typically every 15 seconds, which is configurable.
 
 One key aspect of Karafka's handling of scheduled messages is its treatment of message payloads. It ensures the payload and user headers remain untouched by proxy-passing them with added trace headers.
 
@@ -488,7 +488,7 @@ This feature is designed to ensure error handling and efficient retry mechanisms
 
 - **Default User Configuration**: Karafka relies on the default retry policies specified in the user's configuration settings. This means that delivery errors and other operational errors will trigger retries according to the predefined rules in the configuration.
 
-- **Handling Dispatch Errors**: When delivery of a dispatch batch fails, Karafka dispatches that batch again on a later cycle. Messages from a batch that was partially delivered can be dispatched more than once. See [Warranties](#warranties).
+- **Handling Dispatch Errors**: When delivery of a dispatch batch fails, Karafka dispatches that batch again on a later cycle, except for messages whose tombstone reached Kafka while the message itself did not. Messages from a batch that was partially delivered can be dispatched more than once. See [Warranties](#warranties).
 
 **Schema Compatibility and System Upgrades:**
 
@@ -498,13 +498,13 @@ This feature is designed to ensure error handling and efficient retry mechanisms
 
 - **Rolling Deployments**: The halt-on-incompatibility feature supports rolling deployments by allowing parts of a system to be updated incrementally. During this process, message dispatching is safely paused until all components are confirmed to be compatible, minimizing downtime and disruption.
 
-This feature's error handling and retry strategies ensure that the system remains resilient and reliable, even in the face of operational challenges. Its approach to managing dispatch errors, retries, and schema changes ensures that messages are handled appropriately under all circumstances, supporting continuous and dependable operations.
+This feature's error handling and retry strategies ensure that the system remains resilient and reliable, even in the face of operational challenges. Its approach to managing dispatch errors, retries, and schema changes supports continuous and dependable operations.
 
 ## Warranties
 
 Karafka's Scheduled Messages feature offers a set of warranties designed to ensure functionality and reliability within production environments. Here is a summary of the key guarantees and limitations:
 
-- **Message Delivery Guarantee**: A message whose delivery fails is normally dispatched again. When delivery of a batch fails, Karafka dispatches that batch again on a later cycle, including when delivery fails after `message.timeout.ms` passes. After a restart, the scheduler re-reads the schedules topic and dispatches again every schedule of the current day that has no tombstone, late if its time has passed. These retries can dispatch a message more than once. Without a transactional producer, there is a window where a message can be lost: the message and its tombstone are written independently, so if the tombstone reaches Kafka while the message does not, for example when the process is killed mid-send or only the message delivery fails, the schedule is treated as dispatched and the message is not sent again. A transactional producer commits both together and closes this window. See [Transactional Support](#transactional-support).
+- **Message Delivery Guarantee**: A message whose delivery fails is normally dispatched again: when delivery of a batch fails, Karafka dispatches that batch again on a later cycle, including when delivery fails after `message.timeout.ms` passes. After a restart, the scheduler re-reads the schedules topic and dispatches schedules that have no tombstone and are due, including those from earlier days, late if their time has passed. Schedules due later wait for their time. These retries can dispatch a message more than once. With a non-transactional producer the message and its tombstone are written independently. If the tombstone reaches Kafka while the message does not, for example when the process is killed mid-send or only the message delivery fails, the schedule is treated as dispatched and the message can be lost. A transactional producer commits both together and closes this window. See [Transactional Support](#transactional-support).
 
 - **Timeliness of Message Dispatch**: While Karafka aims to dispatch messages close to their scheduled times, there is a flexibility window influenced by the dispatch frequency (default is every 15 seconds). This means that exact second-by-second scheduling might see slight deviations.
 
