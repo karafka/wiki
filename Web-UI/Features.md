@@ -6,7 +6,7 @@ Below you can find a description of the most important features you can use.
 
 !!! info "Web UI Enhancements in Karafka Pro"
 
-    [Karafka Pro](https://karafka.io/#become-pro) adds many additional Web UI metrics and functionalities.
+    [Karafka Pro](https://karafka.io/#become-pro) adds many more Web UI metrics and functionalities.
 
 !!! tip "Web UI Scope and Simplifications"
 
@@ -178,7 +178,7 @@ A Karafka errors page UI view allows users to inspect errors occurring during me
 
 !!! note "Tracking Errors From Your Own Producers"
 
-    Production errors are tracked automatically for `Karafka.producer`, the Web UI producer, and any additional producer you create after `Karafka::Web.enable!` has run. Only producers created **before** the Web UI is enabled need to be subscribed manually. See [Monitoring Non-Default Producer Instances](Web-UI-Configuration#monitoring-non-default-producer-instances) for details.
+    By default, production errors are tracked automatically for `Karafka.producer`, the Web UI producer, and any extra producer you create after `Karafka::Web.enable!` has run. Only producers created **before** the Web UI is enabled need to be subscribed manually. See [Monitoring Non-Default Producer Instances](Web-UI-Configuration#monitoring-non-default-producer-instances) for details.
 
 - `Origin` - Topic and partition from which the error comes or code location for non-consumption related errors.
 - `Process name` - Name of the process on which the error occurred.
@@ -274,7 +274,7 @@ Each check may display one of the following statuses:
       </tr>
       <tr>
           <td>Failure</td>
-          <td>Check has failed. More information should be provided to explain the nature of the issue.</td>
+          <td>Check has failed. The Web UI provides more information to explain the nature of the issue.</td>
       </tr>
       <tr>
           <td>Halted</td>
