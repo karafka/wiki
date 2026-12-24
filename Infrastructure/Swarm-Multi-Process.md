@@ -48,7 +48,7 @@ Karafka's Swarm Mode supports both Linux and macOS.
 
 !!! warning "Swarm Mode Needs `Process.fork` and Does Not Run on JRuby"
 
-    Swarm Mode forks its nodes with `Process.fork`. JRuby, and any other Ruby without `fork`, cannot run it. On such a Ruby, `karafka swarm` fails at boot with `Karafka::Errors::UnsupportedOptionError` and starts nothing.
+    Swarm Mode forks its nodes with `Process.fork`. JRuby, and any other Ruby without `fork`, cannot run it. On such a Ruby, `karafka swarm` fails at boot with `Karafka::Errors::UnsupportedOptionError` and starts nothing. Its message is the engine name (e.g. `jruby`).
 
     Use `karafka server` instead. It runs one process with many threads. JRuby has no GIL, so these threads run in parallel.
 
