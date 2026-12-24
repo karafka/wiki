@@ -393,7 +393,7 @@ Yes, librdkafka does queue messages internally. Even when WaterDrop does not use
 
 By default, librdkafka flushes this internal queue every `5` milliseconds. This means that when you call `#produce_sync`, the message is moved to librdkafka's internal queue, flushed within this 5ms window. The synchronous produce call waits for the result of this flush.
 
-WaterDrop also manages buffer overflows for this internal queue in synchronous and asynchronous modes. It backs off and retries, and the produce succeeds once the queue has space. If the queue is still full when `wait_timeout_on_queue_full` passes, it raises `WaterDrop::Errors::ProduceError`. With `wait_on_queue_full` set to `false` it raises at once.
+WaterDrop also manages buffer overflows for this internal queue in synchronous and asynchronous modes. It backs off and retries, and once the queue has space librdkafka accepts the message for delivery. If the queue is still full when `wait_timeout_on_queue_full` passes, it raises `WaterDrop::Errors::ProduceError`. With `wait_on_queue_full` set to `false` it raises at once.
 
 ## How reliable is the WaterDrop async produce? Will messages be recovered if the Karafka process dies before producing the message?
 
