@@ -12,10 +12,27 @@ This document analyzes the changes required in rdkafka-ruby to support KIP-932.
 
 rdkafka-ruby is an FFI wrapper around librdkafka. **All KIP-932 functionality depends on librdkafka implementing share group support first.**
 
-| Component | Status | Notes |
-| --------- | ------ | ----- |
-| librdkafka KIP-932 | Preview | librdkafka has a preview share consumer implementation with a new `rd_kafka_share_*` public API. See also [confluentinc/librdkafka#5441](https://github.com/confluentinc/librdkafka/issues/5441). |
-| rdkafka-ruby bindings | Shipped | `karafka-rdkafka` exposes the share consumer as `Rdkafka::ShareConsumer`, bound to the librdkafka `rd_kafka_share_*` API |
+<table>
+  <thead>
+    <tr>
+      <th>Component</th>
+      <th>Status</th>
+      <th>Notes</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>librdkafka KIP-932</td>
+      <td>Preview</td>
+      <td>librdkafka has a preview share consumer implementation with a new <code>rd_kafka_share_*</code> public API. See also <a href="https://github.com/confluentinc/librdkafka/issues/5441">confluentinc/librdkafka#5441</a>.</td>
+    </tr>
+    <tr>
+      <td>rdkafka-ruby bindings</td>
+      <td>Shipped</td>
+      <td><code>karafka-rdkafka</code> exposes the share consumer as <code>Rdkafka::ShareConsumer</code>, bound to the librdkafka <code>rd_kafka_share_*</code> API</td>
+    </tr>
+  </tbody>
+</table>
 
 karafka-rdkafka exposes the share group APIs through FFI bindings on `Rdkafka::ShareConsumer`.
 
