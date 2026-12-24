@@ -4,7 +4,7 @@ Conceptually, it works in a similar way to the [ETF1 Kafka Message Scheduler](ht
 
 ## How Does It Work?
 
-Karafka's Scheduled Messages feature schedules Kafka messages for future delivery. A specialized API lets you set when each message should reach its target topic, without handling the scheduling details yourself. Karafka wraps each message in an envelope that carries the scheduling information. It then dispatches the envelope to a special "in-the-middle" topic that Karafka manages automatically.
+Karafka's Scheduled Messages feature schedules Kafka messages for future delivery. A specialized API lets you set when each message should reach its target topic, without handling the scheduling details yourself. The API wraps each message in an envelope that carries the scheduling information. You produce the envelope to a special "in-the-middle" topic. Karafka then dispatches the message to its target topic at or after the set time.
 
 Each day at midnight, Karafka's scheduler, a dedicated consumer, reloads and scans a specific Kafka topic designated for storing scheduled messages. This routine includes loading new messages meant for the day, ensuring they are ready for dispatch at specified times. To maintain a continuous operation, the scheduler dispatches messages at regular intervals, typically every 15 seconds, which is configurable. This ensures that all scheduled messages are delivered when needed.
 
@@ -663,7 +663,7 @@ Use Cases:
 
 - **Data Processing Kickoff**: Send a scheduled message to start a complex ETL process at the start of a financial quarter, ensuring data is processed at the right moment for analysis and reporting.
 
-- **SLA Compliance Check**: Set up a message to trigger an SLA compliance verification when a new service level agreement takes effect, so monitoring runs without manual setup.
+- **SLA Compliance Check**: Set up a message to trigger an SLA compliance verification when a new service level agreement takes effect.
 
 - **Resource Scaling for Event Peaks**: Automate infrastructure scaling by scheduling messages to increase cloud resources just hours before anticipated high-traffic events like online sales or product launches.
 
