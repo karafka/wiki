@@ -362,7 +362,7 @@ Tuning consumer configurations in Karafka involves adjusting various settings th
   </tr>
 </table>
 
-Below is an example latency impact of enabling `enable.partition.eof` and lowering `fetch.wait.max.ms` to `100`ms, compared to the default values, on a low-traffic topic (1 message per second). In both cases, `max_wait_time` was set to `2000`ms (less is better).
+Below is an example latency impact of enabling `enable.partition.eof` and lowering `fetch.wait.max.ms` to `100` ms, compared to the default values, on a low-traffic topic (1 message per second). In both cases, `max_wait_time` was set to `2000` ms (less is better).
 
 <p align="center">
   <img src="https://karafka.io/assets/misc/charts/latency_and_throughput/consumption_lag_eof.png" />
