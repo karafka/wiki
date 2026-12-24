@@ -146,7 +146,7 @@ replication_factor = 1 # 1 for dev, for prod you want more
 Karafka::Admin.create_topic(topic_name, partitions_count, replication_factor)
 ```
 
-`#create_topic` and `#create_partitions` accept these keyword options:
+`.create_topic` and `.create_partitions` accept these keyword options:
 
 <table>
   <thead>
@@ -354,9 +354,9 @@ By using the `.read_topic` method, you can read data from a given topic partitio
 
 !!! note "`.read_topic` Skips Compacted and Transaction Offsets"
 
-    When using the `#read_topic` method in the Karafka Admin API to retrieve messages from a topic partition, this method skips offsets of compacted messages and transactions-related messages. This means that these specific messages will not be fetched or displayed even if they exist in the topic partition. However, while these messages are skipped during retrieval, they are still included in the total counts for those in that partition.
+    When using the `.read_topic` method in the Karafka Admin API to retrieve messages from a topic partition, this method skips offsets of compacted messages. With the default `isolation.level` (`read_committed`), it also does not return messages of aborted transactions or transaction control markers. Messages of committed transactions are returned. With `read_uncommitted`, `.read_topic` also returns messages of aborted transactions. Skipped messages still take up offsets, so they are included in the total counts for the partition.
 
-    This behavior implies that if you request a certain number of the most recent messages, say the last 10, and all these 10 messages were either related to transactions or were compacted, then the `#read_topic` method will return no data. Thus, you might find situations where you expect data based on the total count but get none due to this offset-skipping behavior.
+    This behavior implies that if you request a certain number of the most recent messages, say the last 10, and all these 10 offsets hold compacted messages, aborted transaction messages, or transaction control markers, then the `.read_topic` method returns no data. You might find situations where you expect data based on the total count but get none due to this offset-skipping behavior.
 
 ### Getting Last N Messages
 
@@ -417,7 +417,7 @@ Karafka::Admin.create_partitions(topic_name, total_partitions)
 
 This method will create all the additional partitions to reach your desired count.
 
-It accepts the same `validate_only`, `operation_timeout`, and `request_timeout` options as `#create_topic`. For details, visit the [Creating a Topic](#creating-a-topic) section.
+It accepts the same `validate_only`, `operation_timeout`, and `request_timeout` options as `.create_topic`. For details, visit the [Creating a Topic](#creating-a-topic) section.
 
 Running consumers do not see the new partitions right away. With the default classic protocol, consumers detect new partitions at their next cluster metadata refresh. A rebalance then assigns these partitions to the consumers. The `topic.metadata.refresh.interval.ms` setting controls how often this refresh happens. By default, Karafka sets it to 5 seconds in every environment except `production`. In `production`, the librdkafka default of 5 minutes applies unless you configure it. A lower value makes consumers pick up new partitions faster, at the cost of more metadata requests to the cluster. For more details, see [Adjust Topic Metadata Refresh Interval for Production](Infrastructure-Application-Development-vs-Production#adjust-topic-metadata-refresh-interval-for-production).
 
@@ -434,7 +434,7 @@ Watermark offsets represent the current high and low offsets for each partition 
 
 Watermark offsets are used to track consumers' progress in a Kafka topic. As a consumer reads messages from a topic, it keeps track of the offset of the last message consumed for each partition. By comparing this offset to the watermark offset, the consumer can determine how far behind it is in processing messages.
 
-You can access this information using the `#read_watermark_offsets` admin method as follows:
+You can access this information using the `.read_watermark_offsets` admin method as follows:
 
 ```ruby
 topic = 'my_topic'
@@ -448,7 +448,7 @@ puts "High watermark offset: #{high}"
 
 ## Reading Partition Offsets
 
-The `#read_partition_offsets` method is a lower-level, more flexible alternative to `#read_watermark_offsets` that gives you precise control over which offset spec to query for each partition, and optionally applies transactional isolation semantics.
+The `.read_partition_offsets` method is a lower-level, more flexible alternative to `.read_watermark_offsets` that gives you precise control over which offset spec to query for each partition, and optionally applies transactional isolation semantics.
 
 ### Isolation Levels
 
@@ -869,7 +869,7 @@ end
 
 Each group id must be a `String` with valid UTF-8 bytes and without a null byte. Otherwise, `.describe_consumer_groups` raises `Karafka::Errors::InvalidArgumentError`. This error is a subclass of `Karafka::Errors::InvalidConfigurationError`, so `rescue InvalidConfigurationError` also catches it. The `.seek_consumer_group`, `.copy_consumer_group`, `.rename_consumer_group`, `.delete_consumer_group`, `.delete_consumer_group_offsets`, `.read_lags_with_offsets`, and `.read_committed_offsets` methods also raise this error for a group id with a null byte.
 
-The `.read_topic`, `.create_topic`, `.delete_topic`, `.create_partitions`, `.read_watermark_offsets`, `.read_partition_offsets`, `.delete_records`, `.topic_info`, `.describe_topics`, `.seek_consumer_group`, `.copy_consumer_group`, `.rename_consumer_group`, `.delete_consumer_group_offsets` and `.read_lags_with_offsets` methods also raise this error for a topic name with a null byte. The same rule applies to the resource names of the [Admin Configs API](Infrastructure-Admin-Configs-API) and to the `resource_name`, `principal` and `host` of the [Admin ACLs API](Infrastructure-Admin-Acls-API).
+The `.read_topic`, `.create_topic`, `.delete_topic`, `.create_partitions`, `.read_watermark_offsets`, `.read_partition_offsets`, `.delete_records`, `.topic_info`, `.describe_topics`, `.seek_consumer_group`, `.copy_consumer_group`, `.rename_consumer_group`, `.delete_consumer_group_offsets`, and `.read_lags_with_offsets` methods also raise this error for a topic name with a null byte. The same rule applies to the resource names of the [Admin Configs API](Infrastructure-Admin-Configs-API) and to the `resource_name`, `principal`, and `host` of the [Admin ACLs API](Infrastructure-Admin-Acls-API).
 
 `Karafka::Admin::ConsumerGroups.describe` accepts one or more group ids as arguments and always returns an array, also when you describe one consumer group, for example `Karafka::Admin::ConsumerGroups.describe('billing').first`. On an Admin instance for a custom cluster, use `#describe_consumer_groups`.
 
