@@ -168,8 +168,9 @@ Here is an example of how you can use `produce_async` and handle the exception:
 ```ruby
 begin
   Karafka.producer.produce_async(topic: topic, payload: payload)
-rescue Rdkafka::RdkafkaError => e
-  raise unless e.code == :queue_full
+rescue WaterDrop::Errors::ProduceError => e
+  cause = e.cause
+  raise unless cause.is_a?(Rdkafka::RdkafkaError) && cause.code == :queue_full
 end
 ```
 
@@ -376,7 +377,7 @@ This depends on factors like your cluster, number of topics, number of partition
 
 ## How does the batching process in WaterDrop works?
 
-librdkafka batches messages under the hood and produces them in groups. WaterDrop hands each message to librdkafka right away. It keeps messages itself only when you call `#buffer` or `#buffer_many` (see [Buffering](WaterDrop-Usage#buffering)). librdkafka has an internal queue limit you can set. When that queue is full, WaterDrop backs off and retries for up to `wait_timeout_on_queue_full` (10 seconds by default), then re-raises the queue full error. Set `wait_on_queue_full` to `false` to raise on the first full queue.
+librdkafka batches messages under the hood and produces them in groups. WaterDrop hands each message to librdkafka right away. It keeps messages itself only when you call `#buffer` or `#buffer_many` (see [Buffering](WaterDrop-Usage#buffering)). librdkafka has an internal queue limit you can set. When that queue is full, WaterDrop backs off and retries for up to `wait_timeout_on_queue_full` (10 seconds by default), then raises `WaterDrop::Errors::ProduceError` with the queue full error as its `#cause`. Set `wait_on_queue_full` to `false` to raise on the first full queue.
 
 ## Can you control the batching process in WaterDrop?
 
@@ -406,7 +407,7 @@ By default, WaterDrop will not drop messages when the librdkafka buffer overflow
 
 When WaterDrop detects that the librdkafka queue is full, an exception will not be immediately raised. Instead, it waits for a specified amount of time before attempting to resend the message. This backoff period allows librdkafka to dispatch previously buffered messages, freeing up space in the queue. During this waiting period, an error is logged in the `error.occurred` notification pipeline. While this error is recoverable, frequent occurrences might indicate underlying issues that need to be addressed.
 
-If the queue is still full when `wait_timeout_on_queue_full` (10 seconds by default) passes, WaterDrop re-raises the queue full error instead of waiting longer. The message is not produced, so the produce call raises.
+If the queue is still full when `wait_timeout_on_queue_full` (10 seconds by default) passes, WaterDrop raises `WaterDrop::Errors::ProduceError` with the queue full error as its `#cause`. The message is not produced.
 
 This behavior can be aligned by changing appropriate configuration settings.
 
@@ -414,7 +415,7 @@ This behavior can be aligned by changing appropriate configuration settings.
 
 WaterDrop does not report the size of a single message after compression.
 
-The librdkafka statistics that WaterDrop emits through [`statistics.emitted`](WaterDrop-Instrumentation-Events) give you two values that reflect compression. The topic `batchsize` window is the size of each produced batch after compression. The broker `txbytes` counter counts all bytes sent to that broker. Neither is per message or per partition. The partition `txbytes` counter sums key and payload sizes before compression, so it does not show what compression saved. See [librdkafka statistics](Librdkafka-Statistics) for the fields.
+The librdkafka statistics that WaterDrop emits through [`statistics.emitted`](WaterDrop-Instrumentation-Events) give you two values that reflect compression. The topic `batchsize` window holds rolling statistics over the sizes of produced batches after compression: minimum, maximum, average and percentiles. The broker `txbytes` counter counts all bytes sent to that broker. Neither is per message or per partition. The partition `txbytes` counter sums key and payload sizes before compression, so it does not show what compression saved. See [librdkafka statistics](Librdkafka-Statistics) for the fields.
 
 ## What are some good default settings for sending large "trace" batches of messages for load testing?
 
@@ -426,7 +427,7 @@ Yes, for low throughput but high-importance topics, it is advisable to use trans
 
 ## Does the WaterDrop producer retry to deliver messages after errors such as `librdkafka.error` and `librdkafka.dispatch_error`, or are the messages lost?
 
-It depends on the type of error. librdkafka retries intermediate errors, such as network issues, until `message.timeout.ms` passes (150 seconds by default in WaterDrop) or the `retries` limit is reached. The delivery then fails with a final `librdkafka.dispatch_error` notification. For final errors like an unknown partition, the message is not retried. If a message is purged, you get a final error notification that reports the purge.
+It depends on the type of error. librdkafka retries intermediate errors, such as network issues, until `message.timeout.ms` passes (150 seconds by default in WaterDrop) or the `retries` limit is reached. The delivery then fails with a final `librdkafka.dispatch_error` notification. For final errors like an unknown partition, the message is not retried. If a message is purged, a non-transactional producer reports it on `error.occurred`; a transactional producer reports it on `message.purged`.
 
 ## In a Rails request, can I produce a message asynchronously, continue the request, and block at the end to wait for the produce to finish?
 
