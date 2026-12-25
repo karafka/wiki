@@ -347,7 +347,7 @@ To cancel a scheduled message:
 
 1. **Identify the Message Key**: Locate the unique key of the message you intend to cancel. This is the key that was specified or generated when the message was initially scheduled.
 
-1. **Specify the Topic**: Provide the scheduled messages topic where the scheduled message resides, not its states topic. Karafka can handle multiple scheduling topics, so the topic you provide selects which one receives the cancellation.
+1. **Specify the Topic**: Provide the scheduled messages topic where the scheduled message resides, not its states topic. Karafka can handle multiple scheduled messages topics, so the topic you provide selects which one receives the cancellation.
 
 1. **Invoke the `.cancel` Method**: Use the `.cancel` method to create a cancellation request for the scheduled message. This method requires the unique key and the topic to formulate the cancellation command properly.
 
