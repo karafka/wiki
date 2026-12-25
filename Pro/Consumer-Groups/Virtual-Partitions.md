@@ -917,7 +917,7 @@ class CustomPartitioner < Karafka::Pro::Processing::Partitioner
     if topic_name == 'balanced_topic' && !coordinator.collapsed?
       balanced_strategy(messages, &block)
     else
-      # Apply standard behaviours to other topics
+      # Apply standard behaviors to other topics
       super
     end
   end

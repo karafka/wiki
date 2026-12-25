@@ -108,7 +108,7 @@ class LogEventsConsumer < ApplicationConsumer
 end
 ```
 
-## Behaviour on Revocation
+## Behavior on Revocation
 
 Insights are only collected for partitions a given consumer owns. This means that if a consumer does not have ownership of a particular partition, no insights will be collected. This design ensures that the metrics are always pertinent and directly related to the partitions being consumed, maintaining the relevance and efficiency of the insights provided.
 
