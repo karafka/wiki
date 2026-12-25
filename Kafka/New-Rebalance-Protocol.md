@@ -242,7 +242,7 @@ KIP-848 introduces several important behavioral changes compared to the classic 
 
 - **Classic Protocol:** Consumers stopped fetching messages when the client-side session timeout expired, even if the broker was unreachable.
 
-- **Implication:** With KIP-848, your consumers remain productive during temporary coordinator outages, but they cannot commit offsets until coordinator connectivity is restored. A crash is not required to produce duplicates: if a consumer is cut off from the brokers for longer than the group's session timeout (45 seconds by default), the coordinator gives its partitions to another member while the cut-off consumer keeps processing the messages it already fetched. Both members then process the same partitions until the cut-off consumer reconnects. The work it did after the cut is processed again, because it could not commit. Design your consumers to handle duplicate processing.
+- **Implication:** With KIP-848, your consumers remain productive during temporary group coordinator outages, but they cannot commit offsets until group coordinator connectivity is restored. A crash is not required to produce duplicates: if a consumer is cut off from the brokers for longer than the group's session timeout (45 seconds by default), the group coordinator gives its partitions to another member while the cut-off consumer keeps processing the messages it already fetched. Both members can then process the same partitions until the cut-off consumer reconnects. The work it did after the cut is processed again, because it could not commit. Design your consumers to handle duplicate processing.
 
 ### Static Group Membership Fencing
 
