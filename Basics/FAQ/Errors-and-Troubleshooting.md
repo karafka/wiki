@@ -379,9 +379,9 @@ online migration between assignors with different protocol types
 is not supported (Rdkafka::Config::ClientCreationError)
 ```
 
-It indicates that you are attempting an online/rolling migration between two different `partition.assignment.strategy` assignors with different protocol types. Specifically, you might try switching between "cooperative-sticky" and "range" strategies without first shutting down all consumers.
+It means your `partition.assignment.strategy` list mixes a cooperative assignor (`cooperative-sticky`) with an eager one (`range` or `roundrobin`). librdkafka checks the list when it creates the client, before the client joins a group, and rejects a list that mixes the two.
 
-Consumers in a consumer group do not need identical `partition.assignment.strategy` lists, but they must share at least one strategy; for example, a consumer using `range,roundrobin` can join a group with a consumer using only `range`. Changing a strategy so that none is common to all members requires a careful offline migration process to prevent inconsistencies and errors like the one you have encountered.
+librdkafka does not support an online migration between cooperative and eager assignors. To move a consumer group from an eager strategy to `cooperative-sticky`, or back, stop all consumers in the group, change `partition.assignment.strategy` for all of them, then restart.
 
 You can read more about this process [here](Infrastructure-Application-Development-vs-Production#avoid-rolling-upgrades-for-rebalance-protocol-changes).
 
