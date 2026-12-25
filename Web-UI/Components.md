@@ -14,11 +14,13 @@ Karafka Web UI visually represents the metrics related to the operation status o
 
 Understand how Karafka Web UI interacts with different topics:
 
-- **Reports Topic (Active Consumption)**: Karafka Web UI actively consumes only the `karafka_consumers_reports` topic. You will see this consumer group subscription in your logs. This is the primary data source for tracking and processing consumer states.
+- **Reports Topic (Active Consumption)**: The Web UI consumer group actively consumes only the `karafka_consumers_reports` topic. You will see this consumer group subscription in your logs. This is the primary data source for tracking and processing consumer states.
+
+- **Commands Topic (Pro Commanding)**: With Karafka Pro and commanding enabled (the Pro default), each consumer process also reads the `karafka_consumers_commands` topic continuously, outside the Web UI consumer group. [Commanding](Pro-Web-UI-Commanding) describes the traffic it generates and how to disable it.
 
 - **Error and Other Topics (Key-Value Storage)**: Topics such as `karafka_errors` and `karafka_consumers_states` serve as key-value stores. While consumer errors and state information are **sent** to these topics by your Karafka processes, the Web UI does **not actively consume** them. Instead, the Web UI reads from these topics on-demand when you access specific pages (e.g., viewing errors in the UI). This is expected behavior and not a misconfiguration.
 
-This design ensures efficient resource usage - only the reports topic requires continuous processing, while other data is accessed as needed.
+This design ensures efficient resource usage: only the reports topic and, on Karafka Pro with commanding enabled, the commands topic require continuous processing, while other data is accessed as needed.
 
 Below you can find the diagram of the whole data flow:
 

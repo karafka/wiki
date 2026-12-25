@@ -4,11 +4,11 @@
 
     If you are embedding the Karafka Web UI directly into your Rails routes or Rackup, the Single Process Setup is not advisable. This approach is suited only for deploying the Web UI as a standalone dedicated process.
 
-[Karafka's Web UI](Web-UI-About) displays aggregated metrics and graphs. There is an intermediate entity at its core - the Karafka Web UI consumer. This consumer is responsible for collecting per-process data, processing it, and producing the unified, comprehensive states you see on the Web UI.
+[Karafka's Web UI](Web-UI-About) displays aggregated metrics and graphs. At its core is the Karafka Web UI consumer. This consumer collects per-process data, processes it, and produces the unified, comprehensive states you see on the Web UI.
 
 For it to be possible, the Karafka framework adopts a dual-process method by default. How does this work? It injects a separate consumer group into your Karafka setup. So, when you start your `karafka server` processes, one of them consumes the `karafka_consumers_reports` topic next to the topics you want it to consume.
 
-This approach is the default because the Web UI Rack application was designed to be [embeddable](Infrastructure-Embedding) within your Rails and Ruby projects, whether you run a single Puma process or multiple. There is, however, a second approach. There is a tailored solution, particularly for those who do not intend to integrate the Web UI directly into their application but want to serve it through an independent process - say, via a standalone rack application. The Karafka Web UI consumer does not necessarily have to run from `karafka server` process. It can operate within Puma itself in the "Embedded mode".
+This approach is the default because the Web UI Rack application was designed to be [embeddable](Infrastructure-Embedding) within your Rails and Ruby projects, whether you run a single Puma process or multiple. A second approach serves the Web UI through an independent process, for example a standalone rack application. The Karafka Web UI consumer does not have to run in a `karafka server` process. It can operate within Puma itself in the "Embedded mode".
 
 ## Benefits
 
@@ -116,7 +116,7 @@ To operate the Karafka Web UI in the single process mode, a couple of essential 
         end
         ```
 
-1. It is vital to also adjust the `karafka.rb` configuration file. This ensures that when the `karafka server` runs, none of the processes pick up the Web UI consumer group for processing, preserving the integrity and purpose of the single process mode:
+1. Also adjust the `karafka.rb` configuration file. This ensures that when the `karafka server` runs, none of the processes pick up the Web UI consumer group for processing:
 
     ```ruby
     # Other Karafka configuration here...

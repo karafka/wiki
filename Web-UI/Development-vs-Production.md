@@ -6,7 +6,7 @@ Karafka Web UI can operate in production mode. However, understand how it works 
 
 To materialize and prepare data for the Karafka Web UI, Karafka adds an additional consumer group to your routes. It consumes only the reports topic (`karafka_consumers_reports` by default). In a development environment, this setup works fine because you typically run a small number of `karafka server` instances, and resource contention is minimal.
 
-However, in a production environment, things can get more complex. The Web UI consumer that processes and materializes data does not have any priority over other consumers running within the same Karafka process. This means that unless the Web UI has dedicated resources, the consumption, and materialization of data for the UI could be delayed if other consumers are processing large volumes of messages or if there are significant lags on other topics. Essentially, the Web UI will compete for resources (CPU, memory, I/O) with other consumers in the same process, which can lead to slow or laggy UI performance, especially in cases where other consumer topics have higher processing loads.
+However, in a production environment, things can get more complex. The Web UI consumer that processes and materializes data does not have any priority over other consumers running within the same Karafka process. This means that unless the Web UI has dedicated resources, the consumption, and materialization of data for the UI could be delayed if other consumers are processing large volumes of messages or if there are significant lags on other topics. The Web UI will compete for resources (CPU, memory, I/O) with other consumers in the same process, which can lead to slow or laggy UI performance, especially in cases where other consumer topics have higher processing loads.
 
 ### Performance and Resource Management in Production
 
@@ -36,13 +36,13 @@ To achieve this, you can either:
 
     This approach ensures that the Web UI can consume and display data efficiently without being affected by the load on other consumers.
 
-1. **Dedicate a Swarm Node solely to the Web UI**: Configure your Karafka swarm to reserve a specific node exclusively for Web UI processing, completely isolating it from your application's consumer workloads.
+1. **Dedicate a Swarm Node solely to the Web UI**: Configure your Karafka swarm to reserve a specific node exclusively for Web UI processing, completely isolating it from your application's consumer workloads. This setup requires Karafka Pro.
 
 1. **Use Embedded Mode for the Web UI**: Run the Karafka Web UI consumer in [Embedded Mode](Infrastructure-Embedding) within a Puma process. This approach is convenient for sharing resources between the Web UI consumer and web server, but should only be used when the Puma process is **dedicated exclusively** to the Web UI and not part of a larger, world-facing application.
 
 ### Dedicated Web UI Swarm Node
 
-When operating Karafka in a swarm configuration with multiple nodes, you can dedicate a specific node exclusively to the Web UI consumer group. This approach provides several benefits:
+When operating Karafka in a swarm configuration with multiple nodes, you can dedicate a specific node exclusively to the Web UI consumer group. This setup requires Karafka Pro: the steps below use `swarm(nodes: ...)` and the topic's `.swarm.nodes`, which only Pro routing defines. See [Node Assignments](Pro-Enhanced-Swarm-Multi-Process#node-assignments). This approach provides several benefits:
 
 1. Improved resource isolation between your application consumers and the Web UI
 1. Better performance for both your main application and the Web UI interface
@@ -107,7 +107,7 @@ bundle exec karafka-web install --replication-factor 5
 
 This section **only** applies to the Multi-Tenant add-on mode.
 
-In order for Karafka Web UI to work with Heroku Kafka Multi-Tenant Addon, **all** Karafka Web UI, topics need to be prefixed with your `KAFKA_PREFIX`:
+In order for Karafka Web UI to work with Heroku Kafka Multi-Tenant Addon, **all** Karafka Web UI topics need to be prefixed with your `KAFKA_PREFIX`:
 
 ### Topics Automatic Prefix
 
