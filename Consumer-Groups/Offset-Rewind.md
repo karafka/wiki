@@ -84,13 +84,13 @@ If your cluster is on Kafka 0.8.x or 0.9.x and you see this pattern, upgrading t
 
 ### KAFKA-9543 (Kafka 2.4.0 - 2.5.0)
 
-**JIRA:** [KAFKA-9543](https://issues.apache.org/jira/browse/KAFKA-9543) - Fixed in Kafka **2.4.2** and **2.5.1**
+**JIRA:** [KAFKA-9543](https://issues.apache.org/jira/browse/KAFKA-9543) - Fixed in Kafka **2.5.1**
 
-A regression introduced in Kafka 2.4.0. After a segment roll, consumers receive `offset_out_of_range` errors that correlate exactly with the roll event timing rather than with falling behind retention. The root cause is a concurrency issue in `Log.read()`: the check that determines whether a `fetchOffset` falls within valid segment boundaries is not atomic relative to segment transitions. Between the validity check and the actual fetch, a new segment boundary can cause the offset reference to become invalid.
+A regression introduced in Kafka 2.4.0. After a segment roll, consumers receive `offset_out_of_range` errors that correlate exactly with the roll event timing rather than with falling behind retention. The root cause is the leader's cached high watermark: after a roll, it can point to the old segment. A fetch from the high watermark can return records past the log end offset, because the broker has appended them but not yet updated the log end offset. The consumer's next fetch is then above the log end offset, so the broker responds with `offset_out_of_range`. Kafka before 2.4 is not affected: it looks up the high watermark position on every fetch. The fix is [KAFKA-9838](https://issues.apache.org/jira/browse/KAFKA-9838).
 
 The distinguishing symptom from KAFKA-2236 is that this regression is precisely correlated with new segment roll events rather than occurring intermittently under high roll rates.
 
-If you are running Kafka 2.4.0 or 2.4.1, upgrading to 2.4.2 or 2.5.1 resolves it.
+If you are running Kafka 2.4.0, 2.4.1, or 2.5.0, upgrading to 2.5.1 or later resolves it.
 
 ### Distinguishing the Broker Race from the librdkafka Bug
 
