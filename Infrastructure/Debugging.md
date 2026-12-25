@@ -264,6 +264,8 @@ If a rebalance occurs while a consumer is still processing a batch (maybe a long
 - If Karafka waits, you finish the batch and commit, which is fine (no duplicate).
 - If Kafka forcibly revokes (in case of a timeout or crash), the partition ownership is lost mid-processing. Any messages processed but not committed by the time of revocation will be reassigned and reprocessed by another consumer, causing duplicates.
 
+Under KIP-848, `#revoked?` does not detect a loss that happens while your consumer cannot reach the brokers - see [Session Timeout and Message Fetching](Kafka-New-Rebalance-Protocol#session-timeout-and-message-fetching).
+
 #### Session Timeouts and Max Poll Interval
 
 The Kafka broker uses a `session.timeout.ms` (and `max.poll.interval.ms` for polling heartbeat) to decide if a consumer is dead or stuck. Suppose your consumer takes longer than this timeout to process a batch without polling Kafka. In that case, the broker assumes it is down and will trigger a rebalance, assigning its partitions to another consumer. Karafka uses an internal heartbeat thread (via librdkafka) to keep the session alive during long processing. However, if the processing exceeds `max.poll.interval.ms`, Kafka will still consider it failed. If your processing logic takes a lot of time, consider looking into Karafka's [Long-Running Jobs](Pro-Consumer-Groups-Long-Running-Jobs) feature.

@@ -125,7 +125,7 @@ In the case of scenario `2`, there is nothing you need to do. Karafka will conti
 
 ### Revocation without re-assignment
 
-If partition becomes assigned to a different process, this process will pick up the same messages you are currently working with. To mitigate this, Karafka has a `#revoked?` method you can periodically check to ensure that a given process still owns the partition you are working with.
+If partition becomes assigned to a different process, this process will pick up the same messages you are currently working with. To mitigate this, Karafka has a `#revoked?` method you can periodically check to make sure that a given process still owns the partition. Under KIP-848, `#revoked?` does not detect a loss that happens while your consumer cannot reach the brokers - see [Session Timeout and Message Fetching](Kafka-New-Rebalance-Protocol#session-timeout-and-message-fetching).
 
 This method, in the case of the Long-Running Jobs feature, does **not** require marking messages as consumed or taking any other actions. Group state is updated asynchronously alongside the work being done.
 
