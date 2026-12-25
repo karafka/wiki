@@ -21,7 +21,7 @@ The key diagnostic signal is the vertical rise. A genuine message backlog from s
 
 Before investigating client or broker bugs, rule out the most common operational causes of the same symptom:
 
-- Consumer downtime longer than the retention window. If a consumer group was stopped or severely lagging while the topic's retention policy trimmed past its committed offset, Kafka legitimately returns `offset_out_of_range`. The client then resets per `auto.offset.reset`. Karafka sets it from `initial_offset`, `earliest` by default. This is expected behavior, not a bug.
+- Consumer downtime longer than the retention window. If a consumer group was stopped or severely lagging while the topic's retention policy trimmed past its committed offset, Kafka legitimately returns `offset_out_of_range`. The client then resets per `auto.offset.reset`. Karafka sets it from `initial_offset`, `earliest` by default, unless you set `auto.offset.reset` in the `kafka` scope. This is expected behavior, not a bug.
 - Manual offset reset - an operator running `kafka-consumer-groups.sh --reset-offsets --to-earliest` or equivalent tooling against the group will produce an identical lag spike.
 - Retention misconfiguration - `log.retention.ms` or `retention.bytes` set too aggressively relative to consumer throughput can cause the committed offset to continuously fall off the front of the log.
 
@@ -39,7 +39,7 @@ Three related librdkafka issues interact with the `cooperative-sticky` partition
 
 Bug #4686 does not require any explicit pause/resume from your application code. The implicit resume that `cooperative-sticky` issues on kept partitions during a rebalance is enough to trigger the stale-fetch-start path. Any `cooperative-sticky` consumer on a Karafka release without the fix is exposed whenever a rebalance occurs.
 
-How far back the rewind goes depends on the stale position. If retention has trimmed it, the reset lands at the full retention ceiling, not a small backward nudge. Each such rebalance produces a full-retention-age lag spike, which drains over hours as the consumer catches up, then repeats on the next rebalance.
+How far back the rewind goes depends on the stale position. If retention has trimmed it and `auto.offset.reset` is `earliest`, the reset lands at the full retention ceiling, not a small backward nudge. Each such rebalance produces a full-retention-age lag spike, which drains over hours as the consumer catches up, then repeats on the next rebalance.
 
 ### Why the Pattern Is Often Daily
 
