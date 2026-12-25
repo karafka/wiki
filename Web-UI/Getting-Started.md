@@ -495,15 +495,19 @@ However, it is important to note that as the number of instances increases, the 
 
 ## Web UI Schema Compatibility Notice
 
-When upgrading Karafka Web UI, particularly to versions with breaking changes, as noted in the changelogs, it is crucial to understand the implications for the rolling upgrades. Specifically, performing rolling upgrades under such circumstances can lead to schematic mismatches, which might introduce unintended behaviors.
+Karafka Web UI supports rolling upgrades, including upgrades that change the reporting schema. You do not need to stop all consumers at once, but the Web UI does not work fully while old and new processes run side by side.
 
-If an older consumer responsible for materializing the Web UI results encounters an unsupported newer schema, it detects this incompatibility. Upon detection, the consumer emits an error and starts a backoff procedure, ensuring the system's stability and predictability.
+While the upgrade runs, you may see the following:
 
-Furthermore, if Karafka Web UI detects older schema reports during its operation, it will migrate them in-place to the current schema and keep their state tracked, so the status page can still show basic upgrade reporting details. However, this behavior is exclusive to short-lived per-process reports and only occurs in the context of upgrades introducing breaking changes to the schema. Importantly, error reports will **always** be processed and are **never** skipped, regardless of their schema version.
+- The Web UI interface may return 500 errors because of schema incompatibility. This has no long-term effects.
 
-Skipping detailed statistics aggregation for these older schema reports might introduce slight discrepancies in the metrics, since their old structure cannot be reasoned about reliably. However, this approach is deliberate and is designed to safeguard the system. By not aggregating detailed statistics from such reports, we ensure that any potential incompatibilities in the reporting do not adversely affect the system's functionality. This serves as a safety mechanism, especially when it was impossible or overlooked to shut down all consumers during an upgrade.
+- The Web UI materialization consumer raises `Karafka::Web::Errors::Processing::IncompatibleSchemaError` when it reads a report with a newer schema. It backs off and retries until an upgraded consumer takes over. This error is expected and needs no action.
 
-It is therefore highly recommended to refrain from rolling upgrades when updating versions with breaking changes. If such upgrades are inevitable, users can rely on the Karafka Web UI's built-in mechanisms to mitigate risks associated with schema incompatibilities.
+- The status page lists processes whose schema differs from the Web UI schema. The Web UI hides these processes and their data on other pages until the process and the Web UI use the same schema.
+
+- Metrics can show small gaps. The Web UI tracks the state of a process on an older schema but does not aggregate its detailed statistics, because it cannot reason about the old structure reliably.
+
+These states clear once every process and the Web UI run the same version. For the deployment steps, follow the [Web UI upgrade guide](Upgrades-Web-UI) for your version.
 
 ## See Also
 
