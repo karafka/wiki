@@ -372,7 +372,7 @@ Once you have done this, attempt to install the `karafka-license` gem again. If 
 
 If you are seeing the following error:
 
-```shell
+```text
 All partition.assignment.strategy (cooperative-sticky,range)
 assignors must have the same protocol type,
 online migration between assignors with different protocol types
