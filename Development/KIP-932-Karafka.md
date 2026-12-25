@@ -40,7 +40,7 @@ This document captures the design decisions, architectural choices, naming conve
 - Per-record acknowledgment: ACCEPT, RELEASE, REJECT, RENEW
 - Broker tracks delivery counts; archives records after configurable max deliveries (default 5)
 - No seek, no offset manipulation from the client
-- Membership coordinated via KIP-848 protocol
+- Membership coordinated via `ShareGroupHeartbeat`, with a process similar to KIP-848
 - Consumer and share groups share the same broker namespace; names must not collide
 
 ### Semantic Consequences for Karafka
