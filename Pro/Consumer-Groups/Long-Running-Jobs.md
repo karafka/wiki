@@ -148,7 +148,7 @@ During the shutdown, polling occurs, so there is **no** risk of exceeding the `m
 
 ```ruby
 # Note that for this to work, you need to manage offsets yourself
-# Otherwise, automatic offset management will commit offset of the last message
+# Otherwise, automatic offset management will commit the offset after the last message
 def consume
   messages.each do |message|
     # Stop sending messages if the app is stopping

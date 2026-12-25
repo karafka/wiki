@@ -108,7 +108,7 @@ Before yielding each message, the Adaptive Iterator estimates whether there is e
 
 In practice, this means an outlier message, one that takes dramatically longer than anything seen before it in that batch, can still push processing past `max.poll.interval.ms` if its runtime exceeds the safety margin. This is most likely for the first message of a batch (no prior timing data exists yet to base the estimate on) or for workloads with rare, extreme spikes in per-message processing time.
 
-If this happens, Kafka treats it like any other missed poll interval: the broker may trigger a rebalance, and the partition resumes from the last marked offset on rejoin. No messages are lost, thanks to Karafka's at-least-once semantics, but some messages may be reprocessed and the consumer group experiences a temporary disruption.
+If this happens, Kafka treats it like any other missed poll interval: the broker may trigger a rebalance, and consumption of the partition resumes after the last marked message on rejoin. No messages are lost, thanks to Karafka's at-least-once semantics, but some messages may be reprocessed and the consumer group experiences a temporary disruption.
 
 To reduce the risk:
 
