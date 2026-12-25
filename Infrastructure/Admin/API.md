@@ -352,7 +352,7 @@ By using the `.read_topic` method, you can read data from a given topic partitio
 
     While the returned messages are `Karafka::Messages::Message` objects, they may not hold the correct notion of the topic details unless the given topic is defined in Karafka routes. For topics that are not defined, defaults will be used.
 
-!!! note "`.read_topic` Skips Compacted and Transaction Offsets"
+!!! note "`.read_topic` Skips Compacted Messages, Aborted Transactions, and Control Markers"
 
     When using the `.read_topic` method in the Karafka Admin API to retrieve messages from a topic partition, this method skips offsets of compacted messages. With the default `isolation.level` (`read_committed`), it also does not return messages of aborted transactions or transaction control markers. Messages of committed transactions are returned. With `read_uncommitted`, `.read_topic` also returns messages of aborted transactions. Skipped messages still take up offsets, so they are included in the total counts for the partition.
 
@@ -429,10 +429,10 @@ The [next-generation consumer group protocol (KIP-848)](Kafka-New-Rebalance-Prot
 
 Watermark offsets represent the current high and low offsets for each partition in a topic.
 
-- The high-watermark offset is the offset of the last message that has been fully replicated across all of the brokers in the Kafka cluster.
+- The high watermark is one greater than the offset of the last message fully replicated to all in-sync replicas of the partition.
 - The low watermark offset is important because it determines the starting point for a new consumer reading from a partition. When a consumer subscribes to a Kafka topic, it must know where to start reading messages from in each partition. A new consumer will start reading from the low watermark offset by default.
 
-Watermark offsets are used to track consumers' progress in a Kafka topic. As a consumer reads messages from a topic, it keeps track of the offset of the last message consumed for each partition. By comparing this offset to the watermark offset, the consumer can determine how far behind it is in processing messages.
+Watermark offsets are used to track consumers' progress in a Kafka topic. As a consumer reads messages from a topic, it keeps track of the offset of the next message to consume for each partition. By comparing this offset to the high watermark, the consumer can determine how far behind it is in processing messages.
 
 You can access this information using the `.read_watermark_offsets` admin method as follows:
 
@@ -1096,7 +1096,7 @@ Karafka::Admin.seek_consumer_group(
 
 Adjusting consumer group offsets to "earliest" or "latest" helps control where consumption begins within a topic. However, these terms can be misleading, particularly with compacted topics where the "earliest" offset may not be zero due to log cleanup and message expiration. The "earliest" setting allows consumers to start from the oldest available message, ensuring comprehensive data coverage.
 
-Conversely, the "latest" offset refers to the end of the log, indicating the point where new messages will be appended. Setting the offset to "latest" means consumption will start with new messages arriving post-adjustment, which is ideal for applications focused on real-time data.
+Conversely, the "latest" offset is the high watermark. It is one greater than the offset of the last message fully replicated to all in-sync replicas of the partition. Setting the offset to "latest" means consumption starts with new messages, which is ideal for applications focused on real-time data.
 
 The `Karafka::Admin.seek_consumer_group` method facilitates easy adjustment of offsets to either "earliest" or "latest", applicable across entire topics or specific partitions:
 

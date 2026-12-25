@@ -152,9 +152,9 @@ end
 
 #### Seeking to `:latest`
 
-The `:latest` symbol is more nuanced than it might initially appear. It **does not** seek to the last (most recent) available message in the partition. Instead, it seeks to the **high water mark offset**, which represents the position where the **next new message** will be written.
+Seeking to `:latest` **does not** move to the last (most recent) available message in the partition. Instead, the consumer moves to the **last stable offset** with the default `read_committed` isolation level, and to the **high watermark** with `read_uncommitted`. On a topic without open transactions, both are the same. Each is one greater than the offset of the last message fully replicated to all in-sync replicas.
 
-This means that after seeking to `:latest`, the consumer will wait for new messages to arrive rather than processing existing ones. The high water mark is the "end" of the current log, pointing to a message that does not exist yet but will be the first to arrive after seeking.
+This means that after seeking to `:latest`, the consumer waits for new messages instead of processing existing ones. Messages at or above the seek point become readable once they are fully replicated and no open transaction holds them back. With the default `read_committed` isolation level, messages of aborted transactions are never readable.
 
 ```ruby
 def consume
@@ -162,7 +162,7 @@ def consume
     # Check if we're processing stale data
     if message.timestamp < 1.hour.ago
       # Skip all existing messages and wait for new ones
-      # This moves to the high water mark, not the last available message
+      # This moves to the last stable offset, not the last available message
       seek(:latest)
       return
     end
