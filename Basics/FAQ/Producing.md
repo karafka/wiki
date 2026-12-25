@@ -505,7 +505,7 @@ This separation is particularly useful when:
 - You want to use a different attribute for partition selection than what makes sense as a logical message key
 - You need to change how messages are partitioned without affecting downstream consumers that rely on the message key
 
-Remember that messages with the same `partition_key` (or `key` if no `partition_key` is specified) will always be routed to the same partition, ensuring ordered processing within that data subset.
+Messages with the same `partition_key` (or `key` if no `partition_key` is specified) are routed to the same partition. This holds as long as the topic's partition count does not change. With `enable.idempotence` set to `true`, they are processed in order within that data subset.
 
 ## How can I distinguish between sync and async producer errors in the `error.occurred` notification?
 

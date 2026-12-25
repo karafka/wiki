@@ -211,7 +211,7 @@ In the OSS DLQ, dispatched messages preserve only the `payload`; `headers` are n
 
     The original offset, partition, and topic information will **not** be preserved. If you need those, we recommend you use the [Enhanced Dead Letter Queue](Pro-Consumer-Groups-Enhanced-Dead-Letter-Queue).
 
-If you need messages dispatched to the DLQ topic to preserve order, you either need to use a DLQ topic with a single partition, or you need to use the [Enhanced Dead Letter Queue](Pro-Consumer-Groups-Enhanced-Dead-Letter-Queue) implementation.
+If you need messages dispatched to the DLQ topic to preserve order, use a DLQ topic with a single partition. Or use the [Enhanced Dead Letter Queue](Pro-Consumer-Groups-Enhanced-Dead-Letter-Queue) implementation. The order holds when `enable.idempotence` is set to `true` on the dispatching producer. Without it, retries may reorder messages.
 
 ## Manual DLQ Dispatch
 
