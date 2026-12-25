@@ -144,7 +144,7 @@ config.consumer_statistics_callback = ->(stats) {
 The `cgrp` (consumer group) section currently includes:
 
 - `state` - Consumer group state
-- `stateage` - Time in state (microseconds)
+- `stateage` - Time in state (milliseconds)
 - `join_state` - Join state for rebalancing
 - `rebalance_age` - Time since last rebalance
 - `rebalance_cnt` - Rebalance count
@@ -412,7 +412,7 @@ config.consumer_statistics_callback = ->(stats) {
 
 ### New Error Codes
 
-KIP-932 introduces new error codes that librdkafka will expose:
+KIP-932 introduces new error codes that librdkafka defines:
 
 <table>
   <thead>

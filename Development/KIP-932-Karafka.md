@@ -10,7 +10,7 @@ This document captures the design decisions, architectural choices, naming conve
 
     Throughout this document, `SG` is shorthand for **Share Group**. Subscription Group is abbreviated `SuG` specifically to avoid colliding with this term. Older wiki content (auto-generated changelog mirrors) may still use `SG` for Subscription Group, since it is sourced verbatim from the real repos.
 
-**Key constraint:** librdkafka share consumer APIs were not yet available at the time of planning. librdkafka has since shipped a Preview share-consumer implementation in [v2.15.0](https://github.com/confluentinc/librdkafka/releases/tag/v2.15.0) (2026-06-30). Adopting it in `karafka-rdkafka` (currently still pinned to librdkafka 2.14.2) is work in progress but not yet done. The design targets a fake-broker-first approach so that Karafka-layer work can proceed independently of librdkafka timelines.
+**Key constraint:** librdkafka share consumer APIs were not yet available at the time of planning, so the design targets a fake-broker-first approach: Karafka-layer work proceeds independently of librdkafka timelines. librdkafka now ships a preview share-consumer implementation, and `karafka-rdkafka` exposes it as `Rdkafka::ShareConsumer`. Its API may change and it is not recommended for production use. The Karafka share-group runtime is not implemented yet, so a share group raises `Karafka::Errors::ShareGroupsNotImplementedError` at startup.
 
 !!! success "Status Update (2026-09): Routing Layer Merged"
 
@@ -892,7 +892,7 @@ end
 - Each step ships as a non-breaking minor release
 - Phase 0 spread across roughly one step per month, not rushed
 - Phase 1 and 2 may be faster because they are self-contained work against the fake broker
-- Phase 3 gated by `karafka-rdkafka` adopting librdkafka's share-consumer support (available as a Preview since librdkafka 2.15.0)
+- Phase 3 builds on `karafka-rdkafka`'s share-consumer support, which ships as a preview.
 
 ### Preview Labeling
 
@@ -918,7 +918,7 @@ end
 Questions deferred for resolution during implementation:
 
 1. **OSS vs Pro placement** for share-group support. Affects where code lives and eventual pricing model.
-2. **Exact librdkafka API shape** - affects Phase 3 adapter design. Monitor librdkafka issues for share-consumer support landing.
+2. **Exact librdkafka API shape** - affects Phase 3 adapter design. The share consumer is a preview, so its API may change before general availability.
 3. **DLQ naming** - same method name with different semantics, or different method names for clarity. Leaning toward same name with documented semantic differences.
 4. **Generator defaults** for new projects - ask mode at install, or generate both and let users delete unused.
 5. **Broker-native DLQ timing** - affects whether to ship client-side DLQ initially or wait for Kafka to provide it.

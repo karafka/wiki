@@ -4,7 +4,7 @@
 
     This document is a work in progress used for development purposes. It is subject to constant changes as it tracks research and development work related to KIP-932. It should not be used for any assumptions about future APIs, features, or implementation details.
 
-KIP-932 introduces **Share Groups** to Apache Kafka, a new consumption pattern that enables queue-like semantics where multiple consumers can process messages from the same partition concurrently. This document analyzes the changes needed in karafka-web to support share groups once librdkafka implements KIP-932.
+KIP-932 introduces **Share Groups** to Apache Kafka, a new consumption pattern that enables queue-like semantics where multiple consumers can process messages from the same partition concurrently. This document analyzes the changes needed in karafka-web to support share groups, now that librdkafka ships a preview share consumer.
 
 This feature requires schema changes, new UI views, and modifications to data collection and presentation layers.
 
@@ -23,7 +23,7 @@ Share groups introduce "cooperative consumption" where:
 | ------ | --------------- | ------------ |
 | **Partition Access** | Exclusive per consumer | Shared among multiple consumers |
 | **Acknowledgment** | Offset-based commits | Per-record (ACCEPT/RELEASE/REJECT) |
-| **Assignment** | Client or server-side | Server-side only (SimpleAssignor) |
+| **Assignment** | Client or server-side | Server-side only (SimpleAssignor by default) |
 | **Fencing** | Yes | No (cooperative model) |
 | **Rebalance** | ASSIGNING/RECONCILING states | Only EMPTY/STABLE/DEAD states |
 | **Lag Concept** | Offset-based | Different semantics (SPSO/SPEO) |
