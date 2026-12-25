@@ -10,7 +10,7 @@ This document captures the design decisions, architectural choices, naming conve
 
     Throughout this document, `SG` is shorthand for **Share Group**. Subscription Group is abbreviated `SuG` specifically to avoid colliding with this term. Older wiki content (auto-generated changelog mirrors) may still use `SG` for Subscription Group, since it is sourced verbatim from the real repos.
 
-**Key constraint:** librdkafka share consumer APIs were not yet available at the time of planning, so the design targets a fake-broker-first approach: Karafka-layer work proceeds independently of librdkafka timelines. librdkafka now ships a preview share-consumer implementation, and `karafka-rdkafka` exposes it as `Rdkafka::ShareConsumer`. Its API may change and it is not recommended for production use. The Karafka share-group runtime is not implemented yet, so a share group raises `Karafka::Errors::ShareGroupsNotImplementedError` at startup.
+**Key constraint:** librdkafka share consumer APIs were not yet available at the time of planning. The design targets a fake-broker-first approach so that Karafka-layer work can proceed independently of librdkafka timelines. librdkafka now ships a preview share-consumer implementation, and `karafka-rdkafka` exposes it as `Rdkafka::ShareConsumer`. Its API may change and it is not recommended for production use. The Karafka share-group runtime is not implemented yet, so an active share group raises `Karafka::Errors::ShareGroupsNotImplementedError` at startup.
 
 !!! success "Status Update (2026-09): Routing Layer Merged"
 
