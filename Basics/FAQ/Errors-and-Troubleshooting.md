@@ -20,7 +20,7 @@
 1. [Why am I getting an `ArgumentError: undefined class/module YAML::Syck` when trying to install `karafka-license`?](#why-am-i-getting-an-argumenterror-undefined-classmodule-yamlsyck-when-trying-to-install-karafka-license)
 1. [Why do I see `Rdkafka::Config::ClientCreationError` when changing the `partition.assignment.strategy`?](#why-do-i-see-rdkafkaconfigclientcreationerror-when-changing-the-partitionassignmentstrategy)
 1. [Why am I getting the `Broker: Policy violation (policy_violation)` error?](#why-am-i-getting-the-broker-policy-violation-policy_violation-error)
-1. [Why am I getting a `Error querying watermark offsets for partition 0 of karafka_consumers_states` error?](#why-am-i-getting-a-error-querying-watermark-offsets-for-partition-0-of-karafka_consumers_states-error)
+1. [Why am I getting an `Error querying watermark offsets for partition 0 of karafka_consumers_states` error?](#why-am-i-getting-an-error-querying-watermark-offsets-for-partition-0-of-karafka_consumers_states-error)
 1. [We faced downtime due to a failure in updating the SSL certs. How can we retrieve messages that were sent during this downtime?](#we-faced-downtime-due-to-a-failure-in-updating-the-ssl-certs-how-can-we-retrieve-messages-that-were-sent-during-this-downtime)
 1. [Where can I find details on troubleshooting and debugging for Karafka?](#where-can-i-find-details-on-troubleshooting-and-debugging-for-karafka)
 1. [I see a "JoinGroup error: Broker: Invalid session timeout" error. What does this mean, and how can I resolve it?](#i-see-a-joingroup-error-broker-invalid-session-timeout-error-what-does-this-mean-and-how-can-i-resolve-it)
@@ -316,18 +316,17 @@ In summary, while `rdkafka-ruby`, Karafka, and WaterDrop all provide ways to int
 
 ## Why am I seeing `Inconsistent group protocol` in Karafka logs?
 
-Seeing an `Inconsistent group protocol` message in your Karafka logs indicates a mismatch in the protocol type or version among the members of a Kafka consumer group.
+Seeing an `Inconsistent group protocol` message in your Karafka logs indicates a mismatch in the protocol type or assignment strategy among the members of a Kafka consumer group.
 
 In Kafka, a consumer group consists of one or more consumers that jointly consume data from a topic. These consumers communicate with the Kafka broker and coordinate with each other to consume different partitions of the data. This coordination process is managed using group protocols.
 
 An `Inconsistent group protocol` error typically arises in the following scenarios:
 
-- **Different consumers within the same group are using different protocol types or versions**: Kafka supports several group protocols for consumer coordination, such as range or round-robin. If different consumers within the same group are configured with varying protocols or versions, this inconsistency will cause an error. Make sure all consumers in the group are using the same protocol.
+- **Different protocol types or no common assignment strategy**: This error appears when group members use different protocol types, or when no partition assignment strategy is common to all of them, such as some consumers on `range` and others on `cooperative-sticky`.
 
-- **A mix of consumers with different session timeouts**: When consumers in a group have different session timeout settings, they may not always be in sync, leading to this error. Ensure all consumers have the same session timeout setting.
-Misconfiguration during consumer setup: If you have recently made changes to your consumer setup, you might have inadvertently introduced a configuration that causes this error. Review your configuration changes to ensure consistency.
+- **Misconfiguration during consumer setup**: If you have recently made changes to your consumer setup, you might have inadvertently introduced a configuration that causes this error. Review your configuration changes to ensure consistency.
 
-Consistency in consumer configuration within a group is vital to prevent this error. Review your consumers' settings and configurations to ensure they use the same group protocol, and adjust if necessary.
+Consistency in consumer configuration within a group is vital to prevent this error. Make sure that every consumer in the group uses the same protocol type and at least one partition assignment strategy that all of them support. To change `partition.assignment.strategy` across a running group, see [Avoid Rolling Upgrades for Rebalance Protocol Changes](Infrastructure-Application-Development-vs-Production#avoid-rolling-upgrades-for-rebalance-protocol-changes).
 
 ## Why can I produce messages to my local Kafka Docker instance but cannot consume?
 
@@ -399,7 +398,7 @@ Should you encounter this error during a Web UI migration, we recommend manually
 
 On the other hand, if this error appears while using Declarative Topics, kindly review your current configuration. Ensure that it is in harmony with the broker's policies and limitations.
 
-## Why am I getting a `Error querying watermark offsets for partition 0 of karafka_consumers_states` error?
+## Why am I getting an `Error querying watermark offsets for partition 0 of karafka_consumers_states` error?
 
 ```text
 Error querying watermark offsets for partition 0 of karafka_consumers_states
