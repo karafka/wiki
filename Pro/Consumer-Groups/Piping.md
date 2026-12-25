@@ -2,7 +2,7 @@ In complex systems where applications act as part of a larger data-processing ec
 
 ## What is Message Piping?
 
-Message piping in Karafka refers to forwarding messages from one topic to another or to different applications within the same Kafka ecosystem. This is akin to Unix-like systems where commands can pipe output to other commands, facilitating complex data transformations and workflow orchestrations.
+Message piping in Karafka refers to forwarding messages from one topic to another or to different applications within the same Kafka ecosystem. This is akin to Unix-like systems where commands can pipe output to other commands, which makes complex data transformations and workflow orchestrations possible.
 
 ## Why Use Message Piping?
 
@@ -14,7 +14,7 @@ Message piping in Karafka refers to forwarding messages from one topic to anothe
 
 ## Usage
 
-Karafka Pro provides built-in methods to facilitate message piping directly from within your consumers. These methods handle the complexities of Kafka message attributes, ensuring messages are forwarded with all necessary context intact.
+Karafka Pro provides built-in methods that let you pipe messages directly from within your consumers. These methods handle the complexities of Kafka message attributes, ensuring messages are forwarded with all necessary context intact.
 
 ```ruby
 class PaymentConsumer < ApplicationConsumer
@@ -113,7 +113,7 @@ Transactional piping ensures that message forwarding completes successfully or n
 
 ## Conclusion
 
-Karafka Pro's message piping feature significantly enhances the flexibility and efficiency of Kafka-based systems. Facilitating smooth data transfer between components without tight coupling enables the creation of scalable, maintainable, and robust distributed systems. This feature is part of Karafka Pro and requires a commercial license.
+Karafka Pro's message piping feature significantly enhances the flexibility and efficiency of Kafka-based systems. Transferring data smoothly between components without tight coupling lets you build scalable, maintainable, and robust distributed systems. This feature is part of Karafka Pro and requires a commercial license.
 
 ## See Also
 

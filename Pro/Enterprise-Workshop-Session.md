@@ -10,7 +10,7 @@ By investing a few hours, you are setting yourself up to save weeks of collectiv
 
 - **Deep Dive into Event-Driven Architecture & Kafka**: Understand the potential of event-driven architecture, its terminologies, and its invaluable benefits. Also, discover the powerful capabilities of Apache Kafka, exploring its architecture, message handling, use cases, and the industry's rapid adoption rate.
 
-- **In-Depth Exploration with Karafka**: Transition from Kafka to Karafka. Learn the core functionalities of the Karafka framework and how it facilitates building top-tier event-driven Ruby applications. This segment equips you with hands-on knowledge, from Karafka setup to mastering its user interface.
+- **In-Depth Exploration with Karafka**: Transition from Kafka to Karafka. Learn the core functionalities of the Karafka framework and how it helps you build top-tier event-driven Ruby applications. This segment equips you with hands-on knowledge, from Karafka setup to mastering its user interface.
 
 - **Crafting with Karafka**: Theoretical knowledge bears fruit only when put into practice. Experience a live coding session, where you will forge a rudimentary Karafka application with consistent guidance and support from our seasoned instructor.
 

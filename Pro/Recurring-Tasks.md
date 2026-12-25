@@ -382,7 +382,7 @@ bundle exec karafka server --include-consumer-groups karafka_web,karafka_recurri
 
 ## Testing
 
-Karafka provides easy access to the current schedule and the individual tasks within that schedule to facilitate testing of your recurring tasks.
+Karafka provides easy access to the current schedule and the individual tasks within that schedule to help you test your recurring tasks.
 
 You can access the current schedule via the `Karafka::Pro::RecurringTasks.schedule` method. This allows you to inspect the schedule, verify that tasks are correctly defined, and interact with the tasks programmatically.
 

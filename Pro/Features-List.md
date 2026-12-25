@@ -24,7 +24,7 @@ Below you can find the list of the Pro features with their brief description:
 
 - [Adaptive Iterator](Pro-Consumer-Groups-Adaptive-Iterator) - Monitors message processing times to prevent exceeding Kafka's `max.poll.interval.ms` by stopping and seeking back when time runs low, ideal for handling sporadic processing spikes while maintaining consumer stability.
 
-- [Periodic Jobs](Pro-Consumer-Groups-Periodic-Jobs) - Periodic Jobs enable consumers to perform operations at regular intervals, even without new data. This feature allows for advanced window-based operations and ensures consumers remain active and ready, facilitating consistent processing capabilities regardless of data inflow.
+- [Periodic Jobs](Pro-Consumer-Groups-Periodic-Jobs) - Periodic Jobs enable consumers to perform operations at regular intervals, even without new data. This feature allows for advanced window-based operations and ensures consumers remain active and ready, helping keep processing consistent regardless of data inflow.
 
 - [Expiring Messages](Pro-Consumer-Groups-Expiring-Messages) - Karafka's Expiring Messages feature allows messages to be excluded from processing automatically in case they are too old.
 

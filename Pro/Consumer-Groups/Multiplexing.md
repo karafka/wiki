@@ -291,7 +291,7 @@ Dynamic Multiplexing in Karafka is about smartly adapting to the system's needs.
 
 ### Enabling Dynamic Multiplexing
 
-There are two things you need to do to fully facilitate dynamic multiplexing:
+There are two things you need to do to fully use dynamic multiplexing:
 
 1. Make sure you use an advanced rebalance strategy either globally or within the selected subscription group:
 

@@ -38,7 +38,7 @@ Swarm Mode in Karafka brings several advantages, especially for applications dea
 
 - **Flexible Workload Management**: The ability to fine-tune the system based on specific workload requirements, optimizing performance through configuration adjustments without changing the application code.
 
-- **Simplified Complex Processing**: Facilitates the management of complex processing pipelines by distributing tasks across nodes, making it easier to reason about and maintain large-scale processing logic.
+- **Simplified Complex Processing**: Helps you manage complex processing pipelines by distributing tasks across nodes, making it easier to reason about and maintain large-scale processing logic.
 
 - **Proactive Memory Management**: In Karafka Pro, the supervisor can monitor and control the memory usage of child processes. This feature allows it to shut down workers exceeding a specified memory threshold gracefully. While this is not a substitute for addressing memory leaks within the application, it is a crucial interim measure to manage and mitigate potential memory-related issues. You can read more about this capability [here](Pro-Enhanced-Swarm-Multi-Process).
 
@@ -395,7 +395,7 @@ Karafka introduces several event hooks specific to Swarm Mode, enhancing the obs
   <tr>
     <td><code>swarm.manager.after_fork</code></td>
     <td>Supervisor</td>
-    <td>Fires after each node fork, facilitating post-fork actions at the supervisor level.</td>
+    <td>Fires after each node fork, so you can run post-fork actions at the supervisor level.</td>
   </tr>
   <tr>
     <td><code>swarm.manager.control</code></td>
@@ -492,7 +492,7 @@ Due to librdkafka's fork-safety limitations, the supervisor process does not app
 
 ## Swarm vs. Multi-Threading and Virtual Partitions
 
-Karafka's scalability and workload management strategies include Swarm Mode, multi-threading, virtual partitions, and multiplexing. Each serves specific workload needs, facilitating optimal architectural decisions.
+Karafka's scalability and workload management strategies include Swarm Mode, multi-threading, virtual partitions, and multiplexing. Each serves specific workload needs, helping you make optimal architectural decisions.
 
 - **Swarm Mode** excels in CPU-intensive environments by using multiple processes for true parallel execution, enhancing CPU utilization and throughput. However, its scalability is tied to the number of Kafka partitions, limiting parallelization.
 
