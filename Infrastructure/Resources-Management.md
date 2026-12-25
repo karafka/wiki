@@ -30,7 +30,7 @@ In the current implementation, each Karafka producer employs a relatively simple
 
 - **librdkafka Thread**: The second thread is managed by librdkafka itself, the native library Karafka uses for interacting with Kafka. This thread is crucial for performing network I/O operations and managing internal events of the Kafka protocol.
 
-- **Broker-Specific Thread**: librdkafka also creates an additional thread for each broker it connects to. This thread is solely responsible for managing communication with that particular broker and handling tasks such as message transfers, acknowledgments, and network events.
+- **Broker-Specific Thread**: librdkafka also creates an additional thread for each known broker. This thread is solely responsible for managing communication with that particular broker and handling tasks such as message transfers, acknowledgments, and network events.
 
 Despite adding these threads, the overall impact on system resources is minimal. The threads mostly wait for events or data, meaning their CPU usage is generally low, making this model highly efficient in resource consumption.
 
