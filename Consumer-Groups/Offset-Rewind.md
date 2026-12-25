@@ -209,12 +209,12 @@ When an `offset_out_of_range` error appears in logs, the broker includes the par
     </tr>
     <tr>
       <td>Requested offset &gt; high watermark</td>
-      <td>The committed offset is ahead of the log end. This indicates the broker lost data (unclean leader election, log truncation). A broker-side data loss event during the original crash may have contributed to the bad state.</td>
+      <td>The committed offset is ahead of the log end. This indicates broker data loss (unclean leader election, log truncation) or the KAFKA-9543 race. A broker-side data loss event during the original crash may have contributed to the bad state.</td>
     </tr>
   </tbody>
 </table>
 
-Upgrading to the latest Karafka release fixes the #4686 path, and upgrading Kafka brokers fixes the segment races. A genuine retention overrun is expected behavior, not a bug. A requested offset above the high watermark means the broker lost data, so investigate broker-side log integrity for the affected partitions.
+Upgrading to the latest Karafka release fixes the #4686 path, and upgrading Kafka brokers fixes the segment races. A genuine retention overrun is expected behavior, not a bug. A requested offset above the high watermark points to broker data loss or to the KAFKA-9543 race, which correlates with segment roll events and needs the broker upgrade. For the data loss case, investigate broker-side log integrity for the affected partitions.
 
 ## Mitigating the librdkafka Issue Without Upgrading
 
