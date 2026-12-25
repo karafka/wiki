@@ -20,7 +20,7 @@
 1. [Is it problematic if a developer creates a new producer, calls `#produce_async`, and then closes the producer whenever they need to send a message?](#is-it-problematic-if-a-developer-creates-a-new-producer-calls-produce_async-and-then-closes-the-producer-whenever-they-need-to-send-a-message)
 1. [Could the async process remain open somewhere, even after the producer has been closed?](#could-the-async-process-remain-open-somewhere-even-after-the-producer-has-been-closed)
 1. [Could a single producer be saturated, and if so, what kind of max rate of message production would be the limit?](#could-a-single-producer-be-saturated-and-if-so-what-kind-of-max-rate-of-message-production-would-be-the-limit)
-1. [How does the batching process in WaterDrop works?](#how-does-the-batching-process-in-waterdrop-works)
+1. [How does the batching process in WaterDrop work?](#how-does-the-batching-process-in-waterdrop-work)
 1. [Can you control the batching process in WaterDrop?](#can-you-control-the-batching-process-in-waterdrop)
 1. [How can I namespace messages for producing in Karafka?](#how-can-i-namespace-messages-for-producing-in-karafka)
 1. [Does librdkafka queue messages when using WaterDrop's `#produce_sync` method?](#does-librdkafka-queue-messages-when-using-waterdrops-produce_sync-method)
@@ -57,7 +57,7 @@ WaterDrop dispatches messages to `librdkafka` and `librdkafka` constructs messag
 
 Additionally, you may also:
 
-- Dispatch smaller batches using `#produce_many_sync`.Effectively it will throttle the process that way.
+- Produce smaller batches using `#produce_many_sync`. It waits for the delivery of all its messages before it returns, so each batch finishes before the next one starts.
 - Establish a limit on how many messages you want to dispatch at once. This will prevent you from scenarios where you accidentally flush too much. If you dispatch based on an array of samples, you can do it that way:
 
 ```ruby
@@ -161,7 +161,7 @@ By default, if the queue is full, Karafka will enter a backoff state and wait fo
 
 Additionally, you can adjust the `message.timeout.ms` setting in `librdkafka` settings to potentially ignore the delivery handles of produced messages. By appropriately setting this value, you can reduce the time spent waiting for delivery confirmation, thus avoiding potential delays in your processing pipeline.
 
-When `wait_on_queue_full` is disabled and the queue becomes full, the producer will raise an exception. It is important to catch and handle this exception appropriately. You can ignore the exception if you do not want it to disrupt the execution flow of your program.
+When `wait_on_queue_full` is disabled and the queue becomes full, the producer raises `WaterDrop::Errors::ProduceError` with the queue full error as its `#cause`. You can rescue and ignore it if you do not want it to disrupt the execution flow of your program.
 
 Here is an example of how you can use `produce_async` and handle the exception:
 
@@ -375,7 +375,7 @@ No.
 
 This depends on factors like your cluster, number of topics, number of partitions, and how and where you send the messages. However, you can get up to 100k messages per second from a single producer instance.
 
-## How does the batching process in WaterDrop works?
+## How does the batching process in WaterDrop work?
 
 librdkafka batches messages under the hood and produces them in groups. WaterDrop hands each message to librdkafka right away. It keeps messages itself only when you call `#buffer` or `#buffer_many` (see [Buffering](WaterDrop-Usage#buffering)). librdkafka has an internal queue limit you can set. When that queue is full, WaterDrop backs off and retries for up to `wait_timeout_on_queue_full` (10 seconds by default), then raises `WaterDrop::Errors::ProduceError` with the queue full error as its `#cause`. Set `wait_on_queue_full` to `false` to raise on the first full queue.
 
