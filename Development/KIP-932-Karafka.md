@@ -86,9 +86,9 @@ Each share consumer instance owns its thread for the lifetime of the subscriptio
 - Ruby GIL impact depends on workload; threading primarily helps when processing is I/O-bound
 - Shared process resources (DB pools, logging, instrumentation) across threads
 
-### librdkafka Is Thread-Safe
+### The Share Consumer Handle Is Not Thread-Safe
 
-Unlike Java's `KafkaShareConsumer`, librdkafka is thread-safe per consumer, so workers can ack directly without a single-writer dispatch funnel. Acks also batch internally within librdkafka.
+The share consumer handle is **not thread-safe by design** (matching KIP-932): use one share consumer per thread. librdkafka gates the handle on the calling thread for the duration of a call such as `#poll` or `#subscription` and rejects a call from another thread with an `RdkafkaError` with code `conflict`. `#events_poll` and `#events_poll_nb` are never rejected. Acks also batch internally within librdkafka.
 
 ### Subscription Groups Stay Mode-Homogeneous
 
@@ -654,7 +654,7 @@ Thanks to the tight-loop model:
 - Proactive RELEASE logic for about-to-expire buffered records
 - Subscription-level backpressure manager (worker pool size is the backpressure)
 - Separate AckDispatcher (librdkafka batches internally)
-- Single-writer ack funnel (librdkafka is thread-safe; workers ack directly)
+- Single-writer ack funnel (workers ack directly)
 
 ## User-Facing API
 
