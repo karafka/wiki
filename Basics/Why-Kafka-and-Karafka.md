@@ -296,7 +296,7 @@ The controller responds in under a millisecond. A Karafka consumer processes web
 
 A Rails app lets users update their profile: name, email, avatar, notification preferences. Each update is a background job. With Sidekiq, if a user changes their email to `new@example.com` and then changes it again to `final@example.com`, there is no guarantee which job runs first. The user might end up with `new@example.com` because the second job finished before the first.
 
-With Kafka, using the user ID as the message key routes every update for user 12345 to the same partition, as long as the topic's partition count does not change. With `enable.idempotence` set to `true`, each is processed in exactly the order you produce it. The first email change processes, then the second. No race conditions, no locks, no retries.
+With Kafka, using the user ID as the message key routes every update for user 12345 to the same partition. This holds as long as the topic's partition count does not change. With `enable.idempotence` set to `true`, each is processed in exactly the order you produce it. The first email change processes, then the second. No race conditions, no locks, no retries.
 
 ```ruby
 # The key: parameter routes all updates for the same user to the
