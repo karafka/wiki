@@ -4,7 +4,7 @@
 
     This document is a work in progress used for development purposes. It is subject to constant changes as it tracks research and development work related to KIP-932. It should not be used for any assumptions about future APIs, features, or implementation details.
 
-KIP-932 introduces **Share Groups** to Apache Kafka, a new consumption pattern that enables queue-like semantics where multiple consumers can process messages from the same partition concurrently. This document analyzes the changes needed in karafka-web to support share groups, now that librdkafka ships a preview share consumer.
+KIP-932 introduces **Share Groups** to Apache Kafka, a new consumption pattern that enables queue-like semantics where multiple consumers can process messages from the same partition concurrently. This document analyzes the changes needed in Karafka Web UI to support share groups, now that librdkafka ships a preview share consumer.
 
 This feature requires schema changes, new UI views, and modifications to data collection and presentation layers.
 
@@ -19,14 +19,47 @@ Share groups introduce "cooperative consumption" where:
 
 ### Key Differences from Consumer Groups
 
-| Aspect | Consumer Groups | Share Groups |
-| ------ | --------------- | ------------ |
-| **Partition Access** | Exclusive per consumer | Shared among multiple consumers |
-| **Acknowledgment** | Offset-based commits | Per-record (ACCEPT/RELEASE/REJECT) |
-| **Assignment** | Client or server-side | Server-side only (SimpleAssignor by default) |
-| **Fencing** | Yes | No (cooperative model) |
-| **Rebalance** | ASSIGNING/RECONCILING states | Only EMPTY/STABLE/DEAD states |
-| **Lag Concept** | Offset-based | Different semantics (SPSO/SPEO) |
+<table>
+  <thead>
+    <tr>
+      <th>Aspect</th>
+      <th>Consumer Groups</th>
+      <th>Share Groups</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><strong>Partition Access</strong></td>
+      <td>Exclusive per consumer</td>
+      <td>Shared among multiple consumers</td>
+    </tr>
+    <tr>
+      <td><strong>Acknowledgment</strong></td>
+      <td>Offset-based commits</td>
+      <td>Per-record (ACCEPT/RELEASE/REJECT)</td>
+    </tr>
+    <tr>
+      <td><strong>Assignment</strong></td>
+      <td>Client or server-side</td>
+      <td>Server-side only (SimpleAssignor by default)</td>
+    </tr>
+    <tr>
+      <td><strong>Fencing</strong></td>
+      <td>Yes</td>
+      <td>No (cooperative model)</td>
+    </tr>
+    <tr>
+      <td><strong>Rebalance</strong></td>
+      <td>ASSIGNING/RECONCILING states</td>
+      <td>Only EMPTY/STABLE/DEAD states</td>
+    </tr>
+    <tr>
+      <td><strong>Lag Concept</strong></td>
+      <td>Offset-based</td>
+      <td>Different semantics (SPSO/SPEO)</td>
+    </tr>
+  </tbody>
+</table>
 
 ### New Concepts Introduced
 
