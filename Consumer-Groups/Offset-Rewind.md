@@ -161,7 +161,7 @@ If you are running Kafka 2.4.0 or 2.4.1, upgrading to 2.4.2 or 2.5.1 resolves it
     </tr>
     <tr>
       <td>Fix</td>
-      <td>Upgrade to Karafka 2.4+ (librdkafka 2.4.0)</td>
+      <td>Upgrade to the latest Karafka release</td>
       <td>Upgrade Kafka brokers to fixed version</td>
     </tr>
   </tbody>
@@ -245,11 +245,11 @@ When an `offset_out_of_range` error appears in logs, the broker includes the par
   </tbody>
 </table>
 
-Both cases call for the same upstream fix (upgrading to Karafka 2.4+ for the librdkafka cause, or upgrading Kafka brokers for the segment race cause), but the second case warrants additional investigation of broker-side log integrity for the affected partitions.
+Both cases call for the same upstream fix (upgrading to the latest Karafka release for the librdkafka cause, or upgrading Kafka brokers for the segment race cause), but the second case warrants additional investigation of broker-side log integrity for the affected partitions.
 
 ## Mitigating the librdkafka Issue Without Upgrading
 
-If upgrading to Karafka 2.4 is **not** immediately feasible, two mitigations can meaningfully reduce or eliminate the spiking while you plan the upgrade. These are independent and can be combined.
+If upgrading to the latest Karafka release is **not** immediately feasible, two mitigations can meaningfully reduce or eliminate the spiking while you plan the upgrade. These are independent and can be combined.
 
 ### Switch to an Eager Partition Assignor
 
