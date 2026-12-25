@@ -1024,7 +1024,7 @@ class OAuthTokenRefresher
       )
     else
       event[:bearer].oauthbearer_set_token_failure(
-        token.failure_reason
+        'Failed to obtain an OAuth token'
       )
     end
   end
