@@ -194,7 +194,7 @@ Partition revocation can be voluntary, where a consumer willingly gives up the p
 
 By monitoring the status of the `#revoked?` method, your application can detect that your process no longer owns a partition you are operating on. In such cases, you can choose to stop any ongoing, expensive processing. This can help you save resources and reduce the number of potential reprocessings.
 
-Under the [next-generation consumer group protocol (KIP-848)](Kafka-New-Rebalance-Protocol#session-timeout-and-message-fetching), `#revoked?` does not detect every involuntary loss. A consumer cut off from the brokers for longer than the group's session timeout keeps processing partitions the group coordinator has already given to another member. `#revoked?` stays `false` until that consumer reaches the group coordinator again.
+Under the [next-generation consumer group protocol (KIP-848)](Kafka-New-Rebalance-Protocol#session-timeout-and-message-fetching), `#revoked?` does not detect every involuntary loss. A consumer cut off from the brokers for longer than the group's session timeout keeps processing partitions the group coordinator gave to another member. `#revoked?` stays `false` until that consumer reaches the group coordinator again.
 
 As shown in the following example, you can check for revocation after processing each message:
 
