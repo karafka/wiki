@@ -429,10 +429,10 @@ The [next-generation consumer group protocol (KIP-848)](Kafka-New-Rebalance-Prot
 
 Watermark offsets represent the current high and low offsets for each partition in a topic.
 
-- The high-watermark offset is one greater than the offset of the last message that has been fully replicated to all in-sync replicas of the partition.
+- The high watermark is one greater than the offset of the last message fully replicated to all in-sync replicas of the partition.
 - The low watermark offset is important because it determines the starting point for a new consumer reading from a partition. When a consumer subscribes to a Kafka topic, it must know where to start reading messages from in each partition. A new consumer will start reading from the low watermark offset by default.
 
-Watermark offsets are used to track consumers' progress in a Kafka topic. As a consumer reads messages from a topic, it keeps track of the offset of the next message to consume for each partition. By comparing this offset to the watermark offset, the consumer can determine how far behind it is in processing messages.
+Watermark offsets are used to track consumers' progress in a Kafka topic. As a consumer reads messages from a topic, it keeps track of the offset of the next message to consume for each partition. By comparing this offset to the high watermark, the consumer can determine how far behind it is in processing messages.
 
 You can access this information using the `.read_watermark_offsets` admin method as follows:
 
@@ -1096,7 +1096,7 @@ Karafka::Admin.seek_consumer_group(
 
 Adjusting consumer group offsets to "earliest" or "latest" helps control where consumption begins within a topic. However, these terms can be misleading, particularly with compacted topics where the "earliest" offset may not be zero due to log cleanup and message expiration. The "earliest" setting allows consumers to start from the oldest available message, ensuring comprehensive data coverage.
 
-Conversely, the "latest" offset is the high watermark: one greater than the offset of the last message that has been fully replicated to all in-sync replicas of the partition. Setting the offset to "latest" means consumption will start with new messages arriving post-adjustment, which is ideal for applications focused on real-time data.
+Conversely, the "latest" offset is the high watermark. It is one greater than the offset of the last message fully replicated to all in-sync replicas of the partition. Setting the offset to "latest" means consumption starts with new messages, which is ideal for applications focused on real-time data.
 
 The `Karafka::Admin.seek_consumer_group` method facilitates easy adjustment of offsets to either "earliest" or "latest", applicable across entire topics or specific partitions:
 

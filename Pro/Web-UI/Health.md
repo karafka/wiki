@@ -122,7 +122,7 @@ Awareness of LSO freezes, and its implications is vital for any Kafka-based syst
 
 Unlike many other Web UI features centered around insights from consumer processes and producers, the Cluster Lags functionality offers a direct view into Kafka's perception of lag. This is critical for comprehensive monitoring and management.
 
-Cluster Lags computes lag as the difference between the last stable offset of a partition and the committed offset of the consumer group, because it reads with the default `read_committed` isolation level. These metrics become invaluable in scenarios where consumer processes are not active or experiencing issues. Karafka computes each value from two reads against Kafka, the committed offsets and the partition end offsets, providing an independent and accurate measure of message processing delays.
+Cluster Lags computes lag as the difference between the last stable offset of a partition and the committed offset of the consumer group. It reads with the default `read_committed` isolation level. Karafka computes each value from two reads against Kafka: the committed offsets and the partition end offsets. This gives an independent and accurate measure of message processing delays.
 
 This feature is handy in environments where:
 

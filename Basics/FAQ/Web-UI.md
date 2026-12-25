@@ -263,7 +263,7 @@ To check if a specific message was processed:
 1. **Navigate to the consumer group** in the Web UI and locate the relevant topic and partition.
 1. **Compare the committed offset** with your message's offset. If the committed offset is greater than your message's offset, the message has been processed. If the committed offset is behind your message's offset, it means the consumer has not yet reached that message.
 
-You can also look at the lag value for the partition. With the default `read_committed` isolation level, lag is the difference between the last stable offset and the offset the consumer group has reached: the stored offset of a running consumer, or the committed offset until a stored offset is available. A lag of zero means the group has processed all messages before the last stable offset. Messages of an open transaction sit at or above the last stable offset and are not counted.
+You can also look at the lag value for the partition. With the default `read_committed` isolation level, lag is the difference between the last stable offset and the offset the consumer group has reached. For a running consumer, that is the offset it has stored for its next commit. Until the consumer first marks a message, it is the committed offset. A lag of zero means the group has processed all messages before the last stable offset. Messages of an open transaction sit at or above the last stable offset and are not counted.
 
 **Important Considerations**
 

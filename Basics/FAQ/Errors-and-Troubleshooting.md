@@ -408,7 +408,7 @@ Local: All broker connections are down (all_brokers_down)
 
 It is indicative of a connectivity issue. Here is a breakdown of the meaning and implications of this error:
 
-1. **Main Message**: The primary message is about querying watermark offsets. Watermark offsets mark the readable range of a Kafka topic partition. The low watermark is the start of the log: the lowest offset a consumer can read from. The high watermark is one greater than the offset of the last message that has been fully replicated to all in-sync replicas of the partition. The error suggests that the client is facing difficulties in querying these offsets for a particular partition (in this case, partition 0) of the karafka_consumers_states topic.
+1. **Main Message**: The primary message is about querying watermark offsets. Watermark offsets mark the readable range of a Kafka topic partition. The low watermark is the start of the log: the lowest offset a consumer can read from. The high watermark is one greater than the offset of the last message replicated to all in-sync replicas. The error means the client cannot query these offsets for partition 0 of the karafka_consumers_states topic.
 
 1. **Local: All broker connections are down (all_brokers_down)**: Despite the starkness of the phrasing, this does not necessarily mean that all the brokers in the Kafka cluster are offline. Instead, it suggests that the Karafka client cannot establish a connection to any of the brokers responsible for the mentioned partition. The reasons could be manifold:
     - **Connectivity Issues**: Network interruptions between your Karafka client and the Kafka brokers might occur. This can be due to firewalls, routing issues, or other network-related blocks.
