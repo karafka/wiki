@@ -261,9 +261,9 @@ To check if a specific message was processed:
 
 1. **Identify the partition and offset** of the message you are interested in. If you produced the message using WaterDrop, you can capture the delivery report, which includes the partition and offset information.
 1. **Navigate to the consumer group** in the Web UI and locate the relevant topic and partition.
-1. **Compare the committed offset** with your message's offset. If the committed offset is equal to or greater than your message's offset, the message has been processed. If the committed offset is behind your message's offset, it means the consumer has not yet reached that message.
+1. **Compare the committed offset** with your message's offset. If the committed offset is greater than your message's offset, the message has been processed. If the committed offset is behind your message's offset, it means the consumer has not yet reached that message.
 
-You can also look at the lag value for the partition, which represents the difference between the high watermark (the position where the next new message will be written) and the last committed offset. A lag of zero means all messages in that partition have been processed and committed.
+You can also look at the lag value for the partition. With the default `read_committed` isolation level, lag is the difference between the last stable offset and the offset the consumer group has reached: the stored offset of a running consumer, or the committed offset until a stored offset is available. A lag of zero means the group has processed all messages up to that offset. Messages of an open transaction sit above the last stable offset and are not counted.
 
 **Important Considerations**
 

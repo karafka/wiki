@@ -152,9 +152,9 @@ end
 
 #### Seeking to `:latest`
 
-The `:latest` symbol is more nuanced than it might initially appear. It **does not** seek to the last (most recent) available message in the partition. Instead, it seeks to the **high water mark offset**, which represents the position where the **next new message** will be written.
+The `:latest` symbol is more nuanced than it might initially appear. It **does not** seek to the last (most recent) available message in the partition. Instead, it seeks to the **high water mark offset**: one greater than the offset of the last message that has been fully replicated to all in-sync replicas of the partition.
 
-This means that after seeking to `:latest`, the consumer will wait for new messages to arrive rather than processing existing ones. The high water mark is the "end" of the current log, pointing to a message that does not exist yet but will be the first to arrive after seeking.
+This means that after seeking to `:latest`, the consumer will wait for new messages to arrive rather than processing existing ones. The high water mark is the end of the fully replicated part of the log, so the consumer reads only messages that become fully replicated after the seek.
 
 ```ruby
 def consume
