@@ -114,7 +114,7 @@ The core philosophy of librdkafka is to hide all complex Kafka communication det
 
 ### Connection Refused Handling
 
-When you see `Connect to ipv4#XX.XXX.XXX.XXX:XXXX failed: Connection refused`, this is librdkafka's normal behavior. librdkafka should attempt to connect to the brokers it needs indefinitely. What it does is suppress log messages of failed connection attempts when the error is the same as the last attempt (e.g., Connection refused), logging it again at most every 30 seconds with the number of suppressed messages. This may be what you are seeing (or not seeing): a lack of log messages. As soon as brokers start coming back up, it should reconnect to them within at most 10 seconds, the default `reconnect.backoff.max.ms`.
+When you see `Connect to ipv4#XX.XXX.XXX.XXX:XXXX failed: Connection refused`, this is librdkafka's normal behavior. librdkafka should attempt to connect to the brokers it needs indefinitely. It suppresses log messages of failed connection attempts when the error is the same as the last attempt (e.g., Connection refused). It logs the same error again at most every 30 seconds, with the count of suppressed messages. This may be what you are seeing (or not seeing): a lack of log messages. As soon as brokers start coming back up, librdkafka should start the next connection attempt within 10 seconds at most, the default `reconnect.backoff.max.ms`.
 
 ### Message Timeout Behavior
 
