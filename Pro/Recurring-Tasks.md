@@ -374,7 +374,7 @@ In larger setups, it is advisable to run a dedicated consumer process for execut
 
 By isolating the recurring tasks execution in its own consumer process, you ensure that these tasks do not compete with other consumers for resources, which can be particularly important in high-throughput environments. This dedicated process handles all scheduling and execution, leaving other consumers free to manage their specific workloads.
 
-Karafka provides a CLI flag to facilitate running only dedicated consumer groups:
+Karafka provides a CLI flag to run only dedicated consumer groups:
 
 ```shell
 bundle exec karafka server --include-consumer-groups karafka_web,karafka_recurring_tasks
