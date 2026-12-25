@@ -1,4 +1,4 @@
-It is common in Kafka to treat applications as components of a larger pipeline. Similar to a Bash pipeline, each component forwards processing results to other applications. Karafka facilitates this by enabling you to use the [WaterDrop](https://github.com/karafka/waterdrop) message producer from anywhere in your application.
+It is common in Kafka to treat applications as components of a larger pipeline, similar to a Bash pipeline. In such a pipeline, processing results are forwarded to other applications. Karafka facilitates this by enabling you to use the [WaterDrop](https://github.com/karafka/waterdrop) message producer from anywhere in your application.
 
 You can access the pre-initialized WaterDrop producer instance using the `Karafka.producer` method from any location within your codebase.
 
@@ -225,7 +225,7 @@ end
 
 The Web UI relies on per-producer listeners to monitor asynchronous errors. If you craft your consumers and use the Web UI, make sure that you configure this integration appropriately.
 
-This flexibility in Karafka lets you manage and direct message flow in multi-cluster Kafka environments. It ensures data reaches the right place based on your application's unique requirements.
+This flexibility in Karafka lets you manage and direct message flow in multi-cluster Kafka environments. You can use it to route data to the right place based on your application's unique requirements.
 
 ## See Also
 
