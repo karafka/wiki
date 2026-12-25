@@ -122,7 +122,7 @@ Awareness of LSO freezes, and its implications is vital for any Kafka-based syst
 
 Unlike many other Web UI features centered around insights from consumer processes and producers, the Cluster Lags functionality offers a direct view into Kafka's perception of lag. This is critical for comprehensive monitoring and management.
 
-In Kafka terms, lag refers to the difference between the last message produced to a topic and the last message consumed. These metrics become invaluable in scenarios where consumer processes are not active or experiencing issues. The Cluster Lags are derived from the lag information stored directly in Kafka, providing an independent and accurate measure of message processing delays.
+In Kafka terms, lag is the difference between the last stable offset of a partition and the committed offset of the consumer group, as Cluster Lags read with the default `read_committed` isolation level. These metrics become invaluable in scenarios where consumer processes are not active or experiencing issues. The Cluster Lags are derived from the lag information stored directly in Kafka, providing an independent and accurate measure of message processing delays.
 
 This feature is handy in environments where:
 
