@@ -187,7 +187,7 @@ To ensure a smooth transition when adjusting the classic protocol assignment str
 
 1. **Test in a Non-Production Environment**: Before rolling out changes in a live setting, validate the new strategy in a controlled, non-production environment.
 
-1. **Shutdown Consumers**: To sidestep the `Inconsistent group protocol` error and other critical issues, stop **all** consumers in the consumer group **before** enacting the change.
+1. **Shutdown Consumers**: To sidestep the `Inconsistent group protocol` error and other issues, stop **all** consumers in the consumer group **before** the change.
 
 1. **Update Strategy & Restart**: Modify the `partition.assignment.strategy` with **all** consumers offline. Once adjusted, you can bring all consumers back online.
 
