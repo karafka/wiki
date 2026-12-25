@@ -75,7 +75,7 @@ vs.
 
 #### `batch.size`
 
-The `batch.size` parameter determines the maximum size of a batch of messages (in bytes) destined for the same partition. The lower of `batch.size` and `message.max.bytes` caps the batch. Both default to 1,000,000 bytes, so raising `batch.size` above `message.max.bytes` does not give larger batches unless you raise `message.max.bytes` too. Data is sent when the `batch.size` limit is reached, when the batch reaches `batch.num.messages` messages (10,000 by default), or when `queue.buffering.max.ms` expires, whichever happens first.
+The `batch.size` parameter determines the maximum size of a batch of messages (in bytes) destined for the same partition. librdkafka applies this limit when it adds the next message, not to the first one, so a message larger than `batch.size` is still produced, in a batch of its own. `message.max.bytes` caps the same batch and also defaults to 1,000,000 bytes, so raising `batch.size` above it does not give larger batches unless you raise `message.max.bytes` too. Data is sent when the `batch.size` limit is reached, when the batch reaches `batch.num.messages` messages (10,000 by default), or when `queue.buffering.max.ms` expires, whichever happens first.
 
 Larger batch sizes can improve throughput by reducing network request frequency. Smaller batch sizes may increase overhead due to more frequent network calls.
 
