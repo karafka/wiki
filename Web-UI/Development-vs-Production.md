@@ -6,7 +6,7 @@ Karafka Web UI can operate in production mode. However, understand how it works 
 
 To materialize and prepare data for the Karafka Web UI, Karafka adds an additional consumer group to your routes. It consumes only the reports topic (`karafka_consumers_reports` by default). In a development environment, this setup works fine because you typically run a small number of `karafka server` instances, and resource contention is minimal.
 
-However, in a production environment, things can get more complex. The Web UI consumer that processes and materializes data does not have any priority over other consumers running within the same Karafka process. This means that unless the Web UI has dedicated resources, the consumption, and materialization of data for the UI could be delayed if other consumers are processing large volumes of messages or if there are significant lags on other topics. Essentially, the Web UI will compete for resources (CPU, memory, I/O) with other consumers in the same process, which can lead to slow or laggy UI performance, especially in cases where other consumer topics have higher processing loads.
+However, in a production environment, things can get more complex. The Web UI consumer that processes and materializes data does not have any priority over other consumers running within the same Karafka process. This means that unless the Web UI has dedicated resources, the consumption, and materialization of data for the UI could be delayed if other consumers are processing large volumes of messages or if there are significant lags on other topics. The Web UI will compete for resources (CPU, memory, I/O) with other consumers in the same process, which can lead to slow or laggy UI performance, especially in cases where other consumer topics have higher processing loads.
 
 ### Performance and Resource Management in Production
 
@@ -107,7 +107,7 @@ bundle exec karafka-web install --replication-factor 5
 
 This section **only** applies to the Multi-Tenant add-on mode.
 
-In order for Karafka Web UI to work with Heroku Kafka Multi-Tenant Addon, **all** Karafka Web UI, topics need to be prefixed with your `KAFKA_PREFIX`:
+In order for Karafka Web UI to work with Heroku Kafka Multi-Tenant Addon, **all** Karafka Web UI topics need to be prefixed with your `KAFKA_PREFIX`:
 
 ### Topics Automatic Prefix
 
