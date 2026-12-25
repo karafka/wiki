@@ -263,7 +263,7 @@ To check if a specific message was processed:
 1. **Navigate to the consumer group** in the Web UI and locate the relevant topic and partition.
 1. **Compare the committed offset** with your message's offset. If the committed offset is equal to or greater than your message's offset, the message has been processed. If the committed offset is behind your message's offset, it means the consumer has not yet reached that message.
 
-You can also look at the lag value for the partition, which represents the difference between the latest offset in the partition (high watermark) and the last committed offset. A lag of zero means all messages in that partition have been processed and committed.
+You can also look at the lag value for the partition, which represents the difference between the high watermark (the position where the next new message will be written) and the last committed offset. A lag of zero means all messages in that partition have been processed and committed.
 
 **Important Considerations**
 
