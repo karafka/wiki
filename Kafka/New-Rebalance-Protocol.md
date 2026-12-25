@@ -45,9 +45,9 @@ Traditional consumer rebalancing requires **all** consumers to stop processing d
 
     At the time of writing, KIP-848 is not supported by Redpanda or other alternative Kafka protocol implementations. This feature requires Apache Kafka 4.0+ brokers. Check with your broker vendor for KIP-848 support status if not using Apache Kafka.
 
-!!! note "No Code Changes Required"
+!!! note "Configuration Changes Only, Except for Regex Subscriptions"
 
-    **No application code changes required.** You only need to update configuration.
+    **Switching to the new protocol requires only configuration changes.** The exception is regex-based subscriptions: routing patterns may need updating. See [Regex Subscription Changes](#regex-subscription-changes).
 
 ### Supported Features
 
@@ -242,7 +242,7 @@ KIP-848 introduces several important behavioral changes compared to the classic 
 
 - **Classic Protocol:** Consumers stopped fetching messages when the client-side session timeout expired, even if the broker was unreachable.
 
-- **Implication:** With KIP-848, your consumers will remain productive during temporary coordinator outages. However, be aware that processed messages will not be able to be committed until coordinator connectivity is restored. Design your consumers to handle duplicate processing if a crash occurs during this window.
+- **Implication:** With KIP-848, your consumers remain productive during temporary coordinator outages, but they cannot commit offsets until coordinator connectivity is restored. A crash is not required to produce duplicates: if a consumer is cut off from the brokers for longer than the group's session timeout (45 seconds by default), the coordinator gives its partitions to another member while the cut-off consumer keeps processing the messages it already fetched. Both members then process the same partitions until the cut-off consumer reconnects. The work it did after the cut is processed again, because it could not commit. Design your consumers to handle duplicate processing.
 
 ### Static Group Membership Fencing
 
@@ -304,9 +304,9 @@ KIP-848 introduces new error conditions:
 
 ## Summary
 
-KIP-848 delivers significant improvements in rebalance performance and stability without requiring application code changes. The benefits are most significant for large consumer groups and high-availability applications.
+KIP-848 delivers significant improvements in rebalance performance and stability. Migration requires no application code changes, except for regex-based subscriptions where routing patterns may need updating - see [Regex Subscription Changes](#regex-subscription-changes). The benefits are most significant for large consumer groups and high-availability applications.
 
-- **Migration Complexity:** Low - configuration changes only, rolling restart supported, rollback possible.
+- **Migration Complexity:** Low - configuration changes only (regex subscriptions may need routing pattern updates), rolling restart supported, rollback possible.
 
 - **Risk Level:** Low with production Kafka 4.0 releases that include the fixes for the known rebalance bugs. Known issues are well-documented.
 
