@@ -68,7 +68,7 @@ To use it:
 
 ## Karafka Web CLI commands
 
-The Karafka Web UI has CLI (Command-Line Interface) commands to help you set it up, manage it, and customize it. Below is a detailed breakdown of these commands and their specific functionalities.
+The Karafka Web UI has CLI (Command-Line Interface) commands to install, migrate, reset, and uninstall it. Below is a detailed breakdown of these commands and their specific functionalities.
 
 <table border="1">
     <thead>

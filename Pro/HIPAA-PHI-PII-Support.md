@@ -24,7 +24,7 @@ PHI is a specific subset of PII, which encompasses a broader range of sensitive 
 
 ## Karafka and HIPAA/PHI/PII Compliance: Core Capabilities
 
-Karafka and Karafka Web UI come equipped with a set of features designed to help you meet the privacy and security requirements of HIPAA, PHI, and PII regulations. These capabilities ensure that sensitive information is adequately protected at every stage of its lifecycle, from ingestion and processing to presentation and logging.
+Karafka and Karafka Web UI come equipped with a set of features designed to help you meet the privacy and security requirements of HIPAA, PHI, and PII regulations. When enabled and configured, these capabilities help protect sensitive information at every stage of its lifecycle, from ingestion and processing to presentation and logging.
 
 ### 1. Data Encryption
 
