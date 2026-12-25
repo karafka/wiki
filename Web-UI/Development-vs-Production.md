@@ -36,13 +36,13 @@ To achieve this, you can either:
 
     This approach ensures that the Web UI can consume and display data efficiently without being affected by the load on other consumers.
 
-1. **Dedicate a Swarm Node solely to the Web UI**: Configure your Karafka swarm to reserve a specific node exclusively for Web UI processing, completely isolating it from your application's consumer workloads.
+1. **Dedicate a Swarm Node solely to the Web UI**: Configure your Karafka swarm to reserve a specific node exclusively for Web UI processing, completely isolating it from your application's consumer workloads. This setup requires Karafka Pro.
 
 1. **Use Embedded Mode for the Web UI**: Run the Karafka Web UI consumer in [Embedded Mode](Infrastructure-Embedding) within a Puma process. This approach is convenient for sharing resources between the Web UI consumer and web server, but should only be used when the Puma process is **dedicated exclusively** to the Web UI and not part of a larger, world-facing application.
 
 ### Dedicated Web UI Swarm Node
 
-When operating Karafka in a swarm configuration with multiple nodes, you can dedicate a specific node exclusively to the Web UI consumer group. This approach provides several benefits:
+When operating Karafka in a swarm configuration with multiple nodes, you can dedicate a specific node exclusively to the Web UI consumer group. This setup requires Karafka Pro: the steps below use `swarm(nodes: ...)` and the topic's `.swarm.nodes`, which only Pro routing defines. See [Node Assignments](Pro-Enhanced-Swarm-Multi-Process#node-assignments). This approach provides several benefits:
 
 1. Improved resource isolation between your application consumers and the Web UI
 1. Better performance for both your main application and the Web UI interface
