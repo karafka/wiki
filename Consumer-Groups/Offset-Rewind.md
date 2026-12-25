@@ -86,9 +86,9 @@ If your cluster is on Kafka 0.8.x or 0.9.x and you see this pattern, upgrading t
 
 **JIRA:** [KAFKA-9543](https://issues.apache.org/jira/browse/KAFKA-9543) - Fixed in Kafka **2.5.1**
 
-A regression introduced in Kafka 2.4.0. After a segment roll, consumers receive `offset_out_of_range` errors that correlate exactly with the roll event timing rather than with falling behind retention. The root cause is the leader's cached high watermark: after a roll, it can point to the old segment. A fetch from the high watermark can return records past the log end offset, because the broker has appended them but not yet updated the log end offset. The consumer's next fetch is then above the log end offset, so the broker responds with `offset_out_of_range`. Kafka before 2.4 is not affected: it looks up the high watermark position on every fetch. The fix is [KAFKA-9838](https://issues.apache.org/jira/browse/KAFKA-9838).
+A regression introduced in Kafka 2.4.0. Consumers receive `offset_out_of_range` errors intermittently. When an error occurs, it coincides with a log segment roll, not with falling behind retention. The root cause is the leader's cached high watermark: after a roll, it can point to the old segment. A fetch from the high watermark can return records past the log end offset, because the broker has appended them but not yet updated the log end offset. The consumer's next fetch is then above the log end offset, so the broker responds with `offset_out_of_range`. Kafka before 2.4 is not affected: it looks up the high watermark position on every fetch. The fix is [KAFKA-9838](https://issues.apache.org/jira/browse/KAFKA-9838).
 
-The distinguishing symptom from KAFKA-2236 is that this regression is precisely correlated with new segment roll events rather than occurring intermittently under high roll rates.
+Timing does not separate this regression from KAFKA-2236: both correlate with segment rolls. The broker version and the broker log do: KAFKA-2236 leaves an `ArrayIndexOutOfBoundsException` in the broker log, KAFKA-9543 leaves no broker-side error.
 
 If you are running Kafka 2.4.0, 2.4.1, or 2.5.0, upgrading to 2.5.1 or later resolves it.
 
