@@ -160,7 +160,7 @@ In Kafka, there is no explicit need to mark messages as "consumed" in bulk becau
 
 The moment you consume a message from a specific topic partition at a particular offset, Kafka considers all previous messages up to that offset as consumed.
 
-Kafka maintains a commit log that records the offset of each message within a topic partition. A committed offset is the offset of the next message to consume. On a restart or a failure, consumption resumes from the last committed offset, so it continues with the message after the last committed one. Messages consumed after that commit are read again.
+Kafka maintains a commit log that records the offset of each message within a topic partition. A committed offset is the offset of the next message to consume. On a restart or a failure, consumption resumes from the last committed offset, so it continues with the message at that offset. Messages consumed after that commit are read again.
 
 When you mark a message as consumed with a higher offset, it implies that all previous messages with lower offsets have been successfully processed and considered consumed. Kafka's offset mechanism ensures that the consumer's offset is moved accordingly, indicating that those messages have been processed.
 
