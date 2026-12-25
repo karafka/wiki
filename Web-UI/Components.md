@@ -8,7 +8,7 @@ Karafka Web UI visually represents the metrics related to the operation status o
 
 - **Processing**: Once the tracking data is produced, it is not displayed directly on the Web UI. Instead, a specialized consumer dedicated to Karafka Web UI aggregates this raw data. The purpose is to transform this raw data into information that is easier to represent and interpret. For this purpose, Karafka employs a separate consumer group, which gets activated when the Web UI is in use. This stage of converting raw data into structured models for presentation is termed `processing`.
 
-- **Presenting**: After processing the data, the final step is to display it via the Web UI. This involves presenting the structured and aggregated data visually appealing and comprehensibly, ensuring you can easily gauge the status and health of your Karafka processes.
+- **Presenting**: The Web UI displays the processed data, which shows the status and health of your Karafka processes.
 
 ## Active Consumption vs. Storage Topics
 

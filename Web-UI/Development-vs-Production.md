@@ -4,7 +4,7 @@ Karafka Web UI can operate in production mode. However, understand how it works 
 
 ## Dedicated Web UI Processes
 
-To materialize and prepare data for the Karafka Web UI, Karafka adds an additional consumer group to your routes responsible for consuming internal Karafka Web UI topics. In a development environment, this setup works fine because you typically run a small number of `karafka server` instances, and resource contention is minimal.
+To materialize and prepare data for the Karafka Web UI, Karafka adds an additional consumer group to your routes. It consumes only the reports topic (`karafka_consumers_reports` by default). In a development environment, this setup works fine because you typically run a small number of `karafka server` instances, and resource contention is minimal.
 
 However, in a production environment, things can get more complex. The Web UI consumer that processes and materializes data does not have any priority over other consumers running within the same Karafka process. This means that unless the Web UI has dedicated resources, the consumption, and materialization of data for the UI could be delayed if other consumers are processing large volumes of messages or if there are significant lags on other topics. Essentially, the Web UI will compete for resources (CPU, memory, I/O) with other consumers in the same process, which can lead to slow or laggy UI performance, especially in cases where other consumer topics have higher processing loads.
 
@@ -14,7 +14,7 @@ In larger or more complex production environments, especially when dealing with 
 
 To achieve this, you can either:
 
-1. **Use `config.processing.active`**: In the Karafka configuration, you can set `config.processing.active` to `false` for all processes that should exclude the Web UI consumer group. This will ensure that only dedicated processes handle Web UI topics while the rest focus on your application's primary consumers.
+1. **Use `config.processing.active`**: In the Karafka configuration, you can set `config.processing.active` to `false` for all processes that should exclude the Web UI consumer group. This will ensure that only dedicated processes handle the Web UI consumer group while the rest focus on your application's primary consumers.
 
 1. **Use the `--include` and `--exclude` flags**: Alternatively, you can explicitly control which consumer groups run on each Karafka server instance using the `--include-consumer-groups` and `--exclude-consumer-groups` flags. This method provides more flexibility for explicitly including or excluding the Web UI consumer group in certain processes without modifying the global configuration.
 
@@ -28,7 +28,7 @@ To achieve this, you can either:
 
     For a production environment, the ideal setup would involve:
 
-    - Running one or more Karafka server instances dedicated **solely** to the Web UI consumer group. These processes should only handle the Web UI topics and not process any other consumer groups.
+    - Running one or more Karafka server instances dedicated **solely** to the Web UI consumer group.
 
     - For the remaining Karafka server instances that handle your application's consumers, either:
         - Set `config.processing.active` to `false` to exclude the Web UI consumer group, or
@@ -75,7 +75,7 @@ To configure a dedicated node for the Web UI, follow these steps:
     Karafka::Web.enable!
     ```
 
-1. After enabling the Web UI, assign the dedicated node to the Web UI consumer group's topics. Since the Web UI routes are injected after your application routes, you need to locate and modify them:
+1. After enabling the Web UI, assign the dedicated node to the `karafka_consumers_reports` topic. Since the Web UI routes are injected after your application routes, you need to locate and modify that topic:
 
     ```ruby
     Karafka::App
@@ -87,7 +87,7 @@ To configure a dedicated node for the Web UI, follow these steps:
       .nodes = [3]
     ```
 
-This configuration ensures that node `3` (the fourth node, as indexing starts at `0`) is exclusively dedicated to processing the Web UI consumer topics, while nodes `0`, `1`, and `2` handle your application's regular workload.
+This configuration ensures that node `3` (the fourth node, as indexing starts at `0`) is exclusively dedicated to the Web UI consumer group, while nodes `0`, `1`, and `2` handle your application's regular workload.
 
 The key benefit of this setup is that the Web UI's performance remains consistent regardless of the load on your main application consumers. By isolating the Web UI to a dedicated node, you prevent resource contention that could otherwise impact the UI's responsiveness during high-traffic periods.
 
