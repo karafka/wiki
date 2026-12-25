@@ -122,7 +122,7 @@ Beneath the summary table, the partition details table provides more granular in
 
 1. **Partition**: This column lists only the partitions from which the search read at least one message. This helps you see which parts of your data the search covered.
 
-1. **Messages Checked**: This number indicates how many messages were scanned for each partition. This detail helps you understand how the search workload was distributed across the partitions. If some partitions have significantly fewer messages checked, it might be due to the specified search limits or partition-specific data distribution.
+1. **Messages Checked**: This number indicates how many messages were scanned for each partition. This detail helps you understand how the search workload was distributed across the partitions. If some partitions have significantly fewer messages checked, it might be due to the search timeout or partition-specific data distribution.
 
 1. **Offsets**: This column shows the range of message offsets checked in each partition, from the first to the last message. The offsets provide a sense of where in the data stream the search operation focused its efforts.
 
