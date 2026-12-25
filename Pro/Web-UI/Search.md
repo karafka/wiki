@@ -126,7 +126,7 @@ Beneath the summary table, the partition details table provides more granular in
 
 1. **Offsets**: This column shows the range of message offsets checked in each partition, from the first to the last message. The offsets provide a sense of where in the data stream the search operation focused its efforts.
 
-1. **Lookup Range**: The time range for the messages checked in each partition is displayed here. This indicates the temporal scope of the search, showing how far back the search looked in terms of message timestamps. This is useful for understanding whether the search covered recent data, historical data, or a mix of both.
+1. **Lookup Range**: This column shows the time between the timestamps of the first and the last checked message in each partition. The value is a single duration, for example "2.5 hours". It has no dates, so it does not tell you how old the checked messages are.
 
 1. **Matches**: This column displays the number of matches found in each partition. Seeing the distribution of matches across partitions can help you identify which partitions contain the most relevant data according to the search criteria.
 
@@ -137,8 +137,6 @@ You can use the Search Metadata Details for:
 1. **Debugging and Optimization**: Detailed partition statistics can help identify any partitions requiring further investigation or optimization.
 
 1. **Relevance Assessment**: By examining the number of matches, you can quickly assess the relevance of your search criteria and refine them if necessary.
-
-1. **Temporal Analysis**: The lookup range provides insights into the temporal scope of the search, which helps analyze data trends over time.
 
 ## Custom Matchers
 
