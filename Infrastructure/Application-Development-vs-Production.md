@@ -173,7 +173,7 @@ Whether changing the `partition.assignment.strategy` (classic protocol) or migra
 
 When you switch between classic protocol assignment strategies, be aware that:
 
-1. **Deployment Concerns**: Direct strategy shifts using rolling upgrades can result in conflicts. Running consumers with no assignment strategy in common within the same group will trigger an "Inconsistent group protocol" error
+1. **Deployment Concerns**: Direct strategy shifts using rolling upgrades can result in conflicts. Running consumers with no assignment strategy in common within the same group trigger an `Inconsistent group protocol` error.
 
 1. **Performance Variations**: Different strategies can lead to diverse load distributions, influencing the processing efficiency of individual consumers.
 

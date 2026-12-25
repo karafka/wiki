@@ -322,7 +322,7 @@ In Kafka, a consumer group consists of one or more consumers that jointly consum
 
 An `Inconsistent group protocol` error typically arises in the following scenarios:
 
-- **Different protocol types or no common assignment strategy**: This error appears when group members use different protocol types, or when no partition assignment strategy is common to all of them, such as some consumers on `range` and others on `cooperative-sticky`.
+- **Different protocol types or no common assignment strategy**: This error appears when group members use different protocol types. It also appears when no partition assignment strategy is common to all of them, such as some consumers on `range` and others on `cooperative-sticky`.
 
 - **Misconfiguration during consumer setup**: If you have recently made changes to your consumer setup, you might have inadvertently introduced a configuration that causes this error. Review your configuration changes to ensure consistency.
 
@@ -379,7 +379,7 @@ online migration between assignors with different protocol types
 is not supported (Rdkafka::Config::ClientCreationError)
 ```
 
-It means your `partition.assignment.strategy` list mixes a cooperative assignor (`cooperative-sticky`) with an eager one (`range` or `roundrobin`). librdkafka checks the list when it creates the client, before the client joins a group, and rejects a list that mixes the two.
+It means your `partition.assignment.strategy` list mixes a cooperative assignor (`cooperative-sticky`) with an eager one (`range` or `roundrobin`). librdkafka checks the list when it creates the client, before the client joins a group.
 
 librdkafka does not support an online migration between cooperative and eager assignors. To move a consumer group from an eager strategy to `cooperative-sticky`, or back, stop all consumers in the group, change `partition.assignment.strategy` for all of them, then restart.
 
