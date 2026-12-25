@@ -160,19 +160,19 @@ In Kafka, there is no explicit need to mark messages as "consumed" in bulk becau
 
 The moment you consume a message from a specific topic partition at a particular offset, Kafka considers all previous messages up to that offset as consumed.
 
-Kafka maintains a commit log that records the offset of each message within a topic partition. When a consumer reads messages from a partition, it keeps track of the offset of the last consumed message. This offset is then used to resume consumption from the same point if the consumer restarts or fails.
+Kafka maintains a commit log that records the offset of each message within a topic partition. A committed offset is the offset of the next message to consume. On a restart or a failure, consumption resumes from the last committed offset, so it continues with the message at that offset. Messages consumed after that commit are read again.
 
 When you mark a message as consumed with a higher offset, it implies that all previous messages with lower offsets have been successfully processed and considered consumed. Kafka's offset mechanism ensures that the consumer's offset is moved accordingly, indicating that those messages have been processed.
 
-While Kafka's offset mechanism automatically tracks the progress of message consumption and allows you to resume from the last consumed offset, there can be scenarios where explicitly marking each message as consumed becomes beneficial. This is particularly relevant when messages are processed sequentially, with a significant time gap between consuming each message.
+While Kafka's offset mechanism automatically tracks the progress of message consumption and allows you to resume from the last committed offset, there can be scenarios where explicitly marking each message as consumed becomes beneficial. This is particularly relevant when messages are processed sequentially, with a significant time gap between consuming each message.
 
-In such cases, marking each message as consumed provides finer-grained control over the consuming progress. By explicitly acknowledging the consumption of each message, you ensure that even if a crash or failure occurs during processing, the consumer can resume from the last successfully processed message.
+In such cases, marking each message as consumed provides finer-grained control over the consuming progress. By explicitly acknowledging the consumption of each message, you keep the stored offset close to your progress, so if a crash or failure occurs during processing, the consumer repeats only the messages you processed after the last commit.
 
 Here is an explanation of the benefits of marking each message as consumed:
 
 - Granular Progress Tracking: Marking each message as consumed allows you to have a more detailed view of the processing progress. You can precisely identify the last processed message and easily determine the remaining messages that need to be processed.
 
-- Enhanced Fault Tolerance: In the event of a crash or failure, explicitly marking each message as consumed ensures that the consumer can restart from the last processed message rather than starting from the beginning or relying solely on the offset mechanism. This reduces duplicated processing and improves fault tolerance.
+- Enhanced Fault Tolerance: In the event of a crash or failure, explicitly marking each message as consumed lets the consumer restart close to where it failed, because it repeats only the messages you processed after the last commit. This reduces duplicated processing and improves fault tolerance.
 
 - Handling Long-running Processing: If the processing time for each message is significant, explicitly marking them as consumed provides better visibility into the progress. It allows you to identify any potential bottlenecks or delays in processing and take appropriate actions if needed.
 
@@ -200,7 +200,7 @@ No, using the `#seek` method in a Karafka consumer does not reset the committed 
 
 In Karafka, the `#seek` method is used to manually set the position of the next record that should be fetched, i.e., it changes the current position of the consumer. However, it does not affect the committed offset stored in Kafka.
 
-The committed offset is the position of the last record that Kafka will not read again in the event of recovery or failover.
+The committed offset is the offset of the next message to consume, so after recovery or failover, the consumer group resumes from it and does not read the messages before it again.
 
 So, you can think of the position set by `#seek` as a volatile, in-memory value, while the committed offset is a more durable, stored value.
 
