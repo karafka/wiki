@@ -53,7 +53,7 @@ It may mean one of four things:
 1. Low probability: Slow network connection.
 1. Low probability: SSL configuration issue. In this case, no messages would reach the broker.
 
-WaterDrop passes messages to `librdkafka`, which constructs message sets out of them. By default, it waits at most five milliseconds for more messages. It builds the message set earlier once the batch reaches `batch.size` or `batch.num.messages`. If you are producing messages fast, it may become inefficient for Kafka because it has to deal with separate incoming message sets and needs to keep up. Consider increasing the `queue.buffering.max.ms`, so the batches are constructed less often and are bigger.
+WaterDrop passes messages to `librdkafka`, which constructs message sets out of them. By default, it waits at most five milliseconds for more messages. It builds the message set earlier once the batch reaches `batch.size` or `batch.num.messages`. If you produce messages fast, Kafka receives many separate message sets. Keeping up with each of them can become inefficient. Consider increasing the `queue.buffering.max.ms`, so the batches are constructed less often and are bigger.
 
 Additionally, you may also:
 
