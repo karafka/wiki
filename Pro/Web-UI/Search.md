@@ -1,4 +1,4 @@
-The Search feature is a tool that enables users to search and filter messages efficiently. This feature allows users to search within one or multiple partitions, start from a specific time or offset, apply custom matchers to payloads, keys, or headers, and use custom deserializers for data.
+The Search feature is a tool that enables you to search and filter messages efficiently. This feature allows you to search within one or multiple partitions, start from a specific time or offset, apply custom matchers to payloads, keys, or headers, and use custom deserializers for data.
 
 ## Usage
 
@@ -90,13 +90,13 @@ Below, you can find a detailed list of search capabilities' limitations from an 
 
 1. **Limit on Number of Messages**: The search can only handle a certain number of messages (limits). This constraint ensures performance but may not be enough for huge data sets.
 
-1. **Case Sensitivity**: The default search matchers (`RawPayloadIncludes`, `RawKeyIncludes`, `RawHeaderIncludes`) are case-sensitive, which might not meet the needs of users who require case-insensitive searches.
+1. **Case Sensitivity**: The default search matchers (`RawPayloadIncludes`, `RawKeyIncludes`, `RawHeaderIncludes`) are case-sensitive, which might not meet your needs if you require case-insensitive searches.
 
 1. **Partition Scanning**: The search distributes the scanning limit evenly across partitions. If you specify a limit of 100,000 messages for a topic with five partitions, each partition will scan up to 20,000 messages. If messages are unevenly distributed, this might result in some partitions not being fully searched.
 
 1. **Real-Time Message Influx Handling**: When searching from the latest messages, if new messages continue to come in, the search stops at the time it started to avoid endless searching. This can prevent capturing the most recent messages.
 
-1. **Matcher Limitations**: Matchers must be predefined and active. Users cannot create ad-hoc matchers during the search operation.
+1. **Matcher Limitations**: Matchers must be predefined and active. You cannot create ad-hoc matchers during the search operation.
 
 1. **Complex Data Types and Encodings**: The search matchers ignore encoding issues. This could be problematic when dealing with complex data types or non-standard encodings.
 
@@ -120,19 +120,19 @@ The summary table at the top of the Search Metadata Details section highlights t
 
 Beneath the summary table, the partition details table provides more granular insights into how the search performed across different partitions:
 
-1. **Partition**: Each partition involved in the search is listed here. This helps users see which parts of their data were included in the search operation.
+1. **Partition**: This column lists only the partitions from which the search read at least one message. This helps you see which parts of your data the search covered.
 
-1. **Messages Checked**: This number indicates how many messages were scanned for each partition. This detail helps users understand how the search workload was distributed across the partitions. If some partitions have significantly fewer messages checked, it might be due to the specified search limits or partition-specific data distribution.
+1. **Messages Checked**: This number indicates how many messages were scanned for each partition. This detail helps you understand how the search workload was distributed across the partitions. If some partitions have significantly fewer messages checked, it might be due to the search timeout or partition-specific data distribution.
 
 1. **Offsets**: This column shows the range of message offsets checked in each partition, from the first to the last message. The offsets provide a sense of where in the data stream the search operation focused its efforts.
 
 1. **Lookup Range**: The time range for the messages checked in each partition is displayed here. This indicates the temporal scope of the search, showing how far back the search looked in terms of message timestamps. This is useful for understanding whether the search covered recent data, historical data, or a mix of both.
 
-1. **Matches**: This column displays the number of matches found in each partition. Seeing the distribution of matches across partitions can help users identify which partitions contain the most relevant data according to the search criteria.
+1. **Matches**: This column displays the number of matches found in each partition. Seeing the distribution of matches across partitions can help you identify which partitions contain the most relevant data according to the search criteria.
 
 You can use the Search Metadata Details for:
 
-1. **Performance Monitoring**: By reviewing the search time and the number of messages checked, users can gauge the performance of their search queries and make adjustments to improve efficiency.
+1. **Performance Monitoring**: By reviewing the search time and the number of messages checked, you can gauge the performance of your search queries and make adjustments to improve efficiency.
 
 1. **Debugging and Optimization**: Detailed partition statistics can help identify any partitions requiring further investigation or optimization.
 
