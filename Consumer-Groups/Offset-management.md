@@ -50,7 +50,7 @@ def consume
 end
 ```
 
-Both `#mark_as_consumed` and `#mark_as_consumed!` return a boolean value indicating whether your consumer instance still owns the given topic partition. If there was a rebalance and the partition is no longer owned by a consumer, the value returned will be `false`. Under KIP-848, `#mark_as_consumed` keeps returning `true` while your consumer cannot reach the brokers - see [Session Timeout and Message Fetching](Kafka-New-Rebalance-Protocol#session-timeout-and-message-fetching). You can use this result to stop processing early:
+Both `#mark_as_consumed` and `#mark_as_consumed!` return a boolean value indicating whether your consumer instance still owns the given topic partition. If there was a rebalance and the partition is no longer owned by a consumer, the value returned will be `false`. Under KIP-848, `#mark_as_consumed` can keep returning `true` while your consumer cannot reach the brokers - see [Session Timeout and Message Fetching](Kafka-New-Rebalance-Protocol#session-timeout-and-message-fetching). You can use this result to stop processing early:
 
 ```ruby
 def consume
