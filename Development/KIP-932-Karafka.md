@@ -90,7 +90,7 @@ Each share consumer instance owns its thread for the lifetime of the subscriptio
 
 The share consumer handle is **not thread-safe by design** (matching KIP-932): use one share consumer per thread. librdkafka gates the handle on the calling thread for the duration of a call such as `#poll` or `#subscription` and rejects a call from another thread with an `RdkafkaError` with code `conflict`. The acknowledge calls are gated the same way. `#events_poll` and `#events_poll_nb` are never rejected. `#close` may be called from any thread and waits for in-flight calls to finish before tearing down. Acks also batch internally within librdkafka.
 
-So a worker can ack on the handle only when it is the consumer thread itself (`workers_per_consumer: 1`). A worker pool, or the delay manager thread that issues RENEW and RELEASE, must not call the handle concurrently with another call on it; librdkafka allows one handle per thread or serialized access to a handle. The serialization mechanism is an open question.
+Only at `workers_per_consumer: 1` can a worker ack without coordinating with other threads. Workers on other threads - a worker pool, or the delay manager thread that issues RENEW and RELEASE - can ack only if their calls are serialized with every other call on the handle; librdkafka allows one handle per thread or serialized access to a handle. The serialization mechanism is an open question.
 
 ### Subscription Groups Stay Mode-Homogeneous
 
@@ -198,7 +198,7 @@ A priority queue for delayed RELEASEs. Workers hand records with a deadline to a
 - Drains via immediate RELEASE on shutdown (no persistence across restarts)
 - Exceeding broker's lock-duration ceiling raises a clear error at config time
 
-The delay manager's RENEW and RELEASE calls must not run concurrently with the consumer thread's calls on the handle.
+The delay manager's RENEW and RELEASE calls must not run concurrently with any other call on the handle.
 
 ### Lock Renewal for Long-Running Jobs
 
@@ -658,7 +658,7 @@ Thanks to the tight-loop model:
 - Proactive RELEASE logic for about-to-expire buffered records
 - Subscription-level backpressure manager (worker pool size is the backpressure)
 - Separate AckDispatcher (librdkafka batches internally)
-- Single-writer ack funnel (not needed at `workers_per_consumer: 1`, where the consumer thread acks itself)
+- Single-writer ack funnel (not needed when the consumer thread is the only thread that acks; with a worker pool or the delay manager it is an open question)
 
 ## User-Facing API
 
@@ -932,7 +932,7 @@ Questions deferred for resolution during implementation:
 9. **`workers_per_consumer` default** - 1 (pure tight loop) is probably right, but worth validating during performance testing.
 10. **Auto-renew for LRJ** - opt-in or on-by-default. Probably on-by-default with opt-out for advanced users who want full control.
 11. **Poll interval units** - milliseconds vs. duration object vs. symbol (`:eager`, `:normal`, `:low`) vs. all three. DSL ergonomics question.
-12. **Worker-pool and delay-manager acks** - how to keep a worker pool's and the delay manager thread's calls off the handle while the consumer thread is in a gated call (one handle per thread, or serialize access). Mechanism not chosen.
+12. **Worker-pool and delay-manager acks** - how to keep a worker pool's and the delay manager thread's calls off the handle while any other call is in progress (one handle per thread, or serialize access). Mechanism not chosen.
 
 ## Design Ethos
 
