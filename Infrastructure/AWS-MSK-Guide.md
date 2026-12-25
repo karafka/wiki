@@ -227,10 +227,6 @@ With correct ordering (`message.timeout.ms` > `socket.timeout.ms`): `socket.time
 
 With inverted ordering (`message.timeout.ms` < `socket.timeout.ms`): the message budget is the smaller value and becomes the ProduceRequest timeout. The request consumes the entire delivery budget in one shot, leaving zero headroom for a retry. The message fails with `msg_timed_out` at budget expiry. On a stale socket, drops are not just likely - they are structural.
 
-!!! warning "WaterDrop < 2.9.0 Default Inversion"
-
-    Before WaterDrop 2.9.0, `message.timeout.ms` defaulted to 50,000ms while librdkafka's `socket.timeout.ms` defaults to 60,000ms. This is the inverted case: 50s < 60s means every ProduceRequest on a stale socket exhausts the message budget with no retry possible. Upgrade to WaterDrop >= 2.9.0 where the defaults (150,000ms and 60,000ms respectively) satisfy the ordering, or set `message.timeout.ms` explicitly above `socket.timeout.ms` on older versions.
-
 **Mitigations**
 
 Enable `socket.keepalive.enable: true` so the OS sends TCP keepalive probes on idle connections. This detects silent half-open sockets faster than waiting for a ProduceRequest to exhaust a message budget. On its own, though, this flag is rarely enough: it only sets `SO_KEEPALIVE` on the socket, and the OS keepalive timers default to very long values (Linux `net.ipv4.tcp_keepalive_time` defaults to 7,200 seconds / 2 hours), so the first probe fires long after the broker, NLB, or EC2 ENI has already dropped the connection. To detect a silent drop before any intermediary's idle timeout, tune the host-level keepalive timers below the shortest idle timeout in the path. AWS recommends starting probes at 240 seconds when the applicable idle timeout is 350 seconds:

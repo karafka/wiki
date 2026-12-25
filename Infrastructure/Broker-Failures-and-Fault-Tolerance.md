@@ -72,8 +72,8 @@ When multiple brokers fail in quick succession:
 **Mitigation Strategies**:
 
 - librdkafka uses jittered backoff to avoid thundering herd during recovery
-- Implements broker connection pooling to maintain connections to healthy brokers
-- Uses persistent connections to reduce reconnection overhead
+- librdkafka connects only to brokers it needs to communicate with, and only when necessary
+- It maintains persistent connections to these brokers, reconnecting as necessary
 
 ## Kafka Cluster Maintenance and Rolling Updates
 
