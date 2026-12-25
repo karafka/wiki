@@ -75,7 +75,7 @@ vs.
 
 #### `batch.size`
 
-The `batch.size` parameter determines the maximum size of a batch of messages (in bytes) destined for the same partition. Data is sent when the `batch.size` limit is reached, when the batch reaches `batch.num.messages` messages (10,000 by default), or when `queue.buffering.max.ms` expires, whichever happens first.
+The `batch.size` parameter determines the maximum size of a batch of messages (in bytes) destined for the same partition. The lower of `batch.size` and `message.max.bytes` caps the batch. Both default to 1,000,000 bytes, so raising `batch.size` above `message.max.bytes` does not give larger batches unless you raise `message.max.bytes` too. Data is sent when the `batch.size` limit is reached, when the batch reaches `batch.num.messages` messages (10,000 by default), or when `queue.buffering.max.ms` expires, whichever happens first.
 
 Larger batch sizes can improve throughput by reducing network request frequency. Smaller batch sizes may increase overhead due to more frequent network calls.
 
@@ -103,11 +103,13 @@ The `request.required.acks` parameter determines the number of acknowledgments t
 
 Choosing the right acks setting depends on your application's requirements:
 
-- **Low Latency Needs**: Set `request.required.acks` to `0` for the fastest produce calls at the expense of reliability.
+- **Low Latency Needs**: Set `request.required.acks` to `0` for the fastest synchronous produce calls at the expense of reliability.
 
 - **Balanced Approach**: Set `request.required.acks` to `1` to compromise performance and reliability, suitable for most applications.
 
 - **High Durability Needs**: Set `request.required.acks` to `-1` or `all` for critical applications where data loss is unacceptable despite the higher latency and reduced throughput.
+
+An idempotent or transactional producer requires `request.required.acks` to be `-1` or `all`: with `0` or `1` it fails to start.
 
 !!! tip "Fine-Tuning `acks` with WaterDrop Variants"
 
