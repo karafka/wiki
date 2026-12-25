@@ -45,19 +45,13 @@ Traditional consumer rebalancing requires **all** consumers to stop processing d
 
     At the time of writing, KIP-848 is not supported by Redpanda or other alternative Kafka protocol implementations. This feature requires Apache Kafka 4.0+ brokers. Check with your broker vendor for KIP-848 support status if not using Apache Kafka.
 
-### Karafka Requirements
-
-- karafka-rdkafka with librdkafka 2.12.0+
-- Karafka 2.4+
-- Ruby 3.3+ recommended
-
 !!! note "No Code Changes Required"
 
     **No application code changes required.** You only need to update configuration.
 
 ### Supported Features
 
-KIP-848 in librdkafka 2.12.0+ supports all major consumer features:
+KIP-848 in Karafka supports all major consumer features:
 
 - **Topic subscriptions**: Both explicit topic lists and regular expression (regex) patterns
 - **Static group membership**: Using `group.instance.id` for stable member identities
@@ -314,7 +308,7 @@ KIP-848 delivers significant improvements in rebalance performance and stability
 
 - **Migration Complexity:** Low - configuration changes only, rolling restart supported, rollback possible.
 
-- **Risk Level:** Low with production Kafka 4.0 and librdkafka 2.12.0 releases. Known issues are well-documented with workarounds.
+- **Risk Level:** Low with production Kafka 4.0 releases that include the fixes for the known rebalance bugs. Known issues are well-documented.
 
 - **Recommendation:** For new deployments on Kafka 4.0+, enable KIP-848 from the start. For existing deployments, test thoroughly in staging before migrating to production.
 
