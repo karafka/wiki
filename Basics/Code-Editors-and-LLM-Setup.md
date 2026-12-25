@@ -4,7 +4,7 @@ Karafka provides LLM-optimized documentation following the [llms.txt standard](h
 
 ## Setup Methods
 
-### Method 1: Providing direct Karafka URL Access (ChatGPT, Perplexity, Copilot)
+### Method 1: Providing Direct Karafka URL Access (ChatGPT, Perplexity, Copilot)
 
 For LLMs with web browsing capabilities, insert the following prompt containing the Karafka documentation URL:
 
@@ -19,13 +19,13 @@ What's the best way to get started with Karafka?
 Please read https://karafka.io/llms.txt and then help me implement a Karafka consumer with error handling and retries.
 ```
 
-### Method 2: Uploading Karafka documentation content
+### Method 2: Uploading Karafka Documentation Content
 
 For LLMs without web browsing:
 
 1. Get the documentation from [karafka.io/llms.txt](https://karafka.io/llms.txt)
 2. Copy the complete llms.txt content.
-3. Paste the the llms.txt content into the chat window.
+3. Paste the llms.txt content into the chat window.
 4. Request specific implementation help
 
 ### Method 3: Integrating IDE
@@ -46,7 +46,7 @@ The following process describes alternative approaches depending on your IDE's c
 
     Most IDEs store AI configuration in Settings/Preferences under "AI Assistant" or "Documentation," in workspace config files like `.vscode/settings.json`, or through individual extension preferences.
 
-## Advantages of LLM-optimized documentation
+## Advantages of LLM-Optimized Documentation
 
 **When you work with traditional documentation search, you:**
 
@@ -63,9 +63,9 @@ The following process describes alternative approaches depending on your IDE's c
 ✅ Get code examples tailored to your use case.
 ✅ Understand the "why" behind configuration choices.
 
-## Best Practices for AI Assitance
+## Best Practices for AI Assistance
 
-### Prompts for basic AI Assistance
+### Prompts for Basic AI Assistance
 
 This section teaches you how to ask effective questions when working with AI assistants on basic Karafka-related problems. There are several rules to follow to optimize the replies.
 
