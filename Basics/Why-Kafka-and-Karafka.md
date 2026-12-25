@@ -125,9 +125,9 @@ Crucially, different consumer groups are completely independent. Your analytics 
 
 ### Key Kafka Capabilities / Ordering
 
-Within a partition, Kafka guarantees that messages arrive in exactly the order they were produced. Messages with the same key are always routed to the same partition. This gives you per-entity ordering without giving up parallelism.
+With `enable.idempotence` set to `true`, Kafka guarantees that messages within a partition arrive in exactly the order they were produced. Messages with the same key are always routed to the same partition. This gives you per-entity ordering without giving up parallelism.
 
-To ensure all messages for a given user, order, or account are processed in sequence, use that entity's ID as the message key. Kafka handles the rest.
+To ensure all messages for a given user, order, or account are processed in sequence, use that entity's ID as the message key. With `enable.idempotence` set to `true`, Kafka handles the rest.
 
 This is a meaningful advantage over typical queueing systems, which offer no ordering guarantee, and over SQS Standard, which explicitly does not guarantee ordering.
 
@@ -300,7 +300,8 @@ With Kafka, using the user ID as the message key guarantees every update for use
 
 ```ruby
 # The key: parameter ensures all updates for the same user
-# land on the same partition and are processed in order
+# land on the same partition and, with enable.idempotence set to true,
+# are processed in order
 Karafka.producer.produce_async(
   topic: 'user_profile_updates',
   payload: { user_id: user.id, email: 'final@example.com' }.to_json,
