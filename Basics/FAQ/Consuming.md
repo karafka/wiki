@@ -240,7 +240,7 @@ So the difference between the two libraries is mainly due to their different des
 
 With the classic protocol, the default assignment strategy is `range`, which means that it attempts to assign partitions contiguously. For instance, if you have ten partitions and two consumers, then the first consumer might be assigned partitions 0-4, and the second consumer would be given partitions 5-9. The `partition.assignment.strategy` setting is not supported with `group.protocol` set to `consumer` and causes an error; use `group.remote.assignor` instead.
 
-The `range` strategy has some advantages over the `round-robin` strategy, where partitions are distributed evenly but not contiguously among consumers.
+The `range` strategy has some advantages over the `roundrobin` strategy, where partitions are distributed evenly but not contiguously among consumers.
 
 Since data is often related within the same partition, `range` can keep related data processing within the same consumer, which could lead to benefits like better caching or business logic efficiencies. This can be useful, for example, to join records from two topics with the same number of partitions and the same key-partitioning logic.
 
@@ -384,11 +384,13 @@ If your data retention policy has compacted the data, then the data from the dow
 
 ## Is it possible to fetch messages per topic based on a specific time period in Karafka?
 
-Yes, you can use the [Iterator API](Pro-Iterator-API) or the [Enhanced Web UI](Web-UI-Features#explorer) to perform time-based offset lookups.
+Yes. You can use `Karafka::Admin.read_topic` with a `Time` start offset to read messages from a given time in one topic partition. The Pro [Iterator API](Pro-Iterator-API) and the Pro Web UI [Explorer](Web-UI-Features#explorer) also perform time-based offset lookups.
 
 ## Does the open-source (OSS) version of Karafka offer time-based offset lookup features?
 
-Only partially. Karafka OSS allows you to use the consumer `#seek` method to navigate to a specific time in the subscribed topic partition. Still, you cannot do it outside the consumer subscription flow.
+Yes. You can use the consumer `#seek` method to navigate to a specific time in the subscribed topic partition. Outside the consumer flow, `Karafka::Admin.read_topic` accepts a `Time` start offset and reads messages from that point in one partition. `Karafka::Admin.read_partition_offsets` finds the first offset at or after a timestamp, and `Karafka::Admin.seek_consumer_group` accepts a `Time` to move a consumer group to a time-based location. See the [Admin API](Infrastructure-Admin-API) for examples.
+
+Time-based iteration over whole topics or selected partitions with the [Iterator API](Pro-Iterator-API), and time-based navigation in the Web UI [Explorer](Web-UI-Features#explorer), require Karafka Pro.
 
 ## Why did our Kafka consumer start from the beginning after a 2-week downtime, but resumed correctly after a brief stop and restart?
 
