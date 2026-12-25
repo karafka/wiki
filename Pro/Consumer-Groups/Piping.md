@@ -113,7 +113,7 @@ Transactional piping ensures that message forwarding completes successfully or n
 
 ## Conclusion
 
-Karafka Pro's message piping feature significantly enhances the flexibility and efficiency of Kafka-based systems. Transferring data smoothly between components without tight coupling lets you build scalable, maintainable, and robust distributed systems. This feature is part of Karafka Pro and requires a commercial license.
+Karafka Pro's message piping feature significantly enhances the flexibility and efficiency of Kafka-based systems. Transferring data smoothly between components without tight coupling lets you build scalable and maintainable distributed systems. This feature is part of Karafka Pro and requires a commercial license.
 
 ## See Also
 

@@ -225,7 +225,7 @@ class XmlDeserializer
 end
 ```
 
-By properly managing tombstone messages in your Kafka consumers, you can ensure that your application remains stable and consistent, even when dealing with evolving data states made possible by Kafka's log compaction feature.
+By properly managing tombstone messages in your Kafka consumers, you can ensure that your application remains stable and consistent. This remains true even with the evolving data states that Kafka's log compaction makes possible.
 
 ## Dynamic Deserialization Based on Topic or Message Metadata
 

@@ -346,7 +346,7 @@ In Karafka, during recovery scenarios, there is a specific exception to the usua
 
 1. **Recovery Process**: When Karafka encounters a critical error, it may need to reset the given subscription group connection to Kafka. This is part of its recovery mechanism.
 
-1. **Clearing Jobs with `#clear` Method**: Karafka invokes the `#clear` scheduler method to help with this recovery, providing the ID of the subscription group being reset.
+1. **Clearing Jobs with `#clear` Method**: Karafka invokes the `#clear` scheduler method to help with this recovery. It provides the ID of the subscription group being reset.
 
 1. **Matching Jobs with `#group_id`**: Jobs in the scheduler that have not been scheduled yet should be matched against this group ID using their `#group_id` method.
 

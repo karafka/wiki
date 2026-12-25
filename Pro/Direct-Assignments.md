@@ -12,7 +12,7 @@ Direct Assignments enable scenarios where automatic partition assignments could 
 
 - **Optimized Data Locality**: Direct Assignments can enhance data locality by assigning partitions to consumers based on where data is stored, potentially reducing network traffic and increasing overall system efficiency.
 
-- **Tailored Processing Logic**: They let you build complex processing logic that might be necessary for advanced use cases, such as maintaining state or processing partitions in a specific sequence.
+- **Tailored Processing Logic**: They let you build the complex processing logic that advanced use cases might require. Examples include maintaining state or processing partitions in a specific sequence.
 
 - **Unaffected by `max.poll.interval.ms`**: By using Direct Assignments, consumers are not subjected to the constraints of `max.poll.interval.ms`, which defines the maximum time between poll calls before a consumer is considered unresponsive.
 
