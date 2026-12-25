@@ -60,18 +60,18 @@ vs.
 
 !!! warning "Counter-Intuitive Insight: When Zero Delay Increases Latency"
 
-    The examples above show individual dispatch times, which are faster with `queue.buffering.max.ms=0`. However, under high-throughput conditions, setting this to `0` can actually **increase overall system latency**.
+    The examples above show individual produce times, which are faster when `queue.buffering.max.ms` is `0`. However, under high-throughput conditions, setting this to `0` can actually **increase overall system latency**.
 
     Kafka's network protocol operates with strict sequential processing: the broker processes requests from a single connection one-by-one and only begins the next request after completing the previous one. When a producer sends many unbatched requests rapidly, they queue up on the broker side, increasing end-to-end latency rather than reducing it.
 
-    For example, with 1,000 records/second and 5ms broker processing time:
+    For example, with 1,000 messages/second, 5 ms broker processing time, and `max.in.flight.requests.per.connection` set to `5` (the value WaterDrop uses with idempotence enabled):
 
-    - `queue.buffering.max.ms=0`: Average latency ~27.5ms (due to server-side queuing)
-    - `queue.buffering.max.ms=5`: Average latency ~7.5ms (better batching efficiency)
+    - `queue.buffering.max.ms` is `0`: Average latency ~27.5 ms (due to server-side queuing)
+    - `queue.buffering.max.ms` is `5`: Average latency ~7.5 ms (better batching efficiency)
 
-    This insight led Apache Kafka 4.0 to change the default `linger.ms` (equivalent to `queue.buffering.max.ms`) from 0ms to 5ms.
+    The Apache Kafka Java producer defaults `linger.ms` (equivalent to `queue.buffering.max.ms`) to 5 ms, because larger batches typically give similar or lower latency.
 
-    **Recommendation**: Use `queue.buffering.max.ms=0` for low-volume, real-time scenarios where individual message latency matters. For high-throughput scenarios, a small delay (5ms or more) often reduces overall latency by enabling efficient batching. A good starting point is to set `queue.buffering.max.ms` to at least your expected broker processing time.
+    **Recommendation**: Set `queue.buffering.max.ms` to `0` for low-volume, real-time scenarios where individual message latency matters. For high-throughput scenarios, a small delay (5 ms or more) often reduces overall latency by enabling efficient batching. A good starting point is to set `queue.buffering.max.ms` to at least your expected broker processing time.
 
 #### `batch.size`
 
@@ -79,13 +79,13 @@ The `batch.size` parameter determines the maximum size of a batch of messages (i
 
 Larger batch sizes can improve throughput by reducing network request frequency but consume more memory through pre-allocated buffers. Smaller batch sizes reduce memory usage but may increase overhead due to more frequent network calls.
 
-**Sizing recommendation**: For high-throughput scenarios, consider setting `batch.size` to 256KB or higher to accommodate broker-side performance variations and prevent forced early sends. A rough formula for sizing:
+**Sizing recommendation**: The default for `batch.size` is 1,000,000 bytes. Use this rough formula to estimate a `batch.size` for your workload:
 
 ```text
 batch.size >= (Max Write Throughput per Client in bytes/sec) × (queue.buffering.max.ms / 1000) / (Number of Brokers)
 ```
 
-For example, if your client produces 10MB/sec with `queue.buffering.max.ms=10` across 3 brokers: `batch.size >= 10,000,000 × 0.01 / 3 ≈ 33KB` minimum, though using 256KB provides headroom for traffic spikes.
+For example, if your client produces 10 MB/sec with `queue.buffering.max.ms` set to `10` across 3 brokers: `batch.size >= 10,000,000 × 0.01 / 3 ≈ 33 KB` minimum. The 1,000,000-byte default already exceeds this.
 
 #### `compression.codec`
 
@@ -117,19 +117,13 @@ Choosing the right acks setting depends on your application's requirements:
 
 The `socket.nagle.disable` parameter in librdkafka controls the use of the Nagle algorithm for Kafka broker connections. The Nagle algorithm is a TCP optimization that reduces the number of small packets sent over the network by combining them into larger packets. While this can improve network efficiency, it also introduces latency as small messages wait to be sent together.
 
-!!! info "Default Behavior Changed"
-
-    Starting from **Karafka 2.5.1** and **WaterDrop 2.8.7**, the Nagle algorithm is **disabled by default** (`socket.nagle.disable: true`). This change was made to improve latency out of the box, ensuring messages are sent immediately without waiting to combine them into larger packets.
-
-    **For older versions**: If you are using Karafka < 2.5.1 or WaterDrop < 2.8.7, the Nagle algorithm may still be enabled by default. It is **recommended** to explicitly disable it by setting `socket.nagle.disable: true` in your configuration to achieve better latency.
-
-- `true` (default since Karafka 2.5.1 and WaterDrop 2.8.7): Disables the Nagle algorithm, ensuring messages are sent immediately without waiting to combine them into larger packets. This setting significantly reduces latency, particularly in scenarios with many small messages, but may increase network overhead due to more frequent transmissions.
+- `true` (default): Disables the Nagle algorithm (TCP_NODELAY) on broker sockets, so the TCP stack sends small packets without waiting to combine them into larger ones. librdkafka still buffers messages for up to `queue.buffering.max.ms` to build batches. Disabling Nagle lowers latency in some use cases, for example over an SSL connection, but may increase network overhead from more frequent transmissions.
 
 - `false`: Enables the Nagle algorithm, which can reduce the number of packets sent by aggregating smaller messages. This setting may improve overall throughput by reducing network load but at the cost of higher latency.
 
 When configuring `socket.nagle.disable`, consider your application's priorities:
 
-- **Low Latency Needs** (default in newer versions): For Karafka >= 2.5.1 and WaterDrop >= 2.8.7, the Nagle algorithm is disabled by default. For older versions, explicitly set `socket.nagle.disable: true` to minimize latency.
+- **Low Latency Needs**: The default `true` disables the Nagle algorithm. No action is needed.
 
 - **Throughput Optimization**: If your application prioritizes throughput over latency and can tolerate increased latency, explicitly set `socket.nagle.disable` to `false` to use the Nagle algorithm for reduced network traffic.
 
@@ -140,10 +134,8 @@ class App < Karafka::App
   setup do |config|
     config.kafka = {
       'bootstrap.servers': 'localhost:9092',
-      # For Karafka < 2.5.1 or WaterDrop < 2.8.7, explicitly disable Nagle for better latency
-      'socket.nagle.disable': true  # Recommended for older versions
-      # Or set to false if you want to enable Nagle algorithm for throughput optimization
-      # 'socket.nagle.disable': false
+      # Set to false to enable the Nagle algorithm and favor throughput over latency
+      'socket.nagle.disable': false
     }
 
     config.shutdown_timeout = 60_000
@@ -505,13 +497,13 @@ Below, you can find a table summarizing the key aspects of Karafka's parallel pr
   </tr>
 </table>
 
-Below is an example latency impact of enabling Virtual Partitions compared to the default values on a partition with 10 messages per second and an IO cost of around 150ms per message. In both cases, the same settings are used.
+Below is an example latency impact of enabling Virtual Partitions compared to the default values on a partition with 10 messages per second and an IO cost of around 150 ms per message. In both cases, the same settings are used.
 
 <p align="center">
   <img src="https://karafka.io/assets/misc/charts/latency_and_throughput/no_vps_vs_vps.png" />
 </p>
 <p align="center">
-  <small>*Latency in ms on a partition with and without Virtual Partitions enabled (same traffic) with around 150ms of IO per message.
+  <small>*Latency in ms on a partition with and without Virtual Partitions enabled (same traffic) with around 150 ms of IO per message.
   </small>
 </p>
 
