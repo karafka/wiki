@@ -35,37 +35,6 @@ Three related librdkafka issues interact with the `cooperative-sticky` partition
 - [#4059](https://github.com/confluentinc/librdkafka/issues/4059) - The timed auto-committer could attempt commits during a cooperative rebalance, causing `illegal_generation` errors that trigger follow-up rebalances, which can cascade into an extended rebalance loop. This increases the frequency of rebalances and therefore the number of opportunities to hit #4686. Fixed in librdkafka 2.10.0 (PR #4908).
 - [#3891](https://github.com/confluentinc/librdkafka/issues/3891) - When a consumer shuts down, the remaining consumers may experience several rapid successive rebalance cycles, each a further opportunity to trip #4686. A maintainer indicated in 2024 this is likely the same root cause as #4059, though the issue itself remains open on GitHub as of this writing.
 
-<table border="1">
-  <thead>
-    <tr>
-      <th>Karafka version</th>
-      <th>librdkafka version</th>
-      <th>#4686 (lag spikes)</th>
-      <th>#4059 / #3891 (rebalance amplification)</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <td>2.3.x and below</td>
-      <td>&lt; 2.4.0</td>
-      <td>Affected</td>
-      <td>Affected</td>
-    </tr>
-    <tr>
-      <td>2.4.x</td>
-      <td>2.4.0 - 2.7.x</td>
-      <td>Fixed</td>
-      <td>Affected</td>
-    </tr>
-    <tr>
-      <td>2.5.x and above</td>
-      <td>&gt;= 2.10.0 (depending on pinned version)</td>
-      <td>Fixed</td>
-      <td>Fixed</td>
-    </tr>
-  </tbody>
-</table>
-
 ### What Makes #4686 Fire
 
 Bug #4686 does not require any explicit pause/resume from your application code. The implicit resume that `cooperative-sticky` issues on kept partitions during a rebalance is enough to trigger the stale-fetch-start path. Any `cooperative-sticky` consumer on librdkafka below `2.4.0` is exposed whenever a rebalance occurs.
@@ -245,7 +214,7 @@ When an `offset_out_of_range` error appears in logs, the broker includes the par
   </tbody>
 </table>
 
-Both cases call for the same upstream fix (upgrading to the latest Karafka release for the librdkafka cause, or upgrading Kafka brokers for the segment race cause), but the second case warrants additional investigation of broker-side log integrity for the affected partitions.
+Upgrading to the latest Karafka release fixes the #4686 path, and upgrading Kafka brokers fixes the segment races. A genuine retention overrun is expected behavior, not a bug. A requested offset above the high watermark means the broker lost data, so investigate broker-side log integrity for the affected partitions.
 
 ## Mitigating the librdkafka Issue Without Upgrading
 
@@ -314,7 +283,7 @@ Pairing `group.instance.id` with a `session.timeout.ms` large enough to cover th
 
 ## Permanent Fix: Upgrade to the Latest Karafka
 
-Upgrading to the latest available Karafka release is the permanent resolution for all issues described in this document. Karafka ships bug fixes and patch releases frequently - staying current means you automatically receive all cumulative fixes, including librdkafka updates, without having to track individual issue fix versions. Running significantly behind the latest release increases the risk of operating on known bugs that have already been resolved upstream.
+Upgrading to the latest available Karafka release is the permanent resolution for the librdkafka issues described in this document that have a fix (#4686 and #4059). The broker-side segment races need a Kafka broker upgrade. Karafka ships bug fixes and patch releases frequently - staying current means you automatically receive all cumulative fixes, including librdkafka updates, without having to track individual issue fix versions. Running significantly behind the latest release increases the risk of operating on known bugs that have already been resolved upstream.
 
 Before upgrading, review the [upgrade guides](Upgrades-Upgrading) for any breaking changes between your current and target versions, as some version-to-version changes can produce consumer group behavior that looks similar to the offset-reset pattern described in this document. See the [Versions Lifecycle and EOL](Upgrades-Versions-Lifecycle-and-EOL) page for the current support status of each release series.
 
