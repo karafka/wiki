@@ -79,7 +79,7 @@ When that happens, Karafka will retry two times and continue processing despite 
 
 ## Dispatch Warranties
 
-Enhanced Dead Letter Queue ensures that messages moved to the DLQ topic will always reach the same partition, even when the DLQ topic has a different number of partitions. The order holds when `enable.idempotence` is set to `true` on the dispatching producer. Without it, retries may reorder messages. This means that you can implement pipelines for processing broken messages and rely on the ordering warranties from the original topic.
+Enhanced Dead Letter Queue ensures that messages moved to the DLQ topic reach the same partition, even when the DLQ topic has a different number of partitions, as long as the DLQ topic's partition count does not change. With `enable.idempotence` set to `true` on the dispatching producer, the messages also keep their order, so you can implement pipelines for processing broken messages and rely on the ordering warranties from the original topic. Without it, retries may reorder messages.
 
 <p align="center">
   <img src="https://karafka.io/assets/misc/charts/enhanced_dlq_flow.svg" />

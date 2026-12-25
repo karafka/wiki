@@ -309,7 +309,7 @@ Karafka.producer.produce_async(
 )
 ```
 
-Karafka's [Active Job](Consumer-Groups-Active-Job) adapter lets you keep the standard `UpdateProfileJob.perform_later(user_id, changes)` pattern. It produces jobs without a key, so per-user ordering needs the [Pro Enhanced Active Job](Pro-Consumer-Groups-Enhanced-Active-Job) adapter. Set its `partitioner` to send every job for one user to the same partition and `enable.idempotence` to `true`. The jobs then run in the order they were enqueued.
+Karafka's [Active Job](Consumer-Groups-Active-Job) adapter lets you keep the standard `UpdateProfileJob.perform_later(user_id, changes)` pattern. It produces jobs without a key, so per-user ordering on a topic with more than one partition needs the [Pro Enhanced Active Job](Pro-Consumer-Groups-Enhanced-Active-Job) adapter. Set its `partitioner` to send every job for one user to the same partition. Without [Virtual Partitions](Pro-Consumer-Groups-Virtual-Partitions) and with `enable.idempotence` set to `true` on the dispatching producer (by default `Karafka.producer`), the jobs run in the order they were enqueued.
 
 ### E-Commerce Fraud Detection With a Cancellation Window
 
