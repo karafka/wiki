@@ -38,7 +38,7 @@ If a process crashes, Kafka reassigns the partitions to another available consum
 
 To start using Recurring Tasks, follow a few essential setup steps. These tasks are not automatically enabled and require specific configurations in your application. Here is what you need to do:
 
-1. **Add `fugit` To Your Gemfile**: First, add the `fugit` gem to your Gemfile. Fugit is a cron parsing library that is not included in Karafka's dependencies by default but is required for defining and managing recurring tasks.
+1. **Add `fugit` To Your Gemfile**: First, add the `fugit` gem to your Gemfile.
 
 1. **Enable Recurring Tasks in Routing**: Declare the `recurring_tasks` feature in your routing configuration.
 
@@ -93,7 +93,7 @@ bundle exec karafka topics migrate
 
 Two appropriate topics with the needed configuration are created.
 
-If you do not use Declarative Topics, make sure to create those topics manually with below settings:
+If you do not use Declarative Topics, make sure to create those topics manually with the settings below:
 
 <table>
   <thead>
@@ -374,7 +374,7 @@ In larger setups, it is advisable to run a dedicated consumer process for execut
 
 By isolating the recurring tasks execution in its own consumer process, you ensure that these tasks do not compete with other consumers for resources, which can be particularly important in high-throughput environments. This dedicated process handles all scheduling and execution, leaving other consumers free to manage their specific workloads.
 
-Karafka provides CLI flag to facilitate running only dedicated consumer groups:
+Karafka provides a CLI flag to run only dedicated consumer groups:
 
 ```shell
 bundle exec karafka server --include-consumer-groups karafka_web,karafka_recurring_tasks
