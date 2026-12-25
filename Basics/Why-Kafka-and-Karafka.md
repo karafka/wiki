@@ -125,7 +125,7 @@ Crucially, different consumer groups are completely independent. Your analytics 
 
 ### Key Kafka Capabilities / Ordering
 
-With `enable.idempotence` set to `true`, Kafka guarantees that messages within a partition arrive in exactly the order they were produced. Messages with the same key are always routed to the same partition. This gives you per-entity ordering without giving up parallelism.
+With `enable.idempotence` set to `true`, Kafka guarantees that messages within a partition arrive in exactly the order they were produced. Messages with the same key are routed to the same partition as long as the topic's partition count does not change. This gives you per-entity ordering without giving up parallelism.
 
 To ensure all messages for a given user, order, or account are processed in sequence, use that entity's ID as the message key. With `enable.idempotence` set to `true`, Kafka handles the rest.
 
@@ -296,12 +296,12 @@ The controller responds in under a millisecond. A Karafka consumer processes web
 
 A Rails app lets users update their profile: name, email, avatar, notification preferences. Each update is a background job. With Sidekiq, if a user changes their email to `new@example.com` and then changes it again to `final@example.com`, there is no guarantee which job runs first. The user might end up with `new@example.com` because the second job finished before the first.
 
-With Kafka, using the user ID as the message key guarantees every update for user 12345 goes to the same partition. With `enable.idempotence` set to `true`, each is processed in exactly the order you produce it. The first email change processes, then the second. No race conditions, no locks, no retries.
+With Kafka, using the user ID as the message key routes every update for user 12345 to the same partition, as long as the topic's partition count does not change. With `enable.idempotence` set to `true`, each is processed in exactly the order you produce it. The first email change processes, then the second. No race conditions, no locks, no retries.
 
 ```ruby
-# The key: parameter ensures all updates for the same user
-# land on the same partition and, with enable.idempotence set to true,
-# are processed in order
+# The key: parameter routes all updates for the same user to the
+# same partition and, with enable.idempotence set to true, they are
+# processed in order
 Karafka.producer.produce_async(
   topic: 'user_profile_updates',
   payload: { user_id: user.id, email: 'final@example.com' }.to_json,
@@ -309,7 +309,7 @@ Karafka.producer.produce_async(
 )
 ```
 
-Karafka's [Active Job](Consumer-Groups-Active-Job) adapter lets you keep the standard `UpdateProfileJob.perform_later(user_id, changes)` pattern while gaining Kafka's ordering guarantees underneath.
+Karafka's [Active Job](Consumer-Groups-Active-Job) adapter lets you keep the standard `UpdateProfileJob.perform_later(user_id, changes)` pattern. It produces jobs without a key, so per-user ordering needs the [Pro Enhanced Active Job](Pro-Consumer-Groups-Enhanced-Active-Job) adapter. Set its `partitioner` to send every job for one user to the same partition and `enable.idempotence` to `true`. The jobs then run in the order they were enqueued.
 
 ### E-Commerce Fraud Detection With a Cancellation Window
 

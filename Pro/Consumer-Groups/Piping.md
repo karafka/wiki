@@ -56,7 +56,7 @@ end
 
 ### Automatic Partition Key Selection
 
-In Karafka, the message key selection for message piping is designed to maintain a high degree of ordering and integrity, especially when messages are forwarded to topics with differing partition counts. This ensures that correlated messages preserve their strong ordering, which is critical for processing sequences of interdependent events.
+In Karafka, the message key selection for message piping is designed to maintain a high degree of ordering and integrity, especially when messages are forwarded to topics with differing partition counts. This ensures that correlated messages preserve their strong ordering, which is critical for processing sequences of interdependent events. The order holds when `enable.idempotence` is set to `true` on the dispatching producer. Without it, retries may reorder messages.
 
 The process of message key selection is handled as follows:
 
