@@ -526,7 +526,7 @@ If you observe the `request(s) timed out` signature on a deployment where you be
 
 **The `min()` rule and why the timeout ordering matters**
 
-librdkafka computes the ProduceRequest timeout as `min(socket.timeout.ms, remaining message.timeout.ms)` for the oldest message in the batch.
+librdkafka computes the ProduceRequest timeout as `min(socket.timeout.ms, remaining message.timeout.ms)` for the oldest message in the batch. WaterDrop sets `message.timeout.ms` to 150,000ms by default, above librdkafka's `socket.timeout.ms` default of 60,000ms.
 
 With correct ordering (`message.timeout.ms` > `socket.timeout.ms`): `socket.timeout.ms` fires first, the connection is torn down, the message is re-queued with budget remaining, and librdkafka retries. The message survives as a latency spike.
 
@@ -535,10 +535,6 @@ With inverted ordering (`message.timeout.ms` < `socket.timeout.ms`): the message
 !!! warning "Always Check the Ordering When Adjusting Either Timeout"
 
     Increasing `socket.timeout.ms` without raising `message.timeout.ms` proportionally can create or worsen this inversion. Decreasing `message.timeout.ms` without lowering `socket.timeout.ms` has the same effect. Any time you change one, verify that `message.timeout.ms` remains larger than `socket.timeout.ms`. Aim for `message.timeout.ms` to be at least 2-3x `socket.timeout.ms` to leave headroom for the reconnect and retry cycle.
-
-!!! warning "WaterDrop < 2.9.0 Default Inversion"
-
-    Before WaterDrop 2.9.0, `message.timeout.ms` defaulted to 50,000ms while librdkafka's `socket.timeout.ms` defaults to 60,000ms - the inverted case. Every ProduceRequest on a stale socket exhausts the message budget with no retry possible. Upgrade to WaterDrop >= 2.9.0, or explicitly set `message.timeout.ms` above `socket.timeout.ms` on older versions.
 
 !!! note "`msg_timed_out` Means Unconfirmed, Not Necessarily Lost"
 

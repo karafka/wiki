@@ -12,7 +12,7 @@ There are three categories of native threads per `rd_kafka_t`:
 
 - **Main thread** (`rdk:main`): One per handle. Processes the internal operations queue, runs timers (metadata refresh, statistics, rebootstrap), and coordinates broker thread lifecycle. This thread exists for both consumers and producers.
 
-- **Broker threads** (`rdk:brokerN`): One per known Kafka broker. librdkafka creates a broker thread for every broker it discovers via metadata responses, not just the ones a consumer actively reads from. Each broker thread maintains a connection (or attempts to connect) to its assigned broker, handles Kafka protocol requests (Fetch, Heartbeat, OffsetCommit, Metadata), and sleeps on a condition variable when idle.
+- **Broker threads** (`rdk:brokerN`): One per known Kafka broker. librdkafka creates a broker thread for every broker it discovers via metadata responses, not just the ones a consumer actively reads from. Each broker thread connects to its assigned broker when librdkafka needs it and handles Kafka protocol requests (Fetch, Heartbeat, OffsetCommit, Metadata). The thread sleeps on a condition variable while it has no connection.
 
     A broker thread is created when:
 
@@ -100,13 +100,13 @@ recvmsg(SOCKET, ..., MSG_DONTWAIT)
 
 They `poll()` on both a TCP socket (for Kafka protocol) and the wakeup pipe, with a 1-second timeout.
 
-Idle broker threads that are connected to brokers not currently serving the consumer's partitions spend their time in condition variable waits:
+Idle broker threads with no connection, for brokers librdkafka does not currently need, spend their time in condition variable waits:
 
 ```text
 futex(ADDR, FUTEX_WAIT_BITSET_PRIVATE|FUTEX_CLOCK_REALTIME, 0, {tv_sec=...}, ...)
 ```
 
-These threads wake periodically (every ~1-3 seconds) to check for work, then go back to sleep. They hold their pipe pair open but never read from it during idle periods. This is normal behavior - librdkafka keeps connections to all known brokers ready for partition reassignment or coordinator changes.
+These threads wake periodically (every ~1-3 seconds) to check for work, then go back to sleep. They hold their pipe pair open but never read from it during idle periods. This is normal behavior. librdkafka keeps a thread for every known broker, ready to connect when partition reassignment or a group coordinator change makes a new broker needed.
 
 ## Broker Lifecycle and Decommissioning
 

@@ -72,8 +72,8 @@ When multiple brokers fail in quick succession:
 **Mitigation Strategies**:
 
 - librdkafka uses jittered backoff to avoid thundering herd during recovery
-- Implements broker connection pooling to maintain connections to healthy brokers
-- Uses persistent connections to reduce reconnection overhead
+- librdkafka connects only to brokers it needs to communicate with, and only when necessary
+- It maintains persistent connections to the group coordinator and to partition leaders it fetches from or produces to, reconnecting as necessary
 
 ## Kafka Cluster Maintenance and Rolling Updates
 
@@ -114,7 +114,7 @@ The core philosophy of librdkafka is to hide all complex Kafka communication det
 
 ### Connection Refused Handling
 
-When you see `Connect to ipv4#XX.XXX.XXX.XXX:XXXX failed: Connection refused`, this is librdkafka's normal behavior. librdkafka should attempt to connect to all known brokers indefinitely. What it does is suppress log messages of failed connection attempts if the error is the same as the last attempt (e.g., Connection refused). This may be what you are seeing (or not seeing): a lack of log messages. As soon as brokers start coming back up, it should reconnect to them within a couple of seconds.
+When you see `Connect to ipv4#XX.XXX.XXX.XXX:XXXX failed: Connection refused`, this is librdkafka's normal behavior. librdkafka should attempt to connect to the brokers it needs indefinitely. It suppresses log messages of failed connection attempts when the error is the same as the last attempt (e.g., Connection refused). It logs the same error again at most every 30 seconds, with the count of suppressed messages. This may be what you are seeing (or not seeing): a lack of log messages. As soon as brokers start coming back up, librdkafka should start the next connection attempt within 10 seconds at most, the default `reconnect.backoff.max.ms`.
 
 ### Message Timeout Behavior
 
