@@ -568,14 +568,16 @@ karafka parallel_segments distribute --groups analytics --force
 
 A reset usually needs `--force`. Segments of a group that processed messages have committed offsets, and `distribute` fails on segments that already have offsets unless `--force` is used. With `--force`, `collapse` accepts inconsistent segment offsets and `distribute` overwrites the segment offsets. See [Force Override](#force-override).
 
-Without `--force`, `reset` can stop in two places:
+Without `--force`, `reset` can stop before it finishes:
 
 - `collapse` fails on inconsistent segment offsets. No offsets have changed. See [Consistency Checks](#consistency-checks).
 - `collapse` writes the collapsed offsets to the original consumer group, then `distribute` fails because the segments already have offsets. The original consumer group keeps the collapsed offsets, while the segments keep their own. See [Offset Validation](#offset-validation).
 
-Even with `--force`, `distribute` can fail when a segment group still has active members, again after `collapse` changed the original consumer group's offsets. See [Active Consumer Groups](#active-consumer-groups).
+A group with active members stops the commands too, with and without `--force`: `collapse` fails when the original consumer group has active members, and `distribute` fails when a segment group has active members. A `distribute` failure comes after `collapse` changed the original consumer group's offsets. See [Active Consumer Groups](#active-consumer-groups).
 
-If `reset` stops halfway, stop all consumers of the group and run the full `reset --force` again. It recomputes the offsets from the current segment offsets, so a rerun completes the reset in each of these cases. The original consumer group's previous offsets are not restored. The CLI keeps no copy of them.
+If `reset` stops halfway, stop all consumers of the group and run the full `reset --force` again. It recomputes the offsets from the current segment offsets. On partitions where every segment has a committed offset, a rerun completes the reset in each of these cases. The original consumer group's previous offsets are not restored. The CLI keeps no copy of them.
+
+A `-1` in the `Inconclusive offsets` output means a segment has no committed offset on that partition. On such a partition, `reset --force` keeps the original consumer group's offset and copies it to every segment. It reports no error.
 
 ### Validation and Safety
 
