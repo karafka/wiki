@@ -228,7 +228,7 @@ should_not_match = [
 ]
 
 should_match.each do |topic|
-  assert ruby_posix_regexp_same?(topic, exclusion_regex),
+  assert ruby_posix_regexp_same?(topic, exclusion_regex) && topic =~ exclusion_regex,
          "Expected '#{topic}' to match in both Ruby and POSIX"
 end
 
@@ -402,8 +402,8 @@ def ruby_posix_regexp_same?(test_string, ruby_regex)
   # so test the same anchored form in both engines
   anchored_source = "^#{ruby_regex.source}"
 
-  # Evaluate regex in Ruby
-  ruby_match = !!(test_string =~ Regexp.new(anchored_source))
+  # Evaluate regex in Ruby, keeping its options
+  ruby_match = !!(test_string =~ Regexp.new(anchored_source, ruby_regex.options))
 
   # Prepare command for bash execution
   grep_command = "echo '#{test_string}' | grep -E '#{anchored_source}' > /dev/null"
