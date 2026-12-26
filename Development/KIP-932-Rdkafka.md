@@ -424,27 +424,27 @@ KIP-932 introduces new error codes that librdkafka defines:
   </thead>
   <tbody>
     <tr>
-      <td><code>SHARE_SESSION_NOT_FOUND</code></td>
+      <td><code>share_session_not_found</code></td>
       <td>Share session expired/invalid</td>
       <td>Re-establish session</td>
     </tr>
     <tr>
-      <td><code>SHARE_SESSION_LIMIT_REACHED</code></td>
+      <td><code>share_session_limit_reached</code></td>
       <td>Share session limit reached</td>
       <td>librdkafka resets the share session</td>
     </tr>
     <tr>
-      <td><code>INVALID_SHARE_SESSION_EPOCH</code></td>
+      <td><code>invalid_share_session_epoch</code></td>
       <td>Stale session epoch</td>
       <td>Re-poll to get new epoch</td>
     </tr>
     <tr>
-      <td><code>FENCED_STATE_EPOCH</code></td>
+      <td><code>fenced_state_epoch</code></td>
       <td>State epoch mismatch</td>
       <td></td>
     </tr>
     <tr>
-      <td><code>INVALID_RECORD_STATE</code></td>
+      <td><code>invalid_record_state</code></td>
       <td>Invalid state transition</td>
       <td>Check acknowledgment logic</td>
     </tr>
