@@ -298,7 +298,7 @@ If you are migrating to the consumer protocol and use regex-based subscriptions,
 
 KIP-848 introduces new error conditions:
 
-- **STALE_MEMBER_EPOCH:** The consumer's state is behind the group coordinator. This will usually resolve automatically within seconds. Alert if errors persist.
+- `STALE_MEMBER_EPOCH`: The consumer's state is behind the group coordinator. This will usually resolve automatically within seconds. Alert if errors persist.
 
 - **FENCED_MEMBER_EPOCH:** Consumer must rejoin the group. This indicates serious coordination issues requiring investigation.
 
