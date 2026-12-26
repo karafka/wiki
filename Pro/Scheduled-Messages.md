@@ -327,7 +327,7 @@ enveloped = Karafka::Pro::ScheduledMessages.schedule(
 
 !!! warning "Ensure Unique Custom Keys"
 
-    The custom key you use must remain unique within the scheduled messages topic's partition context. Reusing the same key for multiple messages in the same partition is not advisable: a later message overwrites the earlier one in the scheduling system, even when their scheduled times differ. When the earlier message is due on an earlier UTC day, it is dispatched first and its tombstone removes the later one, unless log compaction has already removed the earlier message before its day is loaded.
+    The custom key you use must remain unique within the scheduled messages topic's partition context. Reusing the same key for multiple messages in the same partition is not advisable: a later message overwrites the earlier one in the scheduling system, even when their scheduled times differ. When the earlier message is still pending (not dispatched and not cancelled) at the time the later one is written, is due on an earlier UTC day, and is dispatched on that day, its tombstone removes the later one.
 
 If you must ensure that particular messages are dispatched in a specific order, you can use the `partition_key` field in the envelope. While the key may still be automatically generated to maintain uniqueness, setting the `partition_key` to a value that matches the underlying message key ensures that:
 
@@ -381,7 +381,7 @@ The unique key is critical in the cancellation process for several reasons:
 
 Karafka's Scheduled Messages feature allows updating messages that have already been scheduled but not yet dispatched. This functionality is crucial when a scheduled message's content, timing, or conditions need to be modified before its dispatch.
 
-Updating a scheduled message in Karafka involves a straightforward process similar to scheduling a new message, with a key distinction: you must use the same unique envelope key used for the original scheduling, and the same `partition_key` when the schedule used one. The update then overwrites the old schedule in the partition that holds it. An update sent to another partition leaves the old schedule active, so both messages are dispatched. An update that moves a schedule to a later UTC day is lost: the old schedule is dispatched first and its tombstone removes the update. Only log compaction that removes the old message before its day is loaded prevents this, and Kafka does not guarantee when it runs.
+Updating a scheduled message in Karafka involves a straightforward process similar to scheduling a new message, with a key distinction: you must use the same unique envelope key used for the original scheduling, and the same `partition_key` when the schedule used one. The update then overwrites the old schedule in the partition that holds it. An update sent to another partition leaves the old schedule active, so both messages are dispatched. An update that moves a schedule to a later UTC day is lost when the scheduler dispatches the old schedule on that day: its tombstone removes the update. A cancellation of the old schedule, sent to the same partition before the update, prevents the loss.
 
 To update the scheduled message:
 
