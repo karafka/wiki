@@ -426,7 +426,7 @@ KIP-932 introduces new error codes that librdkafka defines:
     <tr>
       <td><code>share_session_not_found</code></td>
       <td>Share session expired/invalid</td>
-      <td>librdkafka resets the share session</td>
+      <td>librdkafka resets the share session when the broker returns this error. It does not retry acknowledgements that fail with this error and reports each failure through <code>#commit_sync</code> or <code>#acknowledgement_commit_callback=</code>.</td>
     </tr>
     <tr>
       <td><code>share_session_limit_reached</code></td>
@@ -436,7 +436,7 @@ KIP-932 introduces new error codes that librdkafka defines:
     <tr>
       <td><code>invalid_share_session_epoch</code></td>
       <td>Stale session epoch</td>
-      <td>librdkafka resets the share session</td>
+      <td>librdkafka resets the share session when the broker returns this error. It does not retry acknowledgements that fail with this error and reports each failure through <code>#commit_sync</code> or <code>#acknowledgement_commit_callback=</code>.</td>
     </tr>
     <tr>
       <td><code>fenced_state_epoch</code></td>
