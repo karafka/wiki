@@ -87,7 +87,7 @@ If you need to run several processes of a given type, refer to `template unit fi
 
 Karafka can be dockerized as any other Ruby/Rails app. To execute ```karafka server``` command in your Docker container, just put this into your Dockerfile:
 
-```shell
+```dockerfile
 ENV KARAFKA_ENV production
 CMD bundle exec karafka server
 ```
