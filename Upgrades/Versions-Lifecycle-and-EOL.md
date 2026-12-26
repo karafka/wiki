@@ -222,6 +222,11 @@ Dropping support for an EOL Ruby version does not require a major release. It ma
   </thead>
   <tbody>
     <tr>
+      <td>4.1</td>
+      <td>Active</td>
+      <td>2030-09-30</td>
+    </tr>
+    <tr>
       <td>4.0</td>
       <td>Active</td>
       <td>2029-09-30</td>
