@@ -658,7 +658,7 @@ Set `statistics_ttl` to a positive Integer of milliseconds to enable the check; 
 
 !!! tip "Choosing a `statistics_ttl` Value"
 
-    Set `statistics_ttl` to 3-5x `statistics.interval.ms`. It must also exceed `internal.tick_interval` (5000 ms by default). Karafka may receive statistics only once per `internal.tick_interval`, so a lower value can fail the probe on a healthy process. A `Karafka.monitor` subscriber to `client.events_poll` that blocks for longer than `statistics_ttl` also fails the probe.
+    Set `statistics_ttl` to 3-5x `statistics.interval.ms`. It should also exceed `internal.tick_interval` (5000 ms by default); both limits apply. Karafka may receive statistics only once per `internal.tick_interval`, so a lower value can fail the probe on a healthy process. A `Karafka.monitor` subscriber that blocks the polling loop for longer than `statistics_ttl` - for example a slow `statistics.emitted` subscriber - also fails the probe.
 
 !!! warning "Important Note on Liveness Probes in Swarm Mode"
 
