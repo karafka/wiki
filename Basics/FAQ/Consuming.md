@@ -248,8 +248,8 @@ The assignment strategy is not a one-size-fits-all solution and can be changed b
 
 **Recommended approaches:**
 
-1. **KIP-848 Consumer Protocol (Kafka 4.0+)** - This is the recommended approach for new deployments:
-   - Set `group.protocol` to `consumer` to use the new protocol
+1. **Next-Generation Consumer Group Protocol (KIP-848, Kafka 4.0+)** - This is the recommended approach for new deployments:
+   - Set `group.protocol` to `consumer` to use this protocol
    - Configure `group.remote.assignor` (e.g., `uniform` or `range`)
    - Benefits: Faster rebalancing, less disruption, simpler operation, better static membership handling
 

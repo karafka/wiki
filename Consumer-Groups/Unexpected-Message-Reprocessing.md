@@ -110,7 +110,7 @@ The retry counter is held **in memory** for the duration of a consumer's current
 
 - The Karafka process restarts (deploy, crash, OOM kill)
 - A partition rebalance reassigns the partition to the same or a different consumer instance
-- The consumer group coordinator triggers a rebalance due to a heartbeat timeout
+- The group coordinator triggers a rebalance due to a heartbeat timeout
 
 This means a message that has already been retried 9 times out of a configured `max_retries: 10` can receive a full new set of 10 retries after a restart or rebalance. Across multiple restarts the same message can be attempted many more times than `max_retries` alone would imply.
 

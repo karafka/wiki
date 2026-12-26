@@ -576,7 +576,7 @@ Overall, when deploying Karafka consumers using Kubernetes, it is important to c
 
 **For teams running Kafka 4.0+:**
 
-- Use the new **KIP-848 consumer protocol** (`group.protocol` set to `consumer`) as your primary choice
+- Use the **next-generation consumer group protocol (KIP-848)** (`group.protocol` set to `consumer`) as your primary choice
 - Benefits: Faster rebalancing, less disruption, simpler operation, improved static membership handling
 - This is the recommended approach for all new deployments with compatible infrastructure
 
