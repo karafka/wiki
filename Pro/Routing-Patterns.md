@@ -228,12 +228,12 @@ should_not_match = [
 ]
 
 should_match.each do |topic|
-  assert ruby_posix_regexp_same?(topic, exclusion_regex),
+  assert ruby_posix_regexp_same?(topic, exclusion_regex) && topic =~ exclusion_regex,
          "Expected '#{topic}' to match in both Ruby and POSIX"
 end
 
 should_not_match.each do |topic|
-  assert !ruby_posix_regexp_same?(topic, exclusion_regex),
+  assert ruby_posix_regexp_same?(topic, exclusion_regex) && topic !~ exclusion_regex,
          "Expected '#{topic}' to NOT match in both Ruby and POSIX"
 end
 ```
@@ -304,7 +304,9 @@ There are key aspects to consider to ensure efficient and consistent behavior:
 
 1. **Runtime Topic Detection Is Not Immediate**: When a new topic emerges, its detection is not real-time. It is influenced by the cache TTL, governed by the `topic.metadata.refresh.interval.ms` setting. The default is 5 seconds in every environment except `production` and 5 minutes in `production`. For most production scenarios, sticking to the 5-minute default is advised as it strikes a good balance between operational responsiveness and system load.
 
-1. **Internal Regular Expression Requirements of `librdkafka`**: The library requires regular expression strings to start with `^`. Karafka's Routing Patterns adapt Ruby's regular expressions to fit this format internally. Remembering this transformation and thoroughly testing your patterns before deploying is important. You can find the adjusted regular expression in the Web UI under the routing page topic details view if you wish to review the adjusted regular expression.
+1. **Internal Regular Expression Requirements of `librdkafka`**: The library requires regular expression strings to start with `^`. Karafka's Routing Patterns prepend `^` to the Ruby regexp source for the subscription and use the same anchored pattern when matching topic names in Ruby. A topic that matches the pattern only in the middle of its name is not routed through that pattern. To match in the middle, start the pattern with `.*`, as in `/.*_dlq/`. The `^` anchors only the first alternative of a top-level `|`, so `/orders|events/` behaves as `^orders|events` and the second alternative is not anchored. Group the alternatives to anchor them all, as in `/(orders|events)/`. Under the consumer protocol, add a trailing `.*` when the name continues after the match; see [Full-Match vs Partial-Match Behavior](#full-match-vs-partial-match-behavior-consumer-protocol).
+
+1. **Regexp Options Do Not Reach `librdkafka`**: `librdkafka` gets only the source of the regexp, without its Ruby options. An option such as `/i` does not change which topics the subscription receives. Do not use options in routing patterns.
 
 1. **Too Broad Regular Expressions**: Broad regular expressions may unintentionally match a wide range of topics, leading to the over-consumption of topics that were not intended to be included. This can result in excessive resource utilization, unexpected data processing, and potential bottlenecks in the system.
 
@@ -396,14 +398,15 @@ We also recommend creating a test helper class or method to ensure consistency i
 
 ```ruby
 def ruby_posix_regexp_same?(test_string, ruby_regex)
-  # Prepare POSIX regex from Ruby regex
-  posix_regex = ruby_regex.source
+  # Karafka prepends `^` to the regexp source before `librdkafka` gets it,
+  # so test the same anchored form in both engines
+  anchored_source = "^#{ruby_regex.source}"
 
-  # Evaluate regex in Ruby
-  ruby_match = !!(test_string =~ ruby_regex)
+  # Evaluate regex in Ruby, keeping its options
+  ruby_match = !!(test_string =~ Regexp.new(anchored_source, ruby_regex.options))
 
   # Prepare command for bash execution
-  grep_command = "echo '#{test_string}' | grep -E '#{posix_regex}' > /dev/null"
+  grep_command = "echo '#{test_string}' | grep -E '#{anchored_source}' > /dev/null"
 
   # Evaluate regex in bash (POSIX)
   posix_match = system(grep_command)
@@ -423,14 +426,14 @@ end
 Below, you can see how certain regular expressions differ between Ruby and `libc`:
 
 ```ruby
-ruby_posix_regexp_same?('test12.production', /\d\d/)
+ruby_posix_regexp_same?('test12.production', /.*\d\d/)
 # Ruby match: true
 # POSIX match: false
 # Comparison: false
 
 ruby_posix_regexp_same?('test12.production', /[0-9]{2}/)
-# Ruby match: true
-# POSIX match: true
+# Ruby match: false
+# POSIX match: false
 # Comparison: true
 
 ruby_posix_regexp_same?('test12.production', /[0-9]{10}/)
