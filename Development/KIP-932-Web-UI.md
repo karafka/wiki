@@ -253,12 +253,32 @@ May need separate enrichment logic for share groups, particularly:
 
 **All consumer group views need visual distinction**:
 
-| Location | Change |
-| -------- | ------ |
-| Routing index | Add group type badge/icon |
-| Consumer subscriptions | Show type in header |
-| Health overview | Group by type or show type |
-| Cluster lags | Different columns for share groups |
+<table>
+  <thead>
+    <tr>
+      <th>Location</th>
+      <th>Change</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Routing index</td>
+      <td>Add group type badge/icon</td>
+    </tr>
+    <tr>
+      <td>Consumer subscriptions</td>
+      <td>Show type in header</td>
+    </tr>
+    <tr>
+      <td>Health overview</td>
+      <td>Group by type or show type</td>
+    </tr>
+    <tr>
+      <td>Cluster lags</td>
+      <td>Different columns for share groups</td>
+    </tr>
+  </tbody>
+</table>
 
 **Helper addition** (`application_helper.rb`):
 
@@ -303,11 +323,36 @@ end
 
 **Consumer Group Partitions** (current):
 
-| Partition | Lag | Trend | Committed | Stored | Fetch | Poll | LSO |
+<table>
+  <thead>
+    <tr>
+      <th>Partition</th>
+      <th>Lag</th>
+      <th>Trend</th>
+      <th>Committed</th>
+      <th>Stored</th>
+      <th>Fetch</th>
+      <th>Poll</th>
+      <th>LSO</th>
+    </tr>
+  </thead>
+</table>
 
 **Share Group Partitions** (proposed):
 
-| Partition | SPSO | SPEO | In-Flight | Acquired | Delivery Count | State |
+<table>
+  <thead>
+    <tr>
+      <th>Partition</th>
+      <th>SPSO</th>
+      <th>SPEO</th>
+      <th>In-Flight</th>
+      <th>Acquired</th>
+      <th>Delivery Count</th>
+      <th>State</th>
+    </tr>
+  </thead>
+</table>
 
 **This requires a completely different table structure for share groups.**
 
