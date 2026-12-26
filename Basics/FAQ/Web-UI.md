@@ -152,7 +152,7 @@ To troubleshoot and resolve this issue, you should:
 
 ## Why are message and batch numbers increasing even though I haven't sent any messages?
 
-Karafka Web UI uses Kafka to report the status of Karafka processes, sending status messages every 5 seconds by default. This is why you see the message and batch numbers increasing. The web UI uses these Kafka messages to show the status of the processes.
+Karafka Web UI uses Kafka to report the status of Karafka processes, sending status messages every 5 seconds by default. This is why you see the message and batch numbers increasing. The Web UI uses these Kafka messages to show the status of the processes.
 
 Karafka processes messages in batches, and the value you see indicates how many batches have been processed, even if a batch contains only one message.
 
