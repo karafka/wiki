@@ -340,7 +340,7 @@ Consumers within the same consumer group will undergo the same rebalance cycle, 
 
 - **Subscription and Assignment**: Each consumer can subscribe to different topics in a consumer group. However, during a rebalance, Kafka assigns partitions to consumers based on the collective subscription of the entire group, not individual consumer subscriptions.
 
-- **Partition Assignment**: Kafka's group coordinator assigns partitions from the subscribed topics to the consumers within the group. Consumers receive partitions only from the topics to which they are subscribed, but the rebalance cycle affects all consumers in the group.
+- **Partition Assignment**: During a rebalance, the group coordinator sends each consumer its partition assignment. Consumers receive partitions only from the topics to which they are subscribed, but the rebalance cycle affects all consumers in the group.
 
 ### Example Scenario
 
@@ -388,7 +388,7 @@ This directly interacts with the [forceful shutdown](Infrastructure-Signals-and-
 
 There is no way to make the classic/cooperative protocols skip the group-wide rebalance on member changes - so mitigating rebalance storms during deployments comes down to the following approaches, in rough order of effectiveness:
 
-1. **Migrate to the next-generation consumer group protocol (KIP-848).** [This protocol](Kafka-New-Rebalance-Protocol) moves coordination to the broker and rebalances incrementally in the background, which is the only option that structurally removes the storm. This is the recommended long-term fix on Kafka 4.0+.
+1. **Migrate to the next-generation consumer group protocol (KIP-848).** [This protocol](Kafka-New-Rebalance-Protocol) moves coordination to the broker and rebalances incrementally in the background, which is the only option that structurally removes the storm. This is the recommended long-term fix.
 
 1. **Use static group membership.** Assigning a stable `group.instance.id` per process lets a restarting consumer rejoin with its previous identity, so a quick restart within the broker's `session.timeout.ms` does **not** trigger a rebalance at all. See [Static Group Membership Usage](#static-group-membership-usage) below. On Kubernetes this usually means running consumers as a `StatefulSet` (or otherwise deriving a stable, unique per-pod identity) rather than a `Deployment`.
 

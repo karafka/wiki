@@ -294,5 +294,5 @@ Before upgrading, review the [upgrade guides](Upgrades-Upgrading) for any breaki
 - [Debugging](Infrastructure-Debugging) - Systematic approach to debugging consumer processing issues
 - [Upgrading Karafka](Upgrades-Upgrading) - Upgrade strategies, best practices, and recommendations for staying current
 - [Versions Lifecycle and EOL](Upgrades-Versions-Lifecycle-and-EOL) - Current support status of each Karafka release series
-- [Next-Generation Consumer Group Protocol (KIP-848)](Kafka-New-Rebalance-Protocol) - The next-generation consumer group protocol; requires a Kafka 4.0+ broker
+- [Next-Generation Consumer Group Protocol (KIP-848)](Kafka-New-Rebalance-Protocol) - The next-generation consumer group protocol
 - [librdkafka Configuration](Librdkafka-Configuration) - Reference for all librdkafka configuration properties including `partition.assignment.strategy`, `group.instance.id`, and `auto.offset.reset`

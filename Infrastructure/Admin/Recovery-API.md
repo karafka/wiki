@@ -198,13 +198,13 @@ puts "New group maps to broker #{target[:broker_id]} (#{target[:broker_host]})"
 
 ## Alternative: Direct Assignments
 
-[Direct Assignments](https://karafka.io/docs/Pro-Direct-Assignments) offer a fundamentally different approach: rather than recovering and migrating the broken group, you reconfigure consumers to use the `assign` API instead of `subscribe`. This skips `JoinGroup` and `SyncGroup` entirely - the group coordinator is never contacted, so its state is irrelevant. Consumers connect directly to specific topic-partitions and start processing without any group membership negotiation.
+[Direct Assignments](https://karafka.io/docs/Pro-Direct-Assignments) offer a fundamentally different approach: rather than recovering and migrating the broken group, you reconfigure consumers to use the `assign` API instead of `subscribe`. This skips `JoinGroup` and `SyncGroup` entirely, so the group's stuck membership state is irrelevant. Consumers connect directly to specific topic-partitions and start processing without any group membership negotiation. They still read and commit offsets through the group coordinator of their consumer group, so point them at a consumer group with a healthy group coordinator.
 
 ```ruby
 routes.draw do
   topic 'my_topic' do
     consumer MyConsumer
-    assign true  # take all partitions directly, no coordinator involved
+    assign true  # take all partitions directly, no group membership involved
   end
 end
 ```
@@ -222,7 +222,7 @@ end
 
 This is best used as an immediate operational bypass to restore consumption while the cluster issue is being investigated and resolved in parallel. It is the fastest path back to processing - no group migration, no broker operations, no tombstone writes required.
 
-The important trade-off is that Direct Assignments operate entirely outside of Kafka's consumer group offset tracking. Since there is no group coordinator, Kafka does not manage committed offsets on your behalf. You are responsible for determining the correct starting position for each partition and for persisting progress externally if needed. A practical approach during recovery is to pair Direct Assignments with `read_committed_offsets` to seed the correct starting offset:
+The important trade-off is that each process consumes exactly the partitions you assign: there is no rebalance and no automatic failover to other processes. Offset tracking still runs through the group coordinator of the consumer group: `assign true` starts each partition from its committed offset, and the consumers' commits are written to the group. A practical approach during recovery is to pair Direct Assignments with `read_committed_offsets` to seed the correct starting offset:
 
 ```ruby
 # Read the last known-good offsets from the broken group
@@ -231,12 +231,9 @@ recovered = Karafka::Admin::Recovery.read_committed_offsets(
   last_committed_at: Time.now - 600
 )
 
-# In your consumer, use the recovered offsets to seek before processing
-class MyConsumer < ApplicationConsumer
-  def consume
-    # Your processing logic here - offset position was seeded externally
-  end
-end
+# Seed a healthy group with them. Consumers that use `assign true` under
+# this group name start from these committed offsets.
+Karafka::Admin::ConsumerGroups.seek('my-broken-group-v2', recovered)
 ```
 
 Once the group coordinator is healthy again, you can transition back to a standard subscribed group by removing the `assign` directive and pointing consumers at a group name that has been pre-seeded with the correct offsets via `Karafka::Admin::ConsumerGroups.seek`.
@@ -330,7 +327,7 @@ This requires Kafka CLI tools (`kafka-reassign-partitions`, `kafka-leader-electi
 
 ## Caveats and Recommendations
 
-**Broker reboots are not a durable fix.** Rebooting a failing group coordinator broker can temporarily succeed - the reload may land on a clean path - but the underlying condition in `__consumer_offsets` remains. The failure will recur on the next leadership change to that broker unless the root cause is addressed.
+**Broker reboots are not a durable fix.** Rebooting a failing group coordinator broker can temporarily succeed - the reload may land on a clean path - but the underlying condition in `__consumer_offsets` remains. The failure can recur on the next leadership change to that broker unless the root cause is addressed.
 
 **File a support ticket with your managed Kafka provider.** For managed services such as MSK or Confluent Cloud, report the group coordinator failure with the relevant broker logs. Known bugs of this class have fixes available in newer Kafka patch versions, and providers should be pushed to roll out the patch promptly.
 

@@ -43,7 +43,7 @@
 
     **Current Workarounds:**
 
-    - Switch to [Direct Assignments](https://karafka.io/docs/Pro-Direct-Assignments) to bypass the group coordinator entirely
+    - Switch to [Direct Assignments](https://karafka.io/docs/Pro-Direct-Assignments) under a healthy group name to skip group membership; offset reads and commits still go through the group coordinator
     - Use Kafka CLI tools (`kafka-reassign-partitions`, `kafka-leader-election`, `kafka-consumer-groups`) to force a group coordinator reload on a healthy broker
     - File a support ticket with your managed Kafka provider (MSK, Confluent Cloud) to apply upstream Kafka patches
 
