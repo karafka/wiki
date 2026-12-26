@@ -468,6 +468,6 @@ Karafka's Routing Patterns offers a dynamic solution for message routing, using 
 ## See Also
 
 - [Routing](Consumer-Groups-Routing) - Standard routing configuration
-- [Consumer Group Rebalance Protocol (KIP-848)](Kafka-New-Rebalance-Protocol) - Important regex behavior changes with the new consumer protocol
+- [Next-Generation Consumer Group Protocol (KIP-848)](Kafka-New-Rebalance-Protocol) - Important regex behavior changes with the new consumer protocol
 - [Testing](Basics-Testing) - Testing strategies for Karafka applications
 - [Deserialization](Consumer-Groups-Deserialization) - Message deserialization configuration
