@@ -286,7 +286,7 @@ When using the balanced distribution strategy, keep in mind:
 
 Consider these factors when selecting a distribution strategy:
 
-<table border="1">
+<table>
   <thead>
     <tr>
       <th>Use <code>:consistent</code> when:</th>

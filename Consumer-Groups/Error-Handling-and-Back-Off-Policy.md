@@ -66,7 +66,7 @@ The failed batch is redelivered after the process restarts, once the shutdown co
 
 Understand how Karafka handles retries for different methods in the context of error handling and retries. This understanding is essential for effectively managing error scenarios in your Karafka applications. The framework's behavior varies depending on the method invoked:
 
-<table border="1">
+<table>
   <thead>
     <tr>
       <th>Method</th>
