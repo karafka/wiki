@@ -31,7 +31,7 @@ Karafka.monitor.subscribe(
     memory_limit: 2048, # Memory limit in MB (2048 MB = 2 GB)
     consuming_ttl: 5 * 60 * 1_000, # 5 minutes in ms
     polling_ttl: 5 * 60 * 1_000, # 5 minutes in ms
-    stability_ttl: 5 * 60 * 1_000 # 5 minutes in ms (requires statistics.interval.ms)
+    stability_ttl: 5 * 60 * 1_000 # 5 minutes in ms (uses librdkafka statistics)
   )
 )
 ```
@@ -74,7 +74,7 @@ The Enhanced Liveness Listener accepts several parameters to customize its behav
       <td><code>stability_ttl</code></td>
       <td>Integer</td>
       <td>Twice the max <code>max.poll.interval.ms</code></td>
-      <td>Max time in ms a consumer group may stay frozen in a single non-<code>"steady"</code> librdkafka join state (e.g. stuck in <code>CompletingRebalance</code>). The timer resets on every join state transition, so only a continuously frozen group is flagged. <strong>Requires <code>statistics.interval.ms</code> to be set</strong> - without it this check has no effect.</td>
+      <td>Max time in ms a consumer group may stay frozen in a single non-<code>"steady"</code> librdkafka join state (e.g. stuck in <code>CompletingRebalance</code>). The timer resets on every join state transition, so only a continuously frozen group is flagged. <strong>Relies on librdkafka statistics</strong> - Karafka emits them every 5 seconds by default. Setting <code>statistics.interval.ms</code> to <code>0</code> disables statistics and with them this check.</td>
     </tr>
   </tbody>
 </table>

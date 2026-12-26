@@ -646,17 +646,17 @@ If the `consuming_ttl` threshold is exceeded, it suggests that the user code con
 
 The `stability_ttl` threshold detects a consumer group frozen in a single non-`"steady"` librdkafka `cgrp.join_state` (for example a broker stuck in `CompletingRebalance` due to bugs like KAFKA-19862). Brief non-steady periods are normal during rebalances, so the timer resets on every join state transition - only a group that stays in the same non-steady state continuously for longer than the threshold is flagged. On breach, `stability_ttl_exceeded: true` is reported in the HTTP 500 body, and the flag clears automatically once the group returns to `"steady"`.
 
-The `statistics_ttl` threshold detects a frozen librdkafka main thread, which `polling_ttl` and `stability_ttl` can both miss. A frozen main thread stops emitting statistics while the listener keeps polling, and a client reset cannot recover it, so only a process restart helps. When `statistics_ttl` is set, the liveness endpoint responds with HTTP 500 once a subscription group's listener keeps looping while its client has emitted no statistics for longer than the threshold. Set `statistics_ttl` to a positive number of milliseconds to enable the check; `false` or `nil` keep it off. Any other value raises `Karafka::Errors::InvalidConfigurationError` when the listener is created.
+The `statistics_ttl` threshold detects a client frozen by a librdkafka deadlock. Its main thread stops emitting statistics while the listener keeps polling, so neither `polling_ttl` nor `stability_ttl` detects it, and a client reset cannot recover the client - only a process restart helps. When `statistics_ttl` is set, the liveness endpoint responds with HTTP 500 once a subscription group's listener keeps looping while its client has emitted no statistics for longer than the threshold. A client that has not emitted statistics yet - at startup or right after a client reset - is not judged. Set `statistics_ttl` to a positive Integer of milliseconds to enable the check; `false` or `nil` keep it off. `0`, a negative number, `true`, a Float or a String raise `Karafka::Errors::InvalidConfigurationError` when the listener is created.
 
 This configuration allows you to handle scenarios where Karafka hangs, or the user code consuming from Kafka becomes unresponsive. By setting appropriate values for `consuming_ttl`, `polling_ttl`, `stability_ttl` and `statistics_ttl`, you can tailor the liveness probe to detect and handle these situations effectively.
 
-!!! warning "`stability_ttl` and `statistics_ttl` Require `statistics.interval.ms`"
+!!! warning "`stability_ttl` and `statistics_ttl` Rely on librdkafka Statistics"
 
-    Both checks rely on librdkafka statistics, so they have **no effect** unless `statistics.interval.ms` is set in your `kafka` configuration. When enabled, `stability_ttl` defaults to twice the maximum `max.poll.interval.ms` across all active subscription groups.
+    Both checks read librdkafka statistics. Karafka sets `statistics.interval.ms` to 5 seconds by default, so both checks work without extra configuration. Setting `statistics.interval.ms` to `0` disables statistics and with them both checks. `stability_ttl` defaults to twice the maximum `max.poll.interval.ms` across all active subscription groups.
 
 !!! tip "Choosing a `statistics_ttl` Value"
 
-    Set `statistics_ttl` to 3-5x `statistics.interval.ms`. The value should also exceed `internal.tick_interval` (5000 ms by default): during a blocking wait, statistics are delivered only once per tick interval, so a lower value can fail the probe briefly after a long wait. A user callback that blocks `events_poll` for longer than `statistics_ttl` also fails the probe.
+    Set `statistics_ttl` to 3-5x `statistics.interval.ms`. The value should also exceed `internal.tick_interval` (5000 ms by default): during a blocking wait, statistics are delivered only once per `tick_interval`, so the first fetch loop tick after a long wait can come more than the TTL after the last statistics and fail the probe briefly. A user callback that blocks `events_poll` for longer than `statistics_ttl` also fails the probe.
 
 !!! warning "Important Note on Liveness Probes in Swarm Mode"
 
@@ -678,13 +678,13 @@ Below you can find an example of how to require, configure and connect the liven
       # Make sure that consuming does not hang and does not take more than 1 minute
       consuming_ttl: 60_000,
       # Flag the process if its consumer group stays frozen in a non-steady
-      # join state for too long (requires statistics.interval.ms to be set).
+      # join state for too long.
       # Defaults to twice the max max.poll.interval.ms when left unset.
       stability_ttl: 300_000,
       # Flag the process if its client stops emitting statistics while the
-      # listener keeps polling (requires statistics.interval.ms to be set).
-      # Off by default; set a positive number of milliseconds to enable it.
-      statistics_ttl: 60_000
+      # listener keeps polling. Off by default; to enable, set a positive
+      # Integer of milliseconds (4x the default statistics.interval.ms here).
+      statistics_ttl: 20_000
     )
 
     Karafka.monitor.subscribe(listener)
@@ -760,8 +760,8 @@ This response format allows for more granular monitoring and debugging while mai
 
     - `polling_ttl_exceeded: true` - the polling loop has not run within the configured `polling_ttl`
     - `consumption_ttl_exceeded: true` - a consumer has been processing a batch longer than `consuming_ttl`
-    - `stability_ttl_exceeded: true` - the consumer group has stayed frozen in a non-steady join state longer than `stability_ttl` (requires `statistics.interval.ms`)
-    - `statistics_ttl_exceeded: true` - a subscription group's listener kept looping while its client emitted no statistics for longer than `statistics_ttl` (requires `statistics.interval.ms`; always `false` when `statistics_ttl` is off)
+    - `stability_ttl_exceeded: true` - the consumer group has stayed frozen in a non-steady join state longer than `stability_ttl`
+    - `statistics_ttl_exceeded: true` - a subscription group's listener kept looping while its client emitted no statistics for longer than `statistics_ttl`, counted from the last statistics the client emitted (always `false` when `statistics_ttl` is off)
     - `unrecoverable: false | "<error_code>"` - `false` when healthy; an rdkafka error code string (e.g. `"fenced"`) when a fatal, non-recoverable error has occurred
 
 #### Extending Liveness with `#healthy?`
