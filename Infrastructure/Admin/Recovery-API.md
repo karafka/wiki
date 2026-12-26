@@ -1,6 +1,6 @@
 # Admin Recovery API (Pro)
 
-When a Kafka group coordinator enters a `FAILED` state, all operations for the affected consumer groups return `not_coordinator`, leaving consumers stuck in `initializing` indefinitely - even after pod restarts. This page describes how to diagnose group coordinator failures, assess their blast radius, and either mitigate the impact immediately or recover committed offsets and restore normal operation using `Karafka::Admin::Recovery`, a Karafka Pro feature.
+When a Kafka group coordinator enters a `FAILED` state, all operations for the affected consumer groups return `not_coordinator`. Consumers stay stuck in `initializing`, even after pod restarts. This page describes how to diagnose group coordinator failures and assess their blast radius. It shows how to mitigate the impact immediately, or recover committed offsets and restore normal operation with `Karafka::Admin::Recovery`, a Karafka Pro feature.
 
 ## Background: Group Coordinator Failures
 
@@ -12,9 +12,9 @@ Group coordinator failures can be triggered by a variety of broker-side conditio
 - **Out-of-memory conditions** - loading a very large, uncompacted `__consumer_offsets` partition can exhaust broker heap (e.g. [KAFKA-19716](https://issues.apache.org/jira/browse/KAFKA-19716))
 - **Broker crashes and unclean restarts** - a broker that crashes mid-write may leave the `__consumer_offsets` partition in a partially consistent state
 - **Network partitions** - a broker isolated from the cluster may become the stale leader for group coordinator partitions, causing `not_coordinator` responses until leadership is re-established
-- **Rolling restarts and maintenance windows** - managed Kafka services (MSK, Confluent Cloud) perform automatic broker rolling restarts that trigger group coordinator reloads, which can surface any of the above conditions
+- **Rolling restarts and maintenance windows** - managed Kafka services (MSK, Confluent Cloud) perform automatic broker rolling restarts. These restarts trigger group coordinator reloads, which can surface any of the above conditions
 
-In `FAILED` state, every group operation (`JoinGroup`, `SyncGroup`, `OffsetCommit`, `DeleteGroup`) returns `not_coordinator`. The affected group appears empty in Karafka Web UI, fresh pods joining the group get stuck the same way, and restarting consumer deployments does not help. Other consumer groups whose group coordinator partitions are on healthy brokers continue working normally.
+In `FAILED` state, every group operation (`JoinGroup`, `SyncGroup`, `OffsetCommit`, `DeleteGroup`) returns `not_coordinator`. The affected group appears empty in Karafka Web UI. Fresh pods joining the group get stuck the same way, and restarting consumer deployments does not help. Other consumer groups whose group coordinator partitions are on healthy brokers continue working normally.
 
 !!! note "Cluster-level condition"
     Group coordinator failures are a Kafka broker condition, **not** a Karafka condition. No consumer framework can recover automatically when the group coordinator itself is unavailable or in a `FAILED` state. The tools on this page allow you to work around the failure without waiting for the broker to self-heal.
@@ -49,7 +49,7 @@ rdkafka: [thrd:main]: 127.0.0.1:9092/1: Group "sync" coordinator is 127.0.0.1:90
 rdkafka: [thrd:main]: GroupCoordinator/1: Heartbeat for group "app" generation id 9
 ```
 
-Notice that `FindCoordinator` resolves successfully and the broker responds with a group coordinator address - the broker itself is reachable. The group still fails to join because the group coordinator shard is in a `FAILED` state and rejects every `JoinGroup` request. Other groups (such as `app` in the last line) continue heartbeating normally on the same broker, confirming the issue is isolated to the group coordinator partition for the affected group.
+Notice that `FindCoordinator` resolves successfully and the broker responds with a group coordinator address - the broker itself is reachable. The group still fails to join because the group coordinator shard is in a `FAILED` state and rejects every `JoinGroup` request. Other groups (such as `app` in the last line) continue heartbeating normally on the same broker. This confirms the issue is isolated to the group coordinator partition for the affected group.
 
 On AWS MSK, search broker logs in CloudWatch to confirm the group coordinator is in a `FAILED` state:
 
@@ -79,7 +79,7 @@ For other failure modes such as OOM or unclean restarts, look for heap exhaustio
 
 A single broker can lead multiple `__consumer_offsets` partitions, meaning a single group coordinator failure can affect many consumer groups at once. Before attempting recovery, use `Karafka::Admin::Recovery` to map the full blast radius.
 
-Understand what each step returns here. `affected_partitions` returns partition numbers of the internal `__consumer_offsets` topic - **not** your application topics. These are the group coordinator shards hosted on the failing broker. From those partition numbers you can derive the affected consumer group names, and from the group names you can identify which of your application topics are impacted by cross-referencing against your Karafka routing configuration. The full chain is:
+Understand what each step returns here. `affected_partitions` returns partition numbers of the internal `__consumer_offsets` topic - **not** your application topics. These are the group coordinator shards hosted on the failing broker. From those partition numbers you can derive the affected consumer group names. From the group names you can identify the impacted application topics by cross-referencing against your Karafka routing configuration. The full chain is:
 
 **failing broker → `__consumer_offsets` partition numbers → consumer group names → your application topics**.
 
@@ -152,7 +152,7 @@ recovered = Karafka::Admin::Recovery.read_committed_offsets(
 
 The `last_committed_at` parameter defines the earliest point in time the scan will consider. Only offset commit records written at or after this timestamp are included. The scan uses last-write-wins semantics - if the same topic-partition appears multiple times within the window, only the most recent non-tombstone value is returned. Results are sorted alphabetically by topic and numerically by partition.
 
-Choosing the right value for `last_committed_at` is important. Setting it too recent risks missing the last committed offsets if the group coordinator failed before they were flushed. Setting it too far in the past is generally safe - earlier records are simply overwritten by later ones due to last-write-wins - but on a very active group with a large `__consumer_offsets` partition it increases scan time.
+Choosing the right value for `last_committed_at` is important. Setting it too recent risks missing the last committed offsets if the group coordinator failed before they were flushed. Setting it too far in the past is generally safe. Earlier records are overwritten by later ones due to last-write-wins. On a very active group with a large `__consumer_offsets` partition, it increases scan time.
 
 A practical approach is to reason from what you know about the incident:
 
@@ -198,7 +198,7 @@ puts "New group maps to broker #{target[:broker_id]} (#{target[:broker_host]})"
 
 ## Alternative: Direct Assignments
 
-[Direct Assignments](https://karafka.io/docs/Pro-Direct-Assignments) offer a fundamentally different approach: you reconfigure consumers to use the `assign` API instead of `subscribe`, so they never join a group. This skips `JoinGroup` and `SyncGroup` entirely: the broken group's stuck membership state is irrelevant. Consumers connect directly to specific topic-partitions and start processing without any group membership negotiation. They still read and commit offsets through the group coordinator of their consumer group, so point them at a consumer group with a healthy group coordinator.
+[Direct Assignments](https://karafka.io/docs/Pro-Direct-Assignments) offer a fundamentally different approach: you reconfigure consumers to use the `assign` API instead of `subscribe`, so they never join a group. This skips `JoinGroup` and `SyncGroup` entirely: the broken group's stuck membership state is irrelevant. Consumers connect directly to specific topic-partitions and start processing without any group membership negotiation. They still read and commit offsets through the group coordinator of their consumer group. Point them at a consumer group with a healthy group coordinator.
 
 ```ruby
 routes.draw do
@@ -222,7 +222,7 @@ end
 
 This is best used as an immediate operational bypass to restore consumption while the cluster issue is being investigated and resolved in parallel. Unlike the Kafka CLI playbook below, it needs no broker operations and no tombstone writes.
 
-The important trade-off is that each process consumes exactly the partitions you assign: there is no rebalance and no automatic failover to other processes. Offset tracking still runs through the group coordinator of the consumer group: `assign true` starts each partition from its committed offset, and the consumers' commits are written to the group. A practical approach during recovery is to pair Direct Assignments with `read_committed_offsets` to seed the correct starting offset:
+The important trade-off is that each process consumes exactly the partitions you assign: there is no rebalance and no automatic failover to other processes. Offset tracking still runs through the group coordinator of the consumer group. `assign true` starts each partition from its committed offset, and the consumers' commits are written to the group. A practical approach during recovery is to pair Direct Assignments with `read_committed_offsets` to seed the correct starting offset:
 
 ```ruby
 # Read the last known-good offsets from the broken group
@@ -236,11 +236,11 @@ recovered = Karafka::Admin::Recovery.read_committed_offsets(
 Karafka::Admin::ConsumerGroups.seek('my-broken-group-v2', recovered)
 ```
 
-Once the group coordinator is healthy again, you can transition back to a standard subscribed group by removing the `assign` directive and pointing consumers at a group name that has been pre-seeded with the correct offsets via `Karafka::Admin::ConsumerGroups.seek`.
+Once the group coordinator is healthy again, you can transition back to a standard subscribed group. Remove the `assign` directive and point consumers at a group name pre-seeded with the correct offsets via `Karafka::Admin::ConsumerGroups.seek`.
 
 ## Alternative: Kafka CLI Recovery Playbook
 
-When a cluster-level repair is necessary, or as a fallback if the above approach cannot be used in a specific environment, the following Kafka CLI procedure forces a fresh group coordinator load on a healthy broker, deletes the stuck group to write tombstones that neutralize conflicting records, and then restores the original leader layout.
+Use the Kafka CLI playbook below when a cluster-level repair is necessary, or when another approach does not fit your environment. It forces a fresh group coordinator load on a healthy broker. It then deletes the stuck group to write tombstones that neutralize conflicting records, and restores the original leader layout.
 
 This requires Kafka CLI tools (`kafka-reassign-partitions`, `kafka-leader-election`, `kafka-consumer-groups`), available in any standard Kafka distribution image such as `confluentinc/cp-kafka:8.0.2`.
 
