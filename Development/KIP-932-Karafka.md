@@ -43,6 +43,8 @@ This document captures the design decisions, architectural choices, naming conve
 - Membership coordinated via `ShareGroupHeartbeat`, with a process similar to KIP-848
 - Consumer and share groups share the same broker namespace; names must not collide
 
+**No lock renewal in the librdkafka preview:** the preview share consumer supports only ACCEPT, RELEASE, and REJECT acknowledgments. It has no acquisition-lock renewal, so the parts of this design that use RENEW cannot be built on it yet.
+
 ### Semantic Consequences for Karafka
 
 - **No partition affinity:** records with the same key may land on different consumers
@@ -170,12 +172,32 @@ Broker's lock expiry (30s default) redelivers them to another consumer. No custo
 
 ### Four Patterns for Different Retry Semantics
 
-| Goal | Pattern |
-| --- | --- |
-| Retry with broker-decided timing | Plain RELEASE |
-| Retry with precise delay, stays on this worker | RENEW + in-worker sleep + retry |
-| Retry with precise delay, goes back to group | RENEW + delay structure + RELEASE |
-| Retry with long delay (> lock ceiling) | RELEASE + delay topic |
+<table>
+  <thead>
+    <tr>
+      <th>Goal</th>
+      <th>Pattern</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Retry with broker-decided timing</td>
+      <td>Plain RELEASE</td>
+    </tr>
+    <tr>
+      <td>Retry with precise delay, stays on this worker</td>
+      <td>RENEW + in-worker sleep + retry</td>
+    </tr>
+    <tr>
+      <td>Retry with precise delay, goes back to group</td>
+      <td>RENEW + delay structure + RELEASE</td>
+    </tr>
+    <tr>
+      <td>Retry with long delay (> lock ceiling)</td>
+      <td>RELEASE + delay topic</td>
+    </tr>
+  </tbody>
+</table>
 
 ### Delivery Count Semantics
 
@@ -222,13 +244,36 @@ A single poll may return records from multiple partitions. Users may want differ
 
 A first-class object per topic that decides how to split a poll result into jobs:
 
-| Builder | Behavior |
-| --- | --- |
-| `PerMessage` (default) | N records, N jobs, one per record |
-| `PerBatch` | N records, 1 job (or chunked by `max_messages_per_job`) |
-| `PerPartition` | Records grouped by partition within the poll |
-| `PerKey` | Records grouped by message key |
-| `Custom` | User-supplied lambda or subclass |
+<table>
+  <thead>
+    <tr>
+      <th>Builder</th>
+      <th>Behavior</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>PerMessage</code> (default)</td>
+      <td>N records, N jobs, one per record</td>
+    </tr>
+    <tr>
+      <td><code>PerBatch</code></td>
+      <td>N records, 1 job (or chunked by <code>max_messages_per_job</code>)</td>
+    </tr>
+    <tr>
+      <td><code>PerPartition</code></td>
+      <td>Records grouped by partition within the poll</td>
+    </tr>
+    <tr>
+      <td><code>PerKey</code></td>
+      <td>Records grouped by message key</td>
+    </tr>
+    <tr>
+      <td><code>Custom</code></td>
+      <td>User-supplied lambda or subclass</td>
+    </tr>
+  </tbody>
+</table>
 
 ### Configuration
 
@@ -322,13 +367,42 @@ Higher-priority share groups ask for records more often; lower-priority ones sle
 
 ### What Replaces Each Use Case
 
-| Use case | Consumer group | Share group |
-| --- | --- | --- |
-| Backpressure | Pause partitions when saturated | Do not poll when workers are busy (tight loop handles this) |
-| Retry with backoff | Pause + seek | RELEASE, or delay structure |
-| Long-running job | Pause partition for heartbeats | RENEW the lease |
-| Manual pause | `consumer.pause` | Stop polling (consumer-wide, no `pause` API) |
-| Throttling | Per-partition throttling | `poll_interval` on the share group |
+<table>
+  <thead>
+    <tr>
+      <th>Use case</th>
+      <th>Consumer group</th>
+      <th>Share group</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Backpressure</td>
+      <td>Pause partitions when saturated</td>
+      <td>Do not poll when workers are busy (tight loop handles this)</td>
+    </tr>
+    <tr>
+      <td>Retry with backoff</td>
+      <td>Pause + seek</td>
+      <td>RELEASE, or delay structure</td>
+    </tr>
+    <tr>
+      <td>Long-running job</td>
+      <td>Pause partition for heartbeats</td>
+      <td>RENEW the lease</td>
+    </tr>
+    <tr>
+      <td>Manual pause</td>
+      <td><code>consumer.pause</code></td>
+      <td>Stop polling (consumer-wide, no <code>pause</code> API)</td>
+    </tr>
+    <tr>
+      <td>Throttling</td>
+      <td>Per-partition throttling</td>
+      <td><code>poll_interval</code> on the share group</td>
+    </tr>
+  </tbody>
+</table>
 
 ### No Per-Partition Pause, No Per-Record Pause
 
