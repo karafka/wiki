@@ -17,7 +17,7 @@ The Karafka FAQ is organized into the following categories for easier navigation
     <tr>
       <td><a href="/docs/Basics-FAQ-Consuming/">Consuming</a></td>
       <td>Consumer lifecycle, offsets, rebalancing, seek, idle, revocation</td>
-      <td>46</td>
+      <td>47</td>
     </tr>
     <tr>
       <td><a href="/docs/Basics-FAQ-Producing/">Producing</a></td>
@@ -27,7 +27,7 @@ The Karafka FAQ is organized into the following categories for easier navigation
     <tr>
       <td><a href="/docs/Basics-FAQ-Errors-and-Troubleshooting/">Errors and Troubleshooting</a></td>
       <td>Specific error messages, SSL/SASL, connectivity, debugging</td>
-      <td>37</td>
+      <td>36</td>
     </tr>
     <tr>
       <td><a href="/docs/Basics-FAQ-Performance-and-Scaling/">Performance and Scaling</a></td>
