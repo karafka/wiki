@@ -292,7 +292,7 @@ Furthermore, with no arguments in the initialize method, this API structure is d
 
 ## Can I retrieve all messages produced in a single topic using Karafka?
 
-Yes, you can consume all messages from a specific topic in Karafka by setting up a new consumer for that topic or using the [Iterator API](Pro-Iterator-API).
+Yes, you can consume all messages still present in a topic, either with a new consumer or with the [Iterator API](Pro-Iterator-API). Messages removed by retention or compaction are not available to either. A new consumer reads from the beginning only when its consumer group has no committed offsets for that topic. It also needs `initial_offset` set to `earliest`, the default; see [Setting Initial Offset Position](Basics-Consuming-Messages#setting-initial-offset-position).
 
 If your primary aim is to get the count of messages, you might have to maintain a counter as you consume the messages.
 
