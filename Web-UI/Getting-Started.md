@@ -100,7 +100,7 @@ The Karafka Web UI has CLI (Command-Line Interface) commands to install, migrate
         </tr>
         <tr>
             <td>uninstall</td>
-            <td>Removes the Web UI topics and the `Karafka::Web.enable!` line from your boot file. The `Karafka::Web.setup` block and other customizations must be removed by hand.</td>
+            <td>Removes the Web UI topics and the <code>Karafka::Web.enable!</code> line from your boot file. The <code>Karafka::Web.setup</code> block and other customizations must be removed by hand.</td>
             <td><code>karafka-web uninstall</code></td>
             <td>N/A</td>
         </tr>
