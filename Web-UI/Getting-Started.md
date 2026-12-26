@@ -66,7 +66,7 @@ To use it:
       <img src="https://karafka.io/assets/misc/printscreens/web-ui.png" alt="Karafka Web UI"/>
     </p>
 
-## Karafka Web UI CLI commands
+## Karafka Web UI CLI Commands
 
 The Karafka Web UI has CLI (Command-Line Interface) commands to install, migrate, reset, and uninstall it. Below is a detailed breakdown of these commands and their specific functionalities.
 
@@ -100,7 +100,7 @@ The Karafka Web UI has CLI (Command-Line Interface) commands to install, migrate
         </tr>
         <tr>
             <td>uninstall</td>
-            <td>Removes the Web UI topics and the <code>Karafka::Web.enable!</code> line from your boot file. The <code>Karafka::Web.setup</code> block and other customizations must be removed by hand.</td>
+            <td>Removes the Web UI topics and the <code>Karafka::Web.enable!</code> line from your boot file. You must remove the <code>Karafka::Web.setup</code> block and other customizations by hand.</td>
             <td><code>karafka-web uninstall</code></td>
             <td>N/A</td>
         </tr>
