@@ -43,6 +43,8 @@ This document captures the design decisions, architectural choices, naming conve
 - Membership coordinated via `ShareGroupHeartbeat`, with a process similar to KIP-848
 - Consumer and share groups share the same broker namespace; names must not collide
 
+**No lock renewal in the librdkafka preview:** the preview share consumer supports only ACCEPT, RELEASE, and REJECT acknowledgments. It has no acquisition-lock renewal, so the parts of this design that use RENEW cannot be built on it yet.
+
 ### Semantic Consequences for Karafka
 
 - **No partition affinity:** records with the same key may land on different consumers
