@@ -220,7 +220,7 @@ routes.draw do
 end
 ```
 
-This is best used as an immediate operational bypass to restore consumption while the cluster issue is being investigated and resolved in parallel. It is the fastest path back to processing - no broker operations and no tombstone writes required.
+This is best used as an immediate operational bypass to restore consumption while the cluster issue is being investigated and resolved in parallel. Unlike the Kafka CLI playbook below, it needs no broker operations and no tombstone writes.
 
 The important trade-off is that each process consumes exactly the partitions you assign: there is no rebalance and no automatic failover to other processes. Offset tracking still runs through the group coordinator of the consumer group: `assign true` starts each partition from its committed offset, and the consumers' commits are written to the group. A practical approach during recovery is to pair Direct Assignments with `read_committed_offsets` to seed the correct starting offset:
 
