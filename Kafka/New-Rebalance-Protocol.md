@@ -1,12 +1,12 @@
-# Consumer Group Rebalance Protocol (KIP-848)
+# Next-Generation Consumer Group Protocol (KIP-848)
 
-[KIP-848](https://cwiki.apache.org/confluence/display/KAFKA/KIP-848%3A+The+Next+Generation+of+the+Consumer+Rebalance+Protocol) introduces a next-generation consumer group rebalance protocol that can deliver up to 20x faster rebalances while eliminating stop-the-world pauses. This guide focuses specifically on using this protocol with Karafka - certain KIP-848 features and limitations not relevant to Karafka applications are intentionally omitted.
+[KIP-848](https://cwiki.apache.org/confluence/display/KAFKA/KIP-848%3A+The+Next+Generation+of+the+Consumer+Rebalance+Protocol) introduces a next-generation consumer group protocol that can deliver up to 20x faster rebalances while eliminating stop-the-world pauses. This guide focuses specifically on using this protocol with Karafka - certain KIP-848 features and limitations not relevant to Karafka applications are intentionally omitted.
 
 !!! info "Low-Level Protocol Details"
 
     Parts of this documentation are based on the [librdkafka KIP-848 documentation](https://github.com/confluentinc/librdkafka/blob/v2.12.0/INTRODUCTION.md#next-generation-consumer-group-protocol-kip-848). Big thank you to the librdkafka team for allowing me to build upon their excellent documentation.
 
-    For detailed low-level information about the next generation consumer group protocol, including internal implementation details and protocol specifications, see the librdkafka documentation linked above.
+    For detailed low-level information about the next-generation consumer group protocol, including internal implementation details and protocol specifications, see the librdkafka documentation linked above.
 
 ## Overview
 
@@ -134,14 +134,14 @@ Before migrating:
 
 ### Rolling Migration
 
-KIP-848 supports live migration without downtime. When the first consumer using the new protocol joins a group, the coordinator will automatically transition the entire group.
+KIP-848 supports live migration without downtime. When the first consumer using the new protocol joins a group, the group coordinator automatically transitions the entire group. In a non-empty group, this upgrade requires the broker setting `group.consumer.migration.policy` to be `bidirectional` (default) or `upgrade`.
 
 1. Update your Karafka configuration to enable `'group.protocol': 'consumer'` and remove deprecated properties.
 
 1. Deploy the updated configuration using a rolling restart:
 
     - Restart the first consumer instance
-    - The group coordinator will transition to the new protocol
+    - If the broker allows the upgrade, the group coordinator transitions the group to the new protocol
     - Continue restarting remaining consumers one at a time
     - Monitor for any errors during the rollout
 
@@ -151,7 +151,7 @@ KIP-848 supports live migration without downtime. When the first consumer using 
 
 ### Rollback
 
-If issues arise, remove `'group.protocol': 'consumer'` from your configuration and restart consumers. The coordinator will automatically convert back to classic protocol when the last new-protocol consumer leaves.
+If issues arise, remove `'group.protocol': 'consumer'` from your configuration and restart consumers. The group coordinator converts the group back to the classic protocol when the last new-protocol consumer leaves while classic members remain. This downgrade requires the broker setting `group.consumer.migration.policy` to be `bidirectional` (default) or `downgrade`.
 
 ### Migration Checklist
 
@@ -238,7 +238,7 @@ KIP-848 introduces several important behavioral changes compared to the classic 
 
 ### Session Timeout and Message Fetching
 
-- **KIP-848 Behavior:** When the Group Coordinator becomes unreachable, consumers **will continue fetching and processing messages** but will not be able to commit offsets. The consumer will only be fenced once a heartbeat response is received from the Coordinator indicating the session has expired.
+- **KIP-848 Behavior:** When the group coordinator becomes unreachable, consumers **will continue fetching and processing messages** but will not be able to commit offsets. The consumer will only be fenced once a heartbeat response is received from the group coordinator indicating the session has expired.
 
 - **Classic Protocol:** Consumers stopped fetching messages when the client-side session timeout expired, even if the broker was unreachable.
 
@@ -298,7 +298,7 @@ If you are migrating to the consumer protocol and use regex-based subscriptions,
 
 KIP-848 introduces new error conditions:
 
-- **STALE_MEMBER_EPOCH:** Consumer's state is behind the coordinator. This will usually resolve automatically within seconds. Alert if errors persist.
+- `STALE_MEMBER_EPOCH`: The consumer's state is behind the group coordinator. This will usually resolve automatically within seconds. Alert if errors persist.
 
 - **FENCED_MEMBER_EPOCH:** Consumer must rejoin the group. This indicates serious coordination issues requiring investigation.
 
