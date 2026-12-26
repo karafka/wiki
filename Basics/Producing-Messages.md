@@ -128,8 +128,7 @@ end
 # config/initializers/solid_queue.rb
 
 # In the default `fork` mode this closes the producer in each worker
-# process, after the worker has waited for its running jobs for up to
-# `SolidQueue.shutdown_timeout`
+# process whose running jobs finish within `SolidQueue.shutdown_timeout`
 SolidQueue.on_worker_exit do
   ::Karafka.producer.close
 end
