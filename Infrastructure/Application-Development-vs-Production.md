@@ -185,7 +185,7 @@ To ensure a smooth transition when adjusting the classic protocol assignment str
 
 1. **Backup Configuration**: Start the process by backing up your existing Kafka and Karafka configurations. This creates a recovery point in case complications arise.
 
-1. **Test in a Non-Production Environment**: Before rolling out changes in a live setting, validate the new strategy in a controlled, non-production environment.
+1. **Test in a Non-Production Environment**: Before you roll out the change, validate the new strategy in a controlled environment.
 
 1. **Shutdown Consumers**: To sidestep the `Inconsistent group protocol` error and other issues, stop **all** consumers in the consumer group **before** the change.
 
