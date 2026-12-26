@@ -1,17 +1,17 @@
 # Consumer Lag Spikes and Offset Resets
 
-A specific failure pattern can cause consumer lag to jump suddenly from near zero to the full topic retention window - potentially hours or days of lag - then slowly drain over time before repeating on a regular schedule. This document explains the two main causes of this pattern, how to tell them apart, and what to do about each.
+A specific failure pattern can cause consumer lag to jump suddenly from near zero to the full topic retention window. That jump can mean hours or days of lag. The lag then drains slowly, and the pattern repeats on a regular schedule. This document explains the two main causes of this pattern, how to tell them apart, and what to do about each.
 
 ## Symptom Pattern
 
 The observable symptoms are distinctive:
 
-- Consumer lag for one or more topics rises near-vertically from about zero to the topic's full retention age (for example, from 0 seconds to 9 days of lag within minutes)
+- Consumer lag for one or more topics rises near-vertically from about zero to the topic's full retention age. For example, lag can go from 0 seconds to 9 days within minutes
 - The lag plateau sits at or near the retention ceiling, then drains slowly over several hours as the consumer reprocesses already-consumed messages
 - The pattern repeats on a regular schedule - often daily - and may intensify during periods of higher deployment or scaling activity
-- Only a subset of topics may be affected; topics with higher message rates tend to show the most visible spikes because more messages are reprocessed per unit of time
+- Only a subset of topics may be affected. Topics with higher message rates tend to show the most visible spikes. More messages are reprocessed per unit of time on those topics
 
-The key diagnostic signal is the vertical rise. A genuine message backlog from slow consumption ramps up gradually at a finite slope. A near-instant jump to multi-day lag is only physically possible if the consumer's offset pointer has been moved backward to an older position - an offset rewind or offset reset.
+The key diagnostic signal is the vertical rise. A genuine message backlog from slow consumption ramps up gradually at a finite slope. A near-instant jump to multi-day lag is only physically possible if the consumer's offset pointer has been moved backward to an older position. That is an offset rewind or an offset reset.
 
 <p align="center">
   <img src="https://karafka.io/assets/misc/charts/consumer_groups_offset_rewinds/example-spikes.png" alt="consumer lag spikes caused by offset rewinds" />
@@ -21,7 +21,7 @@ The key diagnostic signal is the vertical rise. A genuine message backlog from s
 
 Before investigating client or broker bugs, rule out the most common operational causes of the same symptom:
 
-- Consumer downtime longer than the retention window - if a consumer group was stopped or severely lagging while the topic's retention policy trimmed past its committed offset, Kafka legitimately returns `offset_out_of_range` and the client resets to earliest. This is expected behavior, not a bug.
+- Consumer downtime longer than the retention window. If a consumer group was stopped or severely lagging while the topic's retention policy trimmed past its committed offset, Kafka legitimately returns `offset_out_of_range`. The client then resets per `auto.offset.reset`. Karafka sets it from `initial_offset`, `earliest` by default, unless you set `auto.offset.reset` in the `kafka` scope. This is expected behavior, not a bug.
 - Manual offset reset - an operator running `kafka-consumer-groups.sh --reset-offsets --to-earliest` or equivalent tooling against the group will produce an identical lag spike.
 - Retention misconfiguration - `log.retention.ms` or `retention.bytes` set too aggressively relative to consumer throughput can cause the committed offset to continuously fall off the front of the log.
 
@@ -29,23 +29,23 @@ If none of these apply and the pattern recurs without any operator action, the b
 
 ## Root Cause: librdkafka Cooperative-Sticky Bugs
 
-Three related librdkafka issues interact with the `cooperative-sticky` partition assignment strategy. They have different fix versions:
+Three related librdkafka issues interact with the `cooperative-sticky` partition assignment strategy. The latest Karafka release ships librdkafka with the fixes for the first two.
 
-- [#4686](https://github.com/confluentinc/librdkafka/issues/4686) - The direct cause of the lag-to-retention-ceiling pattern. During a cooperative rebalance, partitions a consumer is keeping (not losing) are implicitly resumed. This can cause the consumer to resume fetching from a previous stale position rather than from the correct committed offset. If that stale position has since been trimmed by retention, the next fetch gets an `offset_out_of_range` response and the client resets to earliest - pinning lag at the full retention age. The librdkafka issue text describes the result as the consumer resuming "from a previous position"; the offset_out_of_range path is the most common consequence when the stale position has aged out of the retention window. Fixed in librdkafka 2.4.0 (PR #4636).
-- [#4059](https://github.com/confluentinc/librdkafka/issues/4059) - The timed auto-committer could attempt commits during a cooperative rebalance, causing `illegal_generation` errors that trigger follow-up rebalances, which can cascade into an extended rebalance loop. This increases the frequency of rebalances and therefore the number of opportunities to hit #4686. Fixed in librdkafka 2.10.0 (PR #4908).
-- [#3891](https://github.com/confluentinc/librdkafka/issues/3891) - When a consumer shuts down, the remaining consumers may experience several rapid successive rebalance cycles, each a further opportunity to trip #4686. A maintainer indicated in 2024 this is likely the same root cause as #4059, though the issue itself remains open on GitHub as of this writing.
+- [#4686](https://github.com/confluentinc/librdkafka/issues/4686) - The direct cause of the lag-to-retention-ceiling pattern. During a cooperative rebalance, partitions a consumer is keeping (not losing) are implicitly resumed. This can cause the consumer to resume fetching from a previous stale position rather than from the correct committed offset. If retention has since trimmed that stale position, the next fetch gets an `offset_out_of_range` response. The client then resets per `auto.offset.reset`. With `earliest`, that pins lag at the full retention age. The librdkafka issue text describes the result as the consumer resuming "from a previous position". The offset_out_of_range path is the most common consequence when the stale position has aged out of the retention window.
+- [#4059](https://github.com/confluentinc/librdkafka/issues/4059) - Manual commits sent during a cooperative rebalance can cause `illegal_generation` errors that trigger follow-up rebalances, which can cascade into an extended rebalance loop. This increases the frequency of rebalances and therefore the number of opportunities to hit #4686.
+- [#3891](https://github.com/confluentinc/librdkafka/issues/3891) - When a consumer shuts down, the remaining consumers may experience several rapid successive rebalance cycles, each a further opportunity to trip #4686. A maintainer indicated in 2024 that this is likely the same root cause as #4059. The issue itself remains open on GitHub as of this writing.
 
 ### What Makes #4686 Fire
 
-Bug #4686 does not require any explicit pause/resume from your application code. The implicit resume that `cooperative-sticky` issues on kept partitions during a rebalance is enough to trigger the stale-fetch-start path. Any `cooperative-sticky` consumer on librdkafka below `2.4.0` is exposed whenever a rebalance occurs.
+Bug #4686 does not require any explicit pause/resume from your application code. The implicit resume that `cooperative-sticky` issues on kept partitions during a rebalance is enough to trigger the stale-fetch-start path. Any `cooperative-sticky` consumer on a Karafka release without the fix is exposed whenever a rebalance occurs.
 
-The reset always lands at the full retention ceiling rather than a small backward nudge because the stale anchor points to a position that retention has long since trimmed. Each rebalance produces a full-retention-age lag spike, drains over hours as the consumer catches up, then repeats on the next rebalance.
+How far back the rewind goes depends on the stale position. If retention has trimmed it and `auto.offset.reset` is `earliest`, the reset lands at the full retention ceiling, not a small backward nudge. Each such rebalance produces a full-retention-age lag spike, which drains over hours as the consumer catches up, then repeats on the next rebalance.
 
 ### Why the Pattern Is Often Daily
 
 A daily spike cadence typically points to a scheduled external trigger rather than random broker noise.
 
-<table border="1">
+<table>
   <thead>
     <tr>
       <th>Trigger</th>
@@ -68,19 +68,19 @@ A daily spike cadence typically points to a scheduled external trigger rather th
   </tbody>
 </table>
 
-If the cadence accelerates, look for an increase in deployment frequency, more aggressive autoscaling, or continuing broker instability that is generating additional rebalances above the baseline.
+If the cadence accelerates, look for an increase in deployment frequency or more aggressive autoscaling. Also look for continuing broker instability that generates more rebalances above the baseline.
 
 ## Root Cause: Broker-Side Log Segment Race (Older Kafka Versions)
 
-A separate class of bugs in older Apache Kafka broker versions can produce identical symptoms: consumer lag jumps to the retention ceiling even when the consumer is keeping up fine. Unlike the librdkafka cooperative-sticky issue, these are broker-side races and affect all Kafka consumer clients, not just librdkafka-based ones.
+A separate class of bugs in older Apache Kafka broker versions is a race with log segment rolls. KAFKA-9543 can produce the lag pattern described above even when the consumer is keeping up fine. Unlike the librdkafka cooperative-sticky issue, these are broker-side races and affect all Kafka consumer clients, not just librdkafka-based ones.
 
 ### KAFKA-2236 (Kafka < 0.10.0)
 
 **JIRA:** [KAFKA-2236](https://issues.apache.org/jira/browse/KAFKA-2236) - Fixed in Kafka **0.10.0.0** (May 2016)
 
-A race condition in the broker's offset request handler: a concurrent log segment roll can occur between the broker reading segment metadata and serving the offset response, producing a corrupted reply. The consumer receives an invalid offset and resets per `auto.offset.reset`. This can fire even when the consumer has zero lag and is a pure broker-side race. It manifests more often when topics use aggressive time-based segment rolling (`segment.ms` set low), which increases the frequency of rolls and therefore the window for the race.
+A race condition affects the broker's offset request handler. While the broker answers one offset request, it reads the size of the newest log segment twice. If that segment is empty at the first read and takes an append before the second, the broker fails the request. It logs `Error while responding to offset request` with a `java.lang.ArrayIndexOutOfBoundsException` and returns an error with no offsets. The old Scala consumer reports it as `kafka.common.UnknownException`. This can fire even when the consumer has zero lag. It is a pure broker-side race. It happens more often when topics use aggressive time-based segment rolling (`segment.ms` set low). Each roll starts a fresh segment, so more rolls mean more chances for an append to land between the two reads.
 
-If your cluster is on Kafka 0.8.x or 0.9.x and you see this pattern, upgrading the brokers to 0.10.0+ resolves it. Heroku Kafka customers encountered this on older cluster tiers before Heroku migrated them to 0.10.x and later.
+If your brokers are on Kafka 0.8.x or 0.9.x and you see this error in the broker log, upgrade them to 0.10.0.0 or later.
 
 ### KAFKA-9543 (Kafka 2.4.0 - 2.5.0)
 
@@ -94,7 +94,7 @@ If you are running Kafka 2.4.0, 2.4.1, or 2.5.0, upgrading to 2.5.1 or later res
 
 ### Distinguishing the Broker Race from the librdkafka Bug
 
-<table border="1">
+<table>
   <thead>
     <tr>
       <th>Signal</th>
@@ -110,11 +110,11 @@ If you are running Kafka 2.4.0, 2.4.1, or 2.5.0, upgrading to 2.5.1 or later res
     </tr>
     <tr>
       <td>Affected client types</td>
-      <td>librdkafka-based clients using <code>cooperative-sticky</code> only</td>
+      <td>librdkafka-based clients. The implicit resume needs <code>cooperative-sticky</code>.</td>
       <td>All consumer clients</td>
     </tr>
     <tr>
-      <td>Timing of spike</td>
+      <td>Timing</td>
       <td>Correlates with rebalance events</td>
       <td>Correlates with log segment roll events</td>
     </tr>
@@ -165,7 +165,7 @@ What to look for immediately after a rebalance in the debug output:
 - An `offset_out_of_range` response from the broker
 - A subsequent reset to the earliest available offset
 
-The combination of resume -> stale fetch position -> out-of-range -> reset-to-earliest is the fingerprint of #4686. If the out-of-range errors appear without a preceding rebalance and correlate instead with segment roll timing visible in broker logs, the broker-side race is more likely.
+The combination of resume -> stale fetch position -> out-of-range -> reset-to-earliest is the fingerprint of #4686. If the out-of-range errors appear without a preceding rebalance, look at broker logs. If they correlate with segment roll timing there, the KAFKA-9543 race is more likely.
 
 ### Use `auto.offset.reset` as a Diagnostic Discriminator
 
@@ -195,7 +195,7 @@ end
 
 When an `offset_out_of_range` error appears in logs, the broker includes the partition's low and high watermarks alongside the requested offset. The watermark values identify which sub-case you are in:
 
-<table border="1">
+<table>
   <thead>
     <tr>
       <th>Requested offset vs watermarks</th>
@@ -214,7 +214,7 @@ When an `offset_out_of_range` error appears in logs, the broker includes the par
   </tbody>
 </table>
 
-Upgrading to the latest Karafka release fixes the #4686 path, and upgrading Kafka brokers fixes the segment races. A genuine retention overrun is expected behavior, not a bug. A requested offset above the high watermark points to broker data loss or to the KAFKA-9543 race, which correlates with segment roll events and needs the broker upgrade. For the data loss case, investigate broker-side log integrity for the affected partitions.
+Upgrading to the latest Karafka release fixes the #4686 path, and upgrading Kafka brokers fixes the segment races. A genuine retention overrun is expected behavior, not a bug. A requested offset above the high watermark points to broker data loss or to the KAFKA-9543 race. The KAFKA-9543 race correlates with segment roll events and needs the broker upgrade. For the data loss case, investigate broker-side log integrity for the affected partitions.
 
 ## Mitigating the librdkafka Issue Without Upgrading
 
@@ -222,7 +222,7 @@ If upgrading to the latest Karafka release is **not** immediately feasible, two 
 
 ### Switch to an Eager Partition Assignor
 
-The `cooperative-sticky` strategy is the prerequisite for #4686. Switching to an eager assignor (`range` or `roundrobin`) eliminates the implicit-resume path entirely: eager rebalances revoke all partitions from all members first, then reassign, so there is no "kept partition resume" step for the bug to exploit.
+The implicit resume that a `cooperative-sticky` rebalance issues is what triggers #4686 in this pattern. Switching to an eager assignor (`range` or `roundrobin`) eliminates the implicit-resume path entirely. Eager rebalances revoke all partitions from all members first, then reassign. There is no "kept partition resume" step for the bug to exploit.
 
 ```ruby
 class KarafkaApp < Karafka::App
@@ -261,7 +261,7 @@ class KarafkaApp < Karafka::App
 end
 ```
 
-The `group.instance.id` **must** be stable across restarts (so the rejoining consumer is recognized as the same member) and **unique** within the consumer group (no two consumers may share an ID). If the ID is not stable, every restart generates a new member identity and triggers a rebalance.
+The `group.instance.id` **must** be stable across restarts. The rejoining consumer is then recognized as the same member. It **must** also be **unique** within the consumer group: no two consumers may share an ID. If the ID is not stable, every restart generates a new member identity and triggers a rebalance.
 
 !!! tip "Deriving a Stable ID on Heroku and Kubernetes"
 
@@ -283,9 +283,9 @@ Pairing `group.instance.id` with a `session.timeout.ms` large enough to cover th
 
 ## Permanent Fix: Upgrade to the Latest Karafka
 
-Upgrading to the latest available Karafka release is the permanent resolution for the librdkafka issues described in this document that have a fix (#4686 and #4059). The broker-side segment races need a Kafka broker upgrade. Karafka ships bug fixes and patch releases frequently - staying current means you automatically receive all cumulative fixes, including librdkafka updates, without having to track individual issue fix versions. Running significantly behind the latest release increases the risk of operating on known bugs that have already been resolved upstream.
+Upgrading to the latest available Karafka release is the permanent resolution for the librdkafka issues described here that have a fix. These are #4686 and #4059. The broker-side segment races need a Kafka broker upgrade. Karafka ships bug fixes and patch releases frequently. Staying current means you automatically receive all cumulative fixes, including librdkafka updates. You do not have to track individual issue fix versions. Running significantly behind the latest release increases the risk of operating on known bugs that have already been resolved upstream.
 
-Before upgrading, review the [upgrade guides](Upgrades-Upgrading) for any breaking changes between your current and target versions, as some version-to-version changes can produce consumer group behavior that looks similar to the offset-reset pattern described in this document. See the [Versions Lifecycle and EOL](Upgrades-Versions-Lifecycle-and-EOL) page for the current support status of each release series.
+Before upgrading, review the [upgrade guides](Upgrades-Upgrading) for any breaking changes between your current and target versions. Some version-to-version changes can produce consumer group behavior that looks similar to the offset-reset pattern described here. See the [Versions Lifecycle and EOL](Upgrades-Versions-Lifecycle-and-EOL) page for the current support status of each release series.
 
 ## See Also
 
