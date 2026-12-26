@@ -297,7 +297,7 @@ This call places the wrapped message into the designated scheduled messages topi
 
 ### Message Key Uniqueness and Ordering Management
 
-When using this feature, understand dispatched messages keys and their uniqueness operations. Each message sent to the scheduler must have a distinct key within its partition to ensure accurate scheduling and prevent any potential overlaps or errors during the dispatch process.
+When using this feature, understand how Karafka uses the keys of dispatched messages. Each message sent to the scheduler must have a distinct key within its partition to ensure accurate scheduling and prevent any potential overlaps or errors during the dispatch process.
 
 By default, Karafka generates a unique key for each scheduled message envelope. This key is a combination of the topic to which the message will eventually be dispatched and a UUID. The formula used is something akin to: "{target_topic}-{UUID}". This key is then assigned to the `:key` field in the envelope, ensuring that each message is uniquely identified within the scheduling system.
 
@@ -307,7 +307,7 @@ This generated key serves multiple purposes:
 
 - **Management**: Facilitates updating or canceling the scheduled dispatch of the message.
 
-Suppose the original message contains `partition_key` or a direct `partition` reference and the envelope has no `key`. In that case, Karafka uses the message `partition` as the envelope `partition_key`, even when the envelope sets its own `partition_key`. Without a message `partition`, it copies the message `partition_key` unless the envelope already sets one. Consecutive messages with the same details then go to the same partition. This holds while the scheduled messages topic keeps its partition count. With `enable.idempotence` set to `true`, they reach the target topic in order.
+Karafka can set the envelope `partition_key` itself. To cancel or update the message, take the `partition_key` from the hash that `.schedule` returned.
 
 If you prefer to use your key instead of relying on the auto-generated key, you can provide your chosen key directly in the envelope. When you specify your key this way, Karafka will use it without generating a new one. This approach allows you to maintain consistency or alignment with other systems or data structures you might be using:
 
@@ -327,7 +327,7 @@ enveloped = Karafka::Pro::ScheduledMessages.schedule(
 
 !!! warning "Ensure Unique Custom Keys"
 
-    The custom key you use must remain unique within the scheduled messages topic's partition context. Reusing the same key for multiple messages in the same partition is not advisable. A later message overwrites the earlier one in the scheduling system, even when their scheduled times differ. An exception: the earlier message is still pending when the later one is written. Pending means not dispatched and not cancelled. If that earlier message is due on an earlier UTC day and is dispatched on that day, its tombstone removes the later one instead.
+    The custom key you use must remain unique within the scheduled messages topic's partition context. Reusing the same key for multiple messages in the same partition is not advisable. A later message overwrites the earlier one in the scheduling system, even when their scheduled times differ. An exception: when the later message is for a later UTC day, an earlier message that is still pending can still be dispatched. Pending means not dispatched and not cancelled.
 
 If you must ensure that particular messages are dispatched in a specific order, you can use the `partition_key` field in the envelope. While the key may still be automatically generated to maintain uniqueness, setting the `partition_key` to a value that matches the underlying message key ensures that:
 
@@ -375,7 +375,7 @@ The unique key is critical in the cancellation process for several reasons:
 
 !!! tip "Cancellations Require the Same `partition_key`"
 
-    When the schedule used a `partition_key`, use the same `partition_key` when you cancel. A cancellation stops only the scheduled message in the partition that receives it. A cancellation sent to a different partition does not stop the dispatch. When the envelope has no `key`, `.schedule` can set the envelope `partition_key` itself. Check the hash `.schedule` returned: when it has a `partition_key`, use the same value in the cancellation envelope.
+    When the schedule used a `partition_key`, use the same `partition_key` when you cancel. A cancellation stops only the scheduled message in the partition that receives it. A cancellation sent to a different partition does not stop the dispatch. Karafka can set the envelope `partition_key` itself. Check the hash `.schedule` returned: when it has a `partition_key`, use the same value in the cancellation envelope.
 
 ### Updating Scheduled Messages
 
