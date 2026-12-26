@@ -18,7 +18,7 @@ Understand how Karafka Web UI interacts with different topics:
 
 - **Commands Topic (Pro Commanding)**: With Karafka Pro and commanding enabled (the Pro default), each consumer process also reads the commands topic (`karafka_consumers_commands` by default) continuously, outside the Web UI consumer group. [Commanding](Pro-Web-UI-Commanding) describes the traffic it generates and how to disable it.
 
-- **Error and Other Topics (Key-Value Storage)**: Topics such as the errors topic (`karafka_errors` by default) and the states topic (`karafka_consumers_states` by default) serve as key-value stores. While consumer errors and state information are **sent** to these topics by your Karafka processes, the Web UI does **not actively consume** them. Instead, the Web UI reads from these topics on-demand when you access specific pages (e.g., viewing errors in the UI). This is expected behavior and not a misconfiguration.
+- **Error and State Topics (Read On-Demand)**: The states topic (`karafka_consumers_states` by default) is a compacted key-value store that holds only the latest aggregated state. The errors topic (`karafka_errors` by default) keeps each error as a separate message. While consumer errors and state information are **sent** to these topics by your Karafka processes, the Web UI does **not actively consume** them. Instead, the Web UI reads from these topics on-demand when you access specific pages (e.g., viewing errors in the UI). This is expected behavior and not a misconfiguration.
 
 This design ensures efficient resource usage: only the reports topic and, on Karafka Pro with commanding enabled, the commands topic require continuous processing, while other data is accessed as needed.
 
