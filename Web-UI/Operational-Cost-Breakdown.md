@@ -37,7 +37,7 @@ The number of messages consumed by your regular Karafka consumers **does not dir
 - Command usage frequency (affects commands topic volume)
 - Fixed 5-second intervals for reports and 2.5-second intervals for state and metrics reporting
 
-<table border="1">
+<table>
     <thead>
         <tr>
             <th>Factor</th>
@@ -88,7 +88,7 @@ The number of messages consumed by your regular Karafka consumers **does not dir
 
 Below, you can find an example calculation that you can use to understand what factors and how they impact running Karafka with Web UI enabled.
 
-<table border="1">
+<table>
     <thead>
         <tr>
             <th>Category</th>
