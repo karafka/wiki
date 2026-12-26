@@ -133,7 +133,7 @@ If you do not use Declarative Topics, make sure to create those topics manually 
 
 Setting the replication factor for Kafka topics used by the scheduled messages feature to more than 1 in production environments is crucial. The replication factor determines how many copies of the data are stored across different Kafka brokers. Having a replication factor greater than 1 ensures that the data is highly available and fault-tolerant, even in the case of broker failures.
 
-For example, if you set a replication factor of 3, Kafka will store the data on three different brokers. If one broker goes down, the data is still accessible from the other two brokers, ensuring that your scheduled messages continue to be dispatched without interruption.
+For example, if you set a replication factor of 3, Kafka will store the data on three different brokers. If one broker goes down, the data is still accessible from the other two brokers.
 
 Here is an example of how to reconfigure the scheduled messages topics so they have replication factor of 3:
 
@@ -327,7 +327,7 @@ enveloped = Karafka::Pro::ScheduledMessages.schedule(
 
 !!! warning "Ensure Unique Custom Keys"
 
-    The custom key you use must remain unique within the scheduled messages topic's partition context. Reusing the same key for multiple messages in the same partition is not advisable: a later message overwrites the earlier one in the scheduling system, even when their scheduled times differ. When the earlier message is already loaded for the current day and the later one is scheduled for a later day, the earlier one stays and its tombstone later removes the new schedule.
+    The custom key you use must remain unique within the scheduled messages topic's partition context. Reusing the same key for multiple messages in the same partition is not advisable: a later message overwrites the earlier one in the scheduling system, even when their scheduled times differ. When the earlier message is due on an earlier UTC day, it is dispatched first and its tombstone removes the later one, unless log compaction has already removed the earlier message before its day is loaded.
 
 If you must ensure that particular messages are dispatched in a specific order, you can use the `partition_key` field in the envelope. While the key may still be automatically generated to maintain uniqueness, setting the `partition_key` to a value that matches the underlying message key ensures that:
 
@@ -381,7 +381,7 @@ The unique key is critical in the cancellation process for several reasons:
 
 Karafka's Scheduled Messages feature allows updating messages that have already been scheduled but not yet dispatched. This functionality is crucial when a scheduled message's content, timing, or conditions need to be modified before its dispatch.
 
-Updating a scheduled message in Karafka involves a straightforward process similar to scheduling a new message, with a key distinction: you must use the same unique envelope key used for the original scheduling, and the same `partition_key` when the schedule used one. The update then overwrites the old schedule in the partition that holds it. An update sent to another partition leaves the old schedule active, so both messages are dispatched. When the old schedule is already loaded for the current day and the update moves it to a later day, the old schedule stays and its tombstone later removes the update.
+Updating a scheduled message in Karafka involves a straightforward process similar to scheduling a new message, with a key distinction: you must use the same unique envelope key used for the original scheduling, and the same `partition_key` when the schedule used one. The update then overwrites the old schedule in the partition that holds it. An update sent to another partition leaves the old schedule active, so both messages are dispatched. An update that moves a schedule to a later UTC day is lost: the old schedule is dispatched first and its tombstone removes the update. Only log compaction that removes the old message before its day is loaded prevents this, and Kafka does not guarantee when it runs.
 
 To update the scheduled message:
 
@@ -405,7 +405,7 @@ To update the scheduled message:
     )
     ```
 
-1. **Dispatch the Updated Message**: Send the updated message using Karafka’s producer. This step replaces the original scheduled message with the new content and timing in the scheduling system:
+1. **Dispatch the Updated Message**: Send the updated message using Karafka’s producer:
 
     ```ruby
     Karafka.producer.produce_async(updated_message)
