@@ -12,7 +12,7 @@ Karafka is a framework that allows applications to interact with multiple Kafka 
 
     - The `Karafka.producer` will always refer to the primary cluster defined unless overwritten.
 
-    - Active Job jobs, when scheduled with Karafka's Active Job backend, will also always go to the primary cluster.
+    - Active Job jobs enqueued with the `:karafka` adapter go to the cluster of the producer that produces them. By default this is `Karafka.producer` (`config.producer`), so they go to the primary cluster. With Karafka Pro, a job class can set the `:producer` option in `karafka_options` to use a different producer ([Enhanced Active Job](Pro-Consumer-Groups-Enhanced-Active-Job#custom-producervariant-usage)).
 
 4. Admin Operations and Web UI:
 
