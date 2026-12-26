@@ -6,7 +6,7 @@
 
     Parts of this documentation are based on the [librdkafka KIP-848 documentation](https://github.com/confluentinc/librdkafka/blob/v2.12.0/INTRODUCTION.md#next-generation-consumer-group-protocol-kip-848). Big thank you to the librdkafka team for allowing me to build upon their excellent documentation.
 
-    For detailed low-level information about the next generation consumer group protocol, including internal implementation details and protocol specifications, see the librdkafka documentation linked above.
+    For detailed low-level information about the next-generation consumer group protocol, including internal implementation details and protocol specifications, see the librdkafka documentation linked above.
 
 ## Overview
 
@@ -134,14 +134,14 @@ Before migrating:
 
 ### Rolling Migration
 
-KIP-848 supports live migration without downtime. When the first consumer using the new protocol joins a group, the group coordinator will automatically transition the entire group.
+KIP-848 supports live migration without downtime. When the first consumer using the new protocol joins a group, the group coordinator automatically transitions the entire group. In a non-empty group, this upgrade requires the broker setting `group.consumer.migration.policy` to be `bidirectional` (default) or `upgrade`.
 
 1. Update your Karafka configuration to enable `'group.protocol': 'consumer'` and remove deprecated properties.
 
 1. Deploy the updated configuration using a rolling restart:
 
     - Restart the first consumer instance
-    - The group coordinator will transition to the new protocol
+    - If the broker allows the upgrade, the group coordinator transitions the group to the new protocol
     - Continue restarting remaining consumers one at a time
     - Monitor for any errors during the rollout
 
@@ -151,7 +151,7 @@ KIP-848 supports live migration without downtime. When the first consumer using 
 
 ### Rollback
 
-If issues arise, remove `'group.protocol': 'consumer'` from your configuration and restart consumers. The group coordinator will automatically convert back to classic protocol when the last new-protocol consumer leaves.
+If issues arise, remove `'group.protocol': 'consumer'` from your configuration and restart consumers. The group coordinator converts the group back to the classic protocol when the last new-protocol consumer leaves while classic members remain. This downgrade requires the broker setting `group.consumer.migration.policy` to be `bidirectional` (default) or `downgrade`.
 
 ### Migration Checklist
 
