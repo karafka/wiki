@@ -31,7 +31,7 @@ Karafka.monitor.subscribe(
     memory_limit: 2048, # Memory limit in MB (2048 MB = 2 GB)
     consuming_ttl: 5 * 60 * 1_000, # 5 minutes in ms
     polling_ttl: 5 * 60 * 1_000, # 5 minutes in ms
-    stability_ttl: 5 * 60 * 1_000 # 5 minutes in ms (uses librdkafka statistics)
+    stability_ttl: 5 * 60 * 1_000 # 5 minutes in ms
   )
 )
 ```
