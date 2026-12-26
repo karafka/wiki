@@ -129,7 +129,7 @@ end
 ```ruby
 # config/initializers/solid_queue.rb
 
-# This code will close the producer in each worker process
+# This code closes the producer in each worker process
 SolidQueue.on_worker_stop do
   ::Karafka.producer.close
 end
@@ -186,7 +186,7 @@ end
 
 ## Producing to Multiple Clusters
 
-Karafka, by default, provides a producer that sends messages to a specified Kafka cluster. If you do not configure it otherwise, this producer will always produce messages to the default cluster that you have configured Karafka to work with. If you specify one Kafka cluster in your configuration, all produced messages will be sent to this cluster. This is the out-of-the-box behavior and works well for many setups with a single cluster.
+Karafka, by default, provides a producer that sends messages to a specified Kafka cluster. If you do not configure it otherwise, this producer always produces messages to the default cluster that you have configured Karafka to work with. If you specify one Kafka cluster in your configuration, all produced messages are sent to this cluster.
 
 However, you may have a more complex setup where you need to produce messages to different Kafka clusters based on certain logic or conditions. Then you need a more customized setup. In such cases, configure a producer for each cluster you want to produce to. This allows for distinct producer configurations for each cluster, making it possible to produce to any of them as needed.
 
