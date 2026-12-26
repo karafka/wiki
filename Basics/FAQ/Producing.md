@@ -87,7 +87,7 @@ There are a few things to keep in mind, though:
 1. Producers should be long-lived.
 1. Producers should be closed before the process shutdown to ensure proper resource finalization.
 1. You need to instrument each producer using the WaterDrop instrumentation API.
-1. Karafka itself uses the `Karafka.producer` internal reasons such as error tracking, DLQ dispatches, and more. This means that the default producer instance should be configured to operate within the scope of Karafka's internal functionalities.
+1. Karafka itself uses `Karafka.producer` for internal reasons such as error tracking, DLQ dispatches, and more. This means that the default producer instance should be configured to operate within the scope of Karafka's internal functionalities.
 
 ## Is there a way to run Karafka in a producer-only mode?
 
