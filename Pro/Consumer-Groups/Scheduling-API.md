@@ -4,7 +4,7 @@ The Scheduling API was designed to control when specific consumption jobs are pl
 
 1. **Granular Control Over Job Execution**: With this API, developers can dictate when a job enters the processing queue, enabling previously unattainable precision. This control is essential for scenarios where the timing of job execution is critical to the overall system performance.
 
-2. **Efficient Resource Distribution**: By controlling when jobs are queued, the scheduling API facilitates granular resource allocation. This feature is handy in environments where resources are limited or must be distributed effectively among multiple tasks.
+2. **Efficient Resource Distribution**: By controlling when jobs are queued, the scheduling API lets you allocate resources more precisely. This feature is handy in environments where resources are limited or must be distributed effectively among multiple tasks.
 
 3. **Strategic Job Sequencing**: The API allows for the sequencing of jobs so that some can be withheld until others are completed. This capability is crucial for maintaining dependencies between tasks and ensuring that high-priority jobs are processed promptly.
 
@@ -346,7 +346,7 @@ In Karafka, during recovery scenarios, there is a specific exception to the usua
 
 1. **Recovery Process**: When Karafka encounters a critical error, it may need to reset the given subscription group connection to Kafka. This is part of its recovery mechanism.
 
-1. **Clearing Jobs with `#clear` Method**: Karafka invokes the `#clear` scheduler method to facilitate this recovery, providing the ID of the subscription group being reset.
+1. **Clearing Jobs with `#clear` Method**: Karafka invokes the `#clear` scheduler method to help with this recovery. It provides the ID of the subscription group being reset.
 
 1. **Matching Jobs with `#group_id`**: Jobs in the scheduler that have not been scheduled yet should be matched against this group ID using their `#group_id` method.
 

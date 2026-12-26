@@ -50,7 +50,7 @@ Karafka::Web.setup do |config|
 end
 ```
 
-Once the dedicated Web UI producer is set up, it becomes the default for all Web UI components. It handles tasks such as reporting consumer states, tracking producers' errors, and producing aggregated data states. Additionally, if there is a need to republish data, this producer facilitates the process directly from the Web UI.
+Once the dedicated Web UI producer is set up, it becomes the default for all Web UI components. It handles tasks such as reporting consumer states, tracking producers' errors, and producing aggregated data states. Additionally, if there is a need to republish data, this producer lets you do it directly from the Web UI.
 
 ## See Also
 

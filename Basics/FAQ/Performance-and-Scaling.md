@@ -217,7 +217,7 @@ By properly configuring consumer and subscription groups and optimizing Kafka co
 
 ## How should I handle the migration to different consumer groups for parallel processing?
 
-Migrating to different consumer groups to facilitate parallel processing involves a few considerations:
+Migrating to different consumer groups to process messages in parallel involves a few considerations:
 
 - **Offset Management**: When introducing new consumer groups, they typically consume from the latest or earliest offset by default. This behavior can be managed using the `Karafka::Admin.seek_consumer_group` feature, allowing you to specify the starting offset for each new consumer group.
 

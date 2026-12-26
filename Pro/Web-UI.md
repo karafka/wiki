@@ -204,7 +204,7 @@ Example result of a custom stylesheet that adds an environment banner:
 
 ### CSS Targeting by Controller and Action
 
-To facilitate more granular styling, the Web UI automatically adds special CSS classes to the `<body>` element:
+For more granular styling, the Web UI automatically adds special CSS classes to the `<body>` element, except on exception pages:
 
 - `.controller-NAME` - Contains the current controller name (e.g., `controller-dashboard`)
 - `.action-NAME` - Contains the current action name (e.g., `action-index`)

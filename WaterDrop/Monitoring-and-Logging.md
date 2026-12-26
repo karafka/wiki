@@ -116,7 +116,7 @@ Karafka [Web UI](Web-UI-Getting-Started) is a user interface for the Karafka fra
 
 ## Logger Listener
 
-WaterDrop comes equipped with a `LoggerListener`, a useful feature designed to facilitate the reporting of WaterDrop's operational details directly into the assigned logger. The `LoggerListener` provides a convenient way of tracking the events and operations that occur during the usage of WaterDrop, enhancing transparency and making debugging and issue tracking easier.
+WaterDrop comes equipped with a `LoggerListener`, a useful feature designed to help report WaterDrop's operational details directly into the assigned logger. The `LoggerListener` provides a convenient way of tracking the events and operations that occur during the usage of WaterDrop. This enhances transparency and makes debugging and issue tracking easier.
 
 However, this Logger Listener is not subscribed by default. This means that WaterDrop does not automatically send operation data to your logger out of the box. This design choice has been made to give users greater flexibility and control over their logging configuration.
 

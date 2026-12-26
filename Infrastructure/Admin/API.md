@@ -1098,7 +1098,7 @@ Adjusting consumer group offsets to "earliest" or "latest" helps control where c
 
 Conversely, the "latest" offset is the high watermark. It is one greater than the offset of the last message fully replicated to all in-sync replicas of the partition. Setting the offset to "latest" means consumption starts with new messages, which is ideal for applications focused on real-time data.
 
-The `Karafka::Admin.seek_consumer_group` method facilitates easy adjustment of offsets to either "earliest" or "latest", applicable across entire topics or specific partitions:
+The `Karafka::Admin.seek_consumer_group` method lets you adjust offsets to either "earliest" or "latest", applicable across entire topics or specific partitions:
 
 ```ruby
 # Adjust offsets for specific partitions

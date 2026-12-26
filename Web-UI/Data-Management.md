@@ -27,7 +27,7 @@ Karafka Web UI emphasizes strict schema management:
 - **Handling of Schema Changes**: In the event of schema modifications, Karafka Web UI employs a rigorous approach:
     - **Older Schemas**: Reports with outdated schemas are migrated in-place to the current schema and their state is tracked (so the status page can still show basic upgrade reporting details), prioritizing backward compatibility over consistency. Detailed statistics aggregation is skipped for these reports, since their old structure cannot be reasoned about reliably.
 
-    - **Newer Schemas**: A report with a newer schema raises an error in the Web UI materialization consumer, so it pauses and backs off until an upgraded consumer takes over. Your own consumers keep running. This facilitates zero-downtime rolling upgrades.
+    - **Newer Schemas**: A report with a newer schema raises an error in the Web UI materialization consumer. That consumer pauses and backs off until an upgraded consumer takes over. Your own consumers keep running. This makes zero-downtime rolling upgrades possible.
 
 ## Migrations and Consistency in Materialized Topics
 
