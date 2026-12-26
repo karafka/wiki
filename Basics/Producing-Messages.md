@@ -38,7 +38,7 @@ For more details on how to use the WaterDrop producer and its various message pr
 
 ## Messages Piping
 
-If you are looking for message piping in Kafka-based systems, see [Piping](Pro-Consumer-Groups-Piping) to get familiar with the message piping feature exclusive to Karafka Pro. This feature offers synchronous and asynchronous forwarding capabilities with enhanced traceability, which is perfect for streamlining data workflows.
+If you are looking for message piping in Kafka-based systems, see [Piping](Pro-Consumer-Groups-Piping) to get familiar with the message piping feature exclusive to Karafka Pro. This feature offers synchronous and asynchronous forwarding capabilities with enhanced traceability.
 
 ## Producer Shutdown
 
@@ -49,8 +49,6 @@ This is because the `#close` method flushes any pending messages in the producer
 !!! info "Skipping `#close` Loses Messages and Leaks Resources"
 
     If you do not call `#close`, some messages may not be sent to the Kafka broker. This can result in lost or incomplete data. In addition, calling `#close` also releases any resources held by the producer, such as network connections, file handles, and memory buffers. Failing to release these resources can lead to memory leaks, socket exhaustion, or other system-level issues. These issues can impact the stability and performance of your application.
-
-Overall, calling `#close` on the Karafka producer is a best practice. It helps ensure reliable and efficient message delivery to Kafka while promoting your application stability and scalability.
 
 In the following sections, you can find an example of how to `#close` the producer used in various Ruby processes.
 
@@ -129,8 +127,9 @@ end
 ```ruby
 # config/initializers/solid_queue.rb
 
-# This code closes the producer in each worker process
-SolidQueue.on_worker_stop do
+# This code closes the producer in each worker process after that worker
+# has waited for its running jobs to finish
+SolidQueue.on_worker_exit do
   ::Karafka.producer.close
 end
 
@@ -188,7 +187,7 @@ end
 
 Karafka, by default, provides a producer that sends messages to a specified Kafka cluster. If you do not configure it otherwise, this producer always produces messages to the default cluster that you have configured Karafka to work with. If you specify one Kafka cluster in your configuration, all produced messages are sent to this cluster.
 
-However, you may have a more complex setup where you need to produce messages to different Kafka clusters based on certain logic or conditions. Then you need a more customized setup. In such cases, configure a producer for each cluster you want to produce to. This allows for distinct producer configurations for each cluster, making it possible to produce to any of them as needed.
+However, you may have a more complex setup where you need to produce messages to different Kafka clusters based on certain logic or conditions. In such cases, configure a producer for each cluster you want to produce to.
 
 You can override the `#producer` method in your consumer. This lets you determine which cluster to produce to based on the consumer logic or the message being consumed. By doing so, you can define a cluster-aware producer instance that aligns with your application's logic.
 
@@ -224,8 +223,6 @@ end
 ```
 
 The Web UI relies on per-producer listeners to monitor asynchronous errors. If you craft your consumers and use the Web UI, make sure that you configure this integration appropriately.
-
-This flexibility in Karafka lets you manage and direct message flow in multi-cluster Kafka environments. You can use it to route data to the right place based on your application's unique requirements.
 
 ## See Also
 
