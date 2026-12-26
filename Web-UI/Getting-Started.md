@@ -100,7 +100,7 @@ The Karafka Web UI has CLI (Command-Line Interface) commands to install, migrate
         </tr>
         <tr>
             <td>uninstall</td>
-            <td>Removes all the Karafka Web UI topics and cleans up all related configurations and setups.</td>
+            <td>Removes the Web UI topics and the `Karafka::Web.enable!` line from your boot file. The `Karafka::Web.setup` block and other customizations must be removed by hand.</td>
             <td><code>karafka-web uninstall</code></td>
             <td>N/A</td>
         </tr>
@@ -434,8 +434,9 @@ If you want to fully reset the Web UI state, you can run the `bundle exec karafk
 If you want to remove Karafka Web UI, you need to:
 
 1. Remove all the Web app routes from your routing.
-2. Run `bundle exec karafka-web uninstall`.
-3. Remove `karafka-web` from your `Gemfile`.
+2. Run `bundle exec karafka-web uninstall`. It removes the Web UI topics and the `Karafka::Web.enable!` line from your boot file.
+3. Remove the `Karafka::Web.setup` block and any other Web UI customizations from your boot file.
+4. Remove `karafka-web` from your `Gemfile`.
 
 And that is all.
 
