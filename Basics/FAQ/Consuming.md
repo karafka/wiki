@@ -158,7 +158,7 @@ To set the retention policy of a Kafka topic, you can use Kafka's built-in reten
 
 In Kafka, there is no explicit need to mark messages as "consumed" in bulk because Kafka's offset mechanism takes care of this automatically.
 
-The moment you consume a message from a specific topic partition at a particular offset, Kafka considers all previous messages up to that offset as consumed.
+Consuming a message does not change anything in Kafka. Kafka knows the progress of your consumer group only through its committed offset. Only a commit changes that offset.
 
 Kafka maintains a commit log that records the offset of each message within a topic partition. A committed offset is the offset of the next message to consume. On a restart or a failure, consumption resumes from the last committed offset, so it continues with the message at that offset. Messages consumed after that commit are read again.
 
@@ -198,7 +198,7 @@ There are a few ways to do that:
 
 No, using the `#seek` method in a Karafka consumer does not reset the committed offset.
 
-In Karafka, the `#seek` method is used to manually set the position of the next record that should be fetched, i.e., it changes the current position of the consumer. However, it does not affect the committed offset stored in Kafka.
+In Karafka, the `#seek` method is used to manually set the position of the next message that should be fetched, i.e., it changes the current position of the consumer. However, it does not affect the committed offset stored in Kafka.
 
 The committed offset is the offset of the next message to consume, so after recovery or failover, the consumer group resumes from it and does not read the messages before it again.
 
