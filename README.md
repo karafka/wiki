@@ -72,7 +72,7 @@ Several files in this repository are automatically generated and should not be e
 - `Librdkafka/Errors.md` - librdkafka error reference
 - `Librdkafka/Statistics.md` - librdkafka statistics documentation
 - `Librdkafka/Configuration.md` - librdkafka configuration documentation
-- `Operations/Instrumentation-Events.md` - Instrumentation events
+- `Infrastructure/Instrumentation-Events.md` - Instrumentation events
 - `WaterDrop/Instrumentation-Events.md` - WaterDrop instrumentation events
 
 These files include header comments indicating their auto-generated status.

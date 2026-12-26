@@ -31,7 +31,7 @@
     - **Impact:** Medium
     - **Affected:** Karafka users experiencing Kafka group coordinator `FAILED` state (`not_coordinator` errors)
 
-    This is **not** a Karafka or librdkafka issue - it originates from bugs in Apache Kafka itself. Kafka group coordinator failures caused by broker-side conditions (log compaction races, OOM, unclean restarts, network partitions, and rolling maintenance windows) can leave consumer groups permanently stuck in `initializing` state. When the coordinator enters a `FAILED` state, all group operations (`JoinGroup`, `SyncGroup`, `OffsetCommit`, `DeleteGroup`) return `not_coordinator`, and restarting consumer pods does not resolve the issue.
+    This is **not** a Karafka or librdkafka issue - it originates from bugs in Apache Kafka itself. Kafka group coordinator failures caused by broker-side conditions can leave consumer groups permanently stuck in `initializing` state. The conditions include log compaction races, OOM, unclean restarts, network partitions, and rolling maintenance windows. When the group coordinator enters a `FAILED` state, all group operations (`JoinGroup`, `SyncGroup`, `OffsetCommit`, `DeleteGroup`) return `not_coordinator`. Restarting consumer pods does not resolve the issue.
 
     **Symptoms:**
 
@@ -43,11 +43,11 @@
 
     **Current Workarounds:**
 
-    - Switch to [Direct Assignments](https://karafka.io/docs/Pro-Direct-Assignments) to bypass the coordinator entirely
-    - Use Kafka CLI tools (`kafka-reassign-partitions`, `kafka-leader-election`, `kafka-consumer-groups`) to force a coordinator reload on a healthy broker
+    - Switch to [Direct Assignments](https://karafka.io/docs/Pro-Direct-Assignments) under a healthy group name to skip group membership; offset reads and commits still go through the group coordinator
+    - Use Kafka CLI tools (`kafka-reassign-partitions`, `kafka-leader-election`, `kafka-consumer-groups`) to force a group coordinator reload on a healthy broker
     - File a support ticket with your managed Kafka provider (MSK, Confluent Cloud) to apply upstream Kafka patches
 
-    **Resolution:** The [`Karafka::Admin::Recovery` API](https://karafka.io/docs/Infrastructure-Admin-Recovery-API) has been shipped. It allows users to read committed offsets directly from the `__consumer_offsets` log (bypassing the broken coordinator), assess the blast radius across consumer groups, and migrate offsets to a new healthy consumer group - all without broker-level intervention.
+    **Resolution:** The [`Karafka::Admin::Recovery` API](https://karafka.io/docs/Infrastructure-Admin-Recovery-API) has been shipped. It reads committed offsets directly from the `__consumer_offsets` log, bypassing the broken group coordinator. It assesses the blast radius across consumer groups. You migrate the offsets to a new healthy consumer group with `Karafka::Admin::ConsumerGroups.seek`. None of this needs broker-level intervention.
 
 !!! success "[RESOLVED] February 11, 2026 - Pro License Server Hardware Failure"
 

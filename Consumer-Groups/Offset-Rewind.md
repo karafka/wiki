@@ -279,7 +279,7 @@ Pairing `group.instance.id` with a `session.timeout.ms` large enough to cover th
 
 !!! warning "Static Membership and Fencing"
 
-    Each `group.instance.id` value must be globally unique within the consumer group. If two consumers share the same ID, under the classic rebalance protocol the **existing** member is fenced with a `fenced_instance_id` error (the new joiner takes over the assignment). Under the KIP-848 next-generation protocol the behavior is reversed: the joining member is rejected with an `unreleased_instance_id` error and the existing member retains its assignment. See the [Errors and Troubleshooting FAQ](Basics-FAQ-Errors-and-Troubleshooting) for more on these errors.
+    Each `group.instance.id` value must be globally unique within the consumer group. If two consumers share the same ID, the **existing** member is fenced with a `fenced_instance_id` error under the classic protocol. The new joiner then takes over the assignment. The next-generation consumer group protocol (KIP-848) reverses this: the joining member is rejected with an `unreleased_instance_id` error. The existing member retains its assignment. See the [Errors and Troubleshooting FAQ](Basics-FAQ-Errors-and-Troubleshooting) for more on these errors.
 
 ## Permanent Fix: Upgrade to the Latest Karafka
 
@@ -294,5 +294,5 @@ Before upgrading, review the [upgrade guides](Upgrades-Upgrading) for any breaki
 - [Debugging](Infrastructure-Debugging) - Systematic approach to debugging consumer processing issues
 - [Upgrading Karafka](Upgrades-Upgrading) - Upgrade strategies, best practices, and recommendations for staying current
 - [Versions Lifecycle and EOL](Upgrades-Versions-Lifecycle-and-EOL) - Current support status of each Karafka release series
-- [New Rebalance Protocol (KIP-848)](Kafka-New-Rebalance-Protocol) - The next-generation rebalance protocol; requires a Kafka 4.0+ broker
+- [Next-Generation Consumer Group Protocol (KIP-848)](Kafka-New-Rebalance-Protocol) - Faster rebalancing
 - [librdkafka Configuration](Librdkafka-Configuration) - Reference for all librdkafka configuration properties including `partition.assignment.strategy`, `group.instance.id`, and `auto.offset.reset`

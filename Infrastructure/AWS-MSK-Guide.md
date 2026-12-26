@@ -40,9 +40,9 @@ Standard brokers follow the traditional rolling update pattern described above. 
 
     While MSK Express eliminates scheduled maintenance windows, proper instrumentation and monitoring remain essential. There have been rare but documented cases where MSK Express automatic updates caused librdkafka to enter non-recoverable states, requiring consumer or producer instance restarts. Always maintain monitoring and automated recovery mechanisms even with Express brokers.
 
-!!! tip "Coordinator Failures During Rolling Upgrades"
+!!! tip "Group Coordinator Failures During Rolling Upgrades"
 
-    MSK rolling upgrades were the primary catalyst for the development of the [Admin Recovery API](Infrastructure-Admin-Recovery-API). During rolling broker restarts, coordinator reloads can trigger epoch conflicts or other conditions that leave the `__consumer_offsets` partition in a `FAILED` state, causing affected consumer groups to become permanently stuck. If consumers remain in `initializing` state after a maintenance event and pod restarts do not help, see the [Admin Recovery API](Infrastructure-Admin-Recovery-API) for diagnostic steps and recovery procedures.
+    MSK rolling upgrades were the primary catalyst for the development of the [Admin Recovery API](Infrastructure-Admin-Recovery-API). During rolling broker restarts, group coordinator reloads can trigger epoch conflicts or other conditions. These can leave the `__consumer_offsets` partition in a `FAILED` state, and affected consumer groups become permanently stuck. If consumers remain in `initializing` state after a maintenance event and pod restarts do not help, see the [Admin Recovery API](Infrastructure-Admin-Recovery-API). It covers diagnostic steps and recovery procedures.
 
 ## Expected Errors
 
@@ -317,7 +317,7 @@ When Karafka reports "all brokers are down," it means librdkafka has temporarily
 
 3. **Metadata refresh on recovery** - Once any broker connection is restored, librdkafka immediately requests fresh cluster metadata, discovering any topology changes that occurred during the disconnection (new brokers, leadership changes, partition reassignments).
 
-4. **Consumer group protocol handles rejoining** - After reconnection, consumers automatically rejoin their consumer groups. The consumer group coordinator manages this process, reassigning partitions as needed once the consumer is back online.
+4. **Consumer group protocol handles rejoining** - After reconnection, consumers that lost their group membership automatically rejoin their consumer groups. This happens for example when the session timeout expired during the disconnection. The group coordinator manages this process and sends new partition assignments to the rejoined consumers.
 
 This recovery process means that consumers can survive:
 
@@ -486,4 +486,4 @@ This configuration allows the cluster to tolerate one broker failure while maint
 - [Deployment](Infrastructure-Deployment) - General deployment strategies including AWS
 - [Pro Rotating Credentials](Pro-Rotating-Credentials) - Rotating IAM credentials for MSK
 - [Pro Security](Pro-Security) - Security features including SASL/SCRAM authentication
-- [Admin Recovery API](Infrastructure-Admin-Recovery-API) - Recovering from coordinator failures caused by rolling upgrades
+- [Admin Recovery API](Infrastructure-Admin-Recovery-API) - Recovering from group coordinator failures caused by rolling upgrades

@@ -246,7 +246,7 @@ KIP-848 introduces several important behavioral changes compared to the classic 
 
 ### Static Group Membership Fencing
 
-- **KIP-848 Behavior:** When a duplicate `group.instance.id` is detected, the **newly joining member** will be fenced with `UNRELEASED_INSTANCE_ID` (fatal error). The existing member will continue operating.
+- **KIP-848 Behavior:** When a duplicate `group.instance.id` is detected, the **newly joining member** will be fenced with `unreleased_instance_id` (fatal error). The existing member will continue operating.
 
 - **Classic Protocol:** The **existing member** was fenced instead, allowing the new member to take over.
 
@@ -287,8 +287,8 @@ If you are migrating to the consumer protocol and use regex-based subscriptions,
 ### Unknown and Unauthorized Topics
 
 - **KIP-848 Behavior:**
-    - `UNKNOWN_TOPIC_OR_PART` is no longer returned when subscribing to a topic that is missing from the local metadata cache. The subscription proceeds, and the consumer will discover the topic when metadata refreshes.
-    - `TOPIC_AUTHORIZATION_FAILED` is reported once per heartbeat or subscription change, even if only one subscribed topic is unauthorized.
+    - `unknown_topic_or_part` is no longer returned when subscribing to a topic that is missing from the local metadata cache. The subscription proceeds, and the consumer will discover the topic when metadata refreshes.
+    - `topic_authorization_failed` is reported once per heartbeat or subscription change, even if only one subscribed topic is unauthorized.
 
 - **Classic Protocol:** Errors were reported immediately upon subscription if topics were missing from the local metadata cache.
 
@@ -298,9 +298,9 @@ If you are migrating to the consumer protocol and use regex-based subscriptions,
 
 KIP-848 introduces new error conditions:
 
-- `STALE_MEMBER_EPOCH`: The consumer's state is behind the group coordinator. This will usually resolve automatically within seconds. Alert if errors persist.
+- `stale_member_epoch`: The consumer's state is behind the group coordinator. This will usually resolve automatically within seconds. Alert if errors persist.
 
-- **FENCED_MEMBER_EPOCH:** Consumer must rejoin the group. This indicates serious coordination issues requiring investigation.
+- `fenced_member_epoch`: Consumer must rejoin the group. This indicates serious coordination issues requiring investigation.
 
 ## Summary
 

@@ -251,7 +251,7 @@ end
 
 ### Kafka Rebalancing Side Effects (Slow Consumers, Timeouts)
 
-Kafka's consumer group **rebalancing** can cause message reprocessing if not managed correctly. Rebalancing happens whenever consumers join or leave the group (e.g. scaling up/down or a crash) or occasionally due to coordinator decisions. During a rebalance, partitions may move between consumers. Karafka tries to handle this gracefully.
+Kafka's consumer group **rebalancing** can cause message reprocessing if not managed correctly. Rebalancing happens whenever consumers join or leave the group (e.g. scaling up/down or a crash) or occasionally due to group coordinator decisions. During a rebalance, partitions may move between consumers. Karafka tries to handle this gracefully.
 
 #### Graceful Rebalances
 

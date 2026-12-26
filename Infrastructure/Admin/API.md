@@ -835,7 +835,7 @@ This is a read-only and lightweight call. It does not read offsets or members. I
 
 ## Describing Consumer Groups
 
-`Karafka::Admin.describe_consumer_groups` returns the state, protocol type, partition assignor, coordinator broker, and members of each requested consumer group, with the partitions of each member. It describes all the consumer groups in one request and returns an array in the order of the group ids you provide. To describe one consumer group, take the first element:
+`Karafka::Admin.describe_consumer_groups` returns the state, protocol type, partition assignor, group coordinator broker, and members of each requested consumer group, with the partitions of each member. It describes all the consumer groups in one request and returns an array in the order of the group ids you provide. To describe one consumer group, take the first element:
 
 ```ruby
 Karafka::Admin.describe_consumer_groups(['billing']).first
@@ -901,7 +901,7 @@ Each consumer group description contains the following keys:
     </tr>
     <tr>
       <td><code>:coordinator</code></td>
-      <td>The coordinator broker of the consumer group as <code>{ id:, host:, port:, rack: }</code>, or <code>nil</code>.</td>
+      <td>The group coordinator broker of the consumer group as <code>{ id:, host:, port:, rack: }</code>, or <code>nil</code>.</td>
     </tr>
     <tr>
       <td><code>:members</code></td>
@@ -918,7 +918,7 @@ All the strings in a consumer group description are in the UTF-8 encoding, inclu
 
 - **Stopped Consumer Groups**: After a clean shutdown, a consumer group keeps its offsets but has no live members. It is reported in the `:empty` state with no members.
 
-- **Coordinator Not Ready**: On a fresh cluster, the consumer group coordinator may not be available yet. Karafka retries the `not_coordinator`, `coordinator_load_in_progress`, and `coordinator_not_available` errors for up to `admin.max_retries_duration`. When this time runs out, and on any other error Kafka reports for the consumer group, Karafka raises `Rdkafka::RdkafkaError`.
+- **Group Coordinator Not Ready**: On a fresh cluster, the group coordinator may not be available yet. Karafka retries the `not_coordinator`, `coordinator_load_in_progress`, and `coordinator_not_available` errors for up to `admin.max_retries_duration`. When this time runs out, and on any other error Kafka reports for the consumer group, Karafka raises `Rdkafka::RdkafkaError`.
 
 ## Renaming a Consumer Group
 
