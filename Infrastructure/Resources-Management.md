@@ -14,11 +14,11 @@ The Kafka cluster size can also affect the number of threads since Karafka maint
 
 This may sound like a lot, but for comparison, Puma, a popular Ruby web server in a similar app, will have around `21` to `25` threads. Having a higher thread count in Karafka is perfectly normal. Karafka is designed to handle the complexity of multiple brokers and consumer groups in a Kafka cluster, which inherently requires more threads.
 
-Karafka Pro Web-UI gives you enhanced visibility into your Karafka server processes. This includes the ability to inspect the thread count on a per-process basis. This detailed view can provide invaluable insights, helping you understand how your Karafka server is performing and where any potential bottlenecks might occur.
+Karafka Pro Web UI gives you enhanced visibility into your Karafka server processes. This includes the ability to inspect the thread count on a per-process basis. This detailed view can provide invaluable insights, helping you understand how your Karafka server is performing and where any potential bottlenecks might occur.
 
 This visibility and a sound understanding of how Karafka uses threads can be a great asset when troubleshooting performance issues or planning for future scalability.
 
-If you are interested in the total number of threads your Karafka servers use, Karafka Pro Web-UI gives you visibility into this value.
+If you are interested in the total number of threads your Karafka servers use, Karafka Pro Web UI gives you visibility into this value.
 
 This detailed view can provide invaluable insights, helping you understand how your Karafka server is performing and where any potential bottlenecks might occur.
 

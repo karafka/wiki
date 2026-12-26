@@ -2,7 +2,7 @@
 
 Karafka Web UI can support data collection, aggregation, and presentation from multiple applications from the same environment in a single dashboard. This is particularly useful for anyone dealing with micro-services that operate in the same Kafka cluster and are part of the same application.
 
-Here are the steps necessary to configure Karafka Web-UI to work in a multi-app mode:
+Here are the steps necessary to configure Karafka Web UI to work in a multi-app mode:
 
 1. Follow the [Getting Started](Web-UI-Getting-Started) guidelines and configure **each** of the applications independently. You do not have to mount the routing in every application, but each app needs to be able to report to Kafka.
 

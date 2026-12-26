@@ -1,6 +1,6 @@
 # Web UI Configuration
 
-Similar to configuring Karafka, a few configuration options can also be used in Karafka Web.
+Similar to configuring Karafka, a few configuration options can also be used in Karafka Web UI.
 
 Those options can be used to control things like topics names, frequency of data reports, encrypted data visibility, pagination settings, and more.
 
@@ -169,7 +169,7 @@ end
 
 You can configure Karafka to use a single Kafka cluster across multiple environments or applications. This can be beneficial for scenarios such as when you have different stages of development, including development, testing, staging, and production, all needing isolated data sets within the same Kafka cluster.
 
-To achieve this, each environment must maintain its unique set of Web-UI internal topics. This is accomplished by appending the environment's name to the base topic name for each Web-UI internal topic.
+To achieve this, each environment must maintain its unique set of Web UI internal topics. This is accomplished by appending the environment's name to the base topic name for each Web UI internal topic.
 Here is how you can configure it in your Karafka setup:
 
 ```ruby

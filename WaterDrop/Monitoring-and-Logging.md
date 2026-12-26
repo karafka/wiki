@@ -106,7 +106,7 @@ WaterDrop.monitor.subscribe('producer.configured') do |event|
 end
 ```
 
-## Karafka Web-UI
+## Karafka Web UI
 
 Karafka [Web UI](Web-UI-Getting-Started) is a user interface for the Karafka framework. The Web UI provides a convenient way for monitor all producers related errors out of the box.
 

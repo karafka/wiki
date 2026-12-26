@@ -95,7 +95,7 @@ Remember that this approach requires at least one additional node in your swarm 
 
 ## Web UI Topics Replication Factor
 
-When running `bundle exec karafka-web install`, Karafka Web will create needed topics with the replication factor of `2` as long as there are at least two brokers available. Such a value may not be desirable in a larger production environment.
+When running `bundle exec karafka-web install`, Karafka Web UI creates needed topics with the replication factor of `2` as long as there are at least two brokers available. Such a value may not be desirable in a larger production environment.
 
 You can increase the replication factor by providing the `--replication-factor N` with `N` being the desired replication factor in your cluster:
 
