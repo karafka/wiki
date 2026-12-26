@@ -24,7 +24,7 @@ WaterDrop (Karafka's message producer) is fundamentally asynchronous, with a syn
 
 The `queue.buffering.max.ms` parameter defines the maximum waiting time for additional messages before sending the current batch to the broker. Setting this to `0` or a very low value (like `1` ms) can help lower latency by minimizing wait times. However, this might increase overhead due to smaller batch sizes, impacting throughput and resource usage. When set to `0`, messages are produced immediately, allowing for sub-millisecond synchronous produce calls at the cost of increased CPU and network usage and lower throughput.
 
-Below are logs from dispatches with `queue.buffering.max.ms` set to `5` ms compared to `queue.buffering.max.ms` set to 0 in a local Kafka setup:
+Below are logs from produce calls with `queue.buffering.max.ms` set to `5` ms compared to `queue.buffering.max.ms` set to `0` in a local Kafka setup:
 
 ```text
 # buffer for 5ms and produce sync
@@ -44,7 +44,7 @@ Below are logs from dispatches with `queue.buffering.max.ms` set to `5` ms compa
 vs.
 
 ```text
-# dispatch immediately
+# produce immediately
 
 [waterdrop-e2c291b6b0f3] Sync producing (...) took 0.2399919033050537 ms
 [waterdrop-e2c291b6b0f3] Sync producing (...) took 0.28732800483703613 ms
@@ -75,9 +75,9 @@ vs.
 
 #### `batch.size`
 
-The `batch.size` parameter determines the maximum size of a batch of messages (in bytes) destined for the same partition. Data is sent when either the `batch.size` limit is reached or `queue.buffering.max.ms` expires, whichever happens first.
+The `batch.size` parameter determines the maximum size of a batch of messages (in bytes) destined for the same partition. librdkafka applies the limit when it adds a further message to a batch. It does not apply the limit to the first message of a batch. A message larger than `batch.size` but within `message.max.bytes` is still produced, in a batch of its own. `message.max.bytes` caps the same batch and also defaults to 1,000,000 bytes, so raising `batch.size` above it does not give larger batches unless you raise `message.max.bytes` too. Data is sent when the `batch.size` limit is reached, when the batch reaches `batch.num.messages` messages (10,000 by default), or when `queue.buffering.max.ms` expires, whichever happens first.
 
-Larger batch sizes can improve throughput by reducing network request frequency but consume more memory through pre-allocated buffers. Smaller batch sizes reduce memory usage but may increase overhead due to more frequent network calls.
+Larger batch sizes can improve throughput by reducing network request frequency. Smaller batch sizes may increase overhead due to more frequent network calls.
 
 **Sizing recommendation**: The default for `batch.size` is 1,000,000 bytes. Use this rough formula to estimate a `batch.size` for your workload:
 
@@ -103,11 +103,13 @@ The `request.required.acks` parameter determines the number of acknowledgments t
 
 Choosing the right acks setting depends on your application's requirements:
 
-- **Low Latency Needs**: Use acks=0 for the fastest message dispatch at the expense of reliability.
+- **Low Latency Needs**: Set `request.required.acks` to `0` for the fastest synchronous produce calls at the expense of reliability.
 
-- **Balanced Approach**: Use acks=1 to compromise performance and reliability, suitable for most applications.
+- **Balanced Approach**: Set `request.required.acks` to `1` to compromise performance and reliability, suitable for most applications.
 
-- **High Durability Needs**: Use acks=-1 or acks=all for critical applications where data loss is unacceptable despite the higher latency and reduced throughput.
+- **High Durability Needs**: Set `request.required.acks` to `-1` or `all` for critical applications where data loss is unacceptable despite the higher latency and reduced throughput.
+
+An idempotent or transactional producer requires `request.required.acks` to be `-1` or `all`: with `0` or `1` it fails to start.
 
 !!! tip "Fine-Tuning `acks` with WaterDrop Variants"
 
@@ -147,7 +149,7 @@ end
 
 ### Asynchronous Producing
 
-Asynchronous dispatch reduces waiting time for acknowledgments, allowing your application to continue processing tasks immediately. This significantly lowers end-to-end latency within your application and increases WaterDrop throughput.
+Asynchronous producing reduces waiting time for acknowledgments, allowing your application to continue processing tasks immediately. This significantly lowers end-to-end latency within your application and increases WaterDrop throughput.
 
 Asynchronous producing is the recommended way for any non-critical messages.
 

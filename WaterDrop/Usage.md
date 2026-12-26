@@ -827,7 +827,6 @@ BATCH_PRODUCER.setup do |config|
   config.kafka = {
     'bootstrap.servers': 'localhost:9092',
     'queue.buffering.max.ms': 1000, # Longer buffering for better batching
-    'batch.size': 64_000,           # Larger batches
     'compression.type': 'snappy'    # Compression for efficiency
   }
 end
