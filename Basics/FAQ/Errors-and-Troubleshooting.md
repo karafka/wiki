@@ -123,7 +123,7 @@ If you are seeing the following error:
 It means you want to use SSL, but `librdkafka` was built without it. You have to:
 
 1. Uninstall it by running `gem uninstall karafka-rdkafka`
-1. Install `openssl` (OS dependant but for macos, that would be `brew install openssl`)
+1. Install `openssl` (OS dependent but for macOS, that would be `brew install openssl`)
 1. Run `bundle install` again, so `librdkafka` is recompiled with SSL support.
 
 ## Why Karafka prints some of the logs with a time delay?

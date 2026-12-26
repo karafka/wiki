@@ -499,7 +499,7 @@ Transactions in WaterDrop have a dedicated documentation page to provide in-dept
 
 ## Usage Across the Application and with Ruby on Rails
 
-If you plan to both produce and consume messages using Kafka, you should install and use [Karafka](https://github.com/karafka/karafka). It integrates automatically with Ruby on Rails applications and auto-configures WaterDrop producer to make it accessible via `Karafka#producer` method:
+If you plan to both produce and consume messages using Kafka, you should install and use [Karafka](https://github.com/karafka/karafka). It integrates automatically with Ruby on Rails applications and auto-configures the WaterDrop producer to make it accessible via the `Karafka.producer` method:
 
 ```ruby
 event = Events.last

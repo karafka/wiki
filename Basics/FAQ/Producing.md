@@ -87,7 +87,7 @@ There are a few things to keep in mind, though:
 1. Producers should be long-lived.
 1. Producers should be closed before the process shutdown to ensure proper resource finalization.
 1. You need to instrument each producer using the WaterDrop instrumentation API.
-1. Karafka itself uses the `Karafka#producer` internal reasons such as error tracking, DLQ dispatches, and more. This means that the default producer instance should be configured to operate within the scope of Karafka's internal functionalities.
+1. Karafka itself uses `Karafka.producer` for internal reasons such as error tracking, DLQ dispatches, and more. This means that the default producer instance should be configured to operate within the scope of Karafka's internal functionalities.
 
 ## Is there a way to run Karafka in a producer-only mode?
 
@@ -331,7 +331,7 @@ Yes, it is possible to use a Karafka producer without a consumer in two ways:
 
 1. You can use WaterDrop, a standalone Karafka component for producing Kafka messages. WaterDrop was explicitly designed for use cases where only message production is required, with no need for consumption.
 
-1. Alternatively, if you have Karafka already in your application, avoid running the `karafka server` command, as it will not make sense without any topics to consume. You can run other processes and produce messages from them. In scenarios like that, there is no need to define any routes. `Karafka#producer` should operate without any problems.
+1. Alternatively, if you have Karafka already in your application, avoid running the `karafka server` command, as it will not make sense without any topics to consume. You can run other processes and produce messages from them. In scenarios like that, there is no need to define any routes. `Karafka.producer` should operate without any problems.
 
 Remember, if you are using Karafka without a consumer and encounter errors, ensure your consumer is set to inactive (active false), and refrain from running commands that necessitate a consumer, such as karafka server.
 
@@ -341,7 +341,7 @@ They are located in the WaterDrop wiki [idempotence section](WaterDrop-Configura
 
 ## Can I use `Karafka.producer` to produce messages that will then be consumed by Active Job jobs?
 
-You cannot use `Karafka#producer` to produce messages that will then be consumed by Active Job jobs. The reason is that when integrating Active Job with Karafka, you should use Active Job's scheduling API, specifically `Job.perform_later`, and not the Karafka producer methods.
+You cannot use `Karafka.producer` to produce messages that will then be consumed by Active Job jobs. The reason is that when integrating Active Job with Karafka, you should use Active Job's scheduling API, specifically `Job.perform_later`, and not the Karafka producer methods.
 
 Attempting to use the Karafka producer to send messages for Active Job consumption results in mismatches and errors. Karafka's Active Job integration has its way of handling messages internally, and how those messages look and what is being sent is abstracted away from the developer. The developer's responsibility is to stick with the Active Job APIs.
 
@@ -592,7 +592,7 @@ Because the OS keepalive timers default to 7,200 seconds, `socket.keepalive.enab
 
 ## How do I produce messages to a secondary Kafka cluster?
 
-When working with multiple Kafka clusters, `Karafka.producer` always targets the primary cluster. To produce messages to a secondary cluster, create a dedicated WaterDrop producer instance configured for that cluster and use it directly:
+When working with multiple Kafka clusters, `Karafka.producer` targets the primary cluster by default, unless you configure `config.producer` yourself. To produce messages to a secondary cluster, create a dedicated WaterDrop producer instance configured for that cluster and use it directly:
 
 ```ruby
 # Create a producer for the secondary cluster (typically in an initializer)

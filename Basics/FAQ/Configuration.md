@@ -100,9 +100,9 @@ It is recommended to stop Karafka server instances and then remove and recreate 
 When you attempt to stop Karafka, you may notice the following information in your logs:
 
 ```text
-Received SIGINT system signal
-Stopping Karafka server
-Forceful Karafka server stop
+[<server id>] Received SIGINT system signal
+[<server id>] Stopping Karafka server
+Forceful Karafka server stop with: N active workers and M active listeners
 ```
 
 When you ask Karafka to stop, it will wait for all the currently running jobs to finish. The `shutdown_timeout` configuration setting limits the time it waits. After this time passes and any work in listeners or workers are still being performed, Karafka will attempt to forcefully close itself, stopping all the work in the middle. If you see it happen, it means you need to either:
@@ -244,7 +244,7 @@ class KarafkaApp < Karafka::App
 end
 ```
 
-Also, remember that those settings apply to consumers **only**. `Karafka#producer` will **always** produce to the default cluster using the default settings. This may be confusing when working with things like [Dead Letter Queue](Consumer-Groups-Dead-Letter-Queue) as the producer will produce the default cluster DLQ topic despite the origin cluster. You can read more about that behavior [here](Basics-Producing-Messages#producing-to-multiple-clusters).
+Also, remember that those settings apply to consumers **only**. By default, `Karafka.producer` produces to the default cluster using the default settings, unless you configure `config.producer` yourself. This may be confusing when working with things like [Dead Letter Queue](Consumer-Groups-Dead-Letter-Queue) as the producer produces the default cluster DLQ topic despite the origin cluster. You can read more about that behavior [here](Basics-Producing-Messages#producing-to-multiple-clusters).
 
 ## What is Karafka `client_id` used for?
 
