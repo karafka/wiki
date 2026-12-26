@@ -156,15 +156,15 @@ To set the retention policy of a Kafka topic, you can use Kafka's built-in reten
 
 ## Is there a way to mark messages as consumed in bulk?
 
-In Kafka, there is no explicit need to mark messages as "consumed" in bulk because Kafka's offset mechanism takes care of this automatically.
+In Kafka, there is no explicit need to mark messages as "consumed" in bulk because Karafka's default offset management takes care of this automatically.
 
-Consuming a message does not change anything in Kafka. Kafka knows the progress of your consumer group only through its committed offset. Only a commit changes that offset.
+Consuming a message alone does not change the committed offset. Kafka knows the progress of your consumer group only through that offset, and a commit is how the consumer moves it forward. By default, Karafka marks the last message of a batch as consumed once your consumer processes the batch without an error, and commits the stored offsets automatically.
 
 Kafka maintains a commit log that records the offset of each message within a topic partition. A committed offset is the offset of the next message to consume. On a restart or a failure, consumption resumes from the last committed offset, so it continues with the message at that offset. Messages consumed after that commit are read again.
 
 When you mark a message as consumed with a higher offset, it implies that all previous messages with lower offsets have been successfully processed and considered consumed. Kafka's offset mechanism ensures that the consumer's offset is moved accordingly, indicating that those messages have been processed.
 
-While Kafka's offset mechanism automatically tracks the progress of message consumption and allows you to resume from the last committed offset, there can be scenarios where explicitly marking each message as consumed becomes beneficial. This is particularly relevant when messages are processed sequentially, with a significant time gap between consuming each message.
+While Karafka's automatic marking and committing tracks the progress of message consumption and lets you resume from the last committed offset, there can be scenarios where explicitly marking each message as consumed becomes beneficial. This is particularly relevant when messages are processed sequentially, with a significant time gap between consuming each message.
 
 In such cases, marking each message as consumed provides finer-grained control over the consuming progress. By explicitly acknowledging the consumption of each message, you keep the stored offset close to your progress, so if a crash or failure occurs during processing, the consumer repeats only the messages you processed after the last commit.
 
