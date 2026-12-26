@@ -56,7 +56,7 @@ bundle exec karafka topics migrate
 
 Two appropriate topics with the needed configuration will be created.
 
-If you do not use Declarative Topics, make sure to create those topics manually with below settings:
+If you do not use Declarative Topics, make sure to create those topics manually with the settings below:
 
 <table>
   <thead>
@@ -285,6 +285,8 @@ Below, you can find exact details on how to do this:
     )
     ```
 
+    The envelope `topic` must be the scheduled messages topic you named in routing, not its states topic.
+
 1. **Dispatch the Wrapped Message**: Once the message is wrapped with all required scheduling details, the resulting hash represents a fully prepared scheduled message. This message can then be dispatched like any other message in Karafka:
 
     ```ruby
@@ -346,7 +348,7 @@ To cancel a scheduled message:
 
 1. **Identify the Message Key**: Locate the unique key of the message you intend to cancel. This is the key that was specified or generated when the message was initially scheduled.
 
-1. **Specify the Topic**: Provide the topic where the scheduled message resides. This is essential because Karafka can handle multiple scheduling topics, and specifying the correct topic ensures the message is accurately identified and targeted for cancellation.
+1. **Specify the Topic**: Provide the scheduled messages topic where the scheduled message resides, not its states topic. Karafka can handle multiple scheduled messages topics, so the topic you provide selects which one receives the cancellation.
 
 1. **Invoke the `.cancel` Method**: Use the `.cancel` method to create a cancellation request for the scheduled message. This method requires the unique key and the topic to formulate the cancellation command properly.
 
