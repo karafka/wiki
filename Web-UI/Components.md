@@ -30,4 +30,4 @@ Below you can find the diagram of the whole data flow:
 
 !!! note "Diagram Is an Abstract Flow"
 
-    This is an **abstract** flow visualisation. Karafka Web UI works well even when there is one `karafka server` process running.
+    This is an **abstract** flow visualization. Karafka Web UI works well even when there is one `karafka server` process running.
