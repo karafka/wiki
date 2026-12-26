@@ -434,7 +434,7 @@ The Parallel Segments CLI provides three main commands:
    <tr>
      <td><code>karafka parallel_segments reset</code></td>
      <td>Reset (collapse then distribute) parallel segments</td>
-     <td>Restarting parallel processing from scratch<br>• Fixing offset inconsistencies<br>• Reconfiguring segment distribution</td>
+     <td>Restarting parallel processing from scratch<br>• Fixing offset inconsistencies<br>• Reconfiguring segment distribution: after you raise <code>count</code>, <code>reset</code> can move all segments to the original group's offset, see <a href="#reset-command">Reset Command</a></td>
    </tr>
  </tbody>
 </table>
@@ -577,7 +577,7 @@ A group with active members stops the commands too, with and without `--force`: 
 
 If `reset` stops halfway, stop all consumers of the group and run the full `reset --force` again. It recomputes the offsets from the current segment offsets. On partitions where every segment has a committed offset, a rerun completes the reset in each of these cases. The original consumer group's previous offsets are not restored. The CLI keeps no copy of them.
 
-A `-1` in the `Inconclusive offsets` output means a segment has no committed offset on that partition. On such a partition, `reset --force` keeps the original consumer group's offset and copies it to every segment. It reports no error.
+A `-1` in the `Inconclusive offsets` output means a segment has no committed offset on that partition. The check that prints it runs only without `--force`. On such a partition, `reset --force` does not change the original consumer group's offset. If the original group has a committed offset, `reset --force` copies it to every segment. If it has none either, no offsets change. Neither case reports an error.
 
 ### Validation and Safety
 
