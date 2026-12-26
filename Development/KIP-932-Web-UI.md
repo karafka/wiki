@@ -334,6 +334,7 @@ end
       <th>Fetch</th>
       <th>Poll</th>
       <th>LSO</th>
+      <th>Options</th>
     </tr>
   </thead>
 </table>
