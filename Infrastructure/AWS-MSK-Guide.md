@@ -317,7 +317,7 @@ When Karafka reports "all brokers are down," it means librdkafka has temporarily
 
 3. **Metadata refresh on recovery** - Once any broker connection is restored, librdkafka immediately requests fresh cluster metadata, discovering any topology changes that occurred during the disconnection (new brokers, leadership changes, partition reassignments).
 
-4. **Consumer group protocol handles rejoining** - After reconnection, consumers automatically rejoin their consumer groups. The group coordinator manages this process and sends new partition assignments once the consumer is back online.
+4. **Consumer group protocol handles rejoining** - After reconnection, consumers that lost their group membership, for example when the session timeout expired during the disconnection, automatically rejoin their consumer groups. The group coordinator manages this process and sends new partition assignments to the rejoined consumers.
 
 This recovery process means that consumers can survive:
 

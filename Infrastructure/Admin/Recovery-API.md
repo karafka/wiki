@@ -198,7 +198,7 @@ puts "New group maps to broker #{target[:broker_id]} (#{target[:broker_host]})"
 
 ## Alternative: Direct Assignments
 
-[Direct Assignments](https://karafka.io/docs/Pro-Direct-Assignments) offer a fundamentally different approach: rather than recovering and migrating the broken group, you reconfigure consumers to use the `assign` API instead of `subscribe`. This skips `JoinGroup` and `SyncGroup` entirely, so the group's stuck membership state is irrelevant. Consumers connect directly to specific topic-partitions and start processing without any group membership negotiation. They still read and commit offsets through the group coordinator of their consumer group, so point them at a consumer group with a healthy group coordinator.
+[Direct Assignments](https://karafka.io/docs/Pro-Direct-Assignments) offer a fundamentally different approach: you reconfigure consumers to use the `assign` API instead of `subscribe`, so they never join a group. This skips `JoinGroup` and `SyncGroup` entirely: the broken group's stuck membership state is irrelevant. Consumers connect directly to specific topic-partitions and start processing without any group membership negotiation. They still read and commit offsets through the group coordinator of their consumer group, so point them at a consumer group with a healthy group coordinator.
 
 ```ruby
 routes.draw do
@@ -220,7 +220,7 @@ routes.draw do
 end
 ```
 
-This is best used as an immediate operational bypass to restore consumption while the cluster issue is being investigated and resolved in parallel. It is the fastest path back to processing - no group migration, no broker operations, no tombstone writes required.
+This is best used as an immediate operational bypass to restore consumption while the cluster issue is being investigated and resolved in parallel. It is the fastest path back to processing - no broker operations and no tombstone writes required.
 
 The important trade-off is that each process consumes exactly the partitions you assign: there is no rebalance and no automatic failover to other processes. Offset tracking still runs through the group coordinator of the consumer group: `assign true` starts each partition from its committed offset, and the consumers' commits are written to the group. A practical approach during recovery is to pair Direct Assignments with `read_committed_offsets` to seed the correct starting offset:
 
