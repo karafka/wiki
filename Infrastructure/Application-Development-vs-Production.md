@@ -398,7 +398,7 @@ There is no way to make the classic/cooperative protocols skip the group-wide re
 
 !!! warning "KIP-848 Version Requirements"
 
-    If you adopt KIP-848 to solve this, make sure your Kafka brokers are beyond the critical bug [KAFKA-19862](https://issues.apache.org/jira/browse/KAFKA-19862). This bug could leave a group stuck in `CompletingRebalance`. See the [Next-Generation Consumer Group Protocol (KIP-848)](Kafka-New-Rebalance-Protocol#requirements) documentation for the full requirements.
+    If you adopt KIP-848 to solve this, make sure your Kafka brokers are beyond the critical bug [KAFKA-19862](https://issues.apache.org/jira/browse/KAFKA-19862). This bug can leave a group coordinator in a `FAILED` state, and group operations then return `not_coordinator`. See the [Next-Generation Consumer Group Protocol (KIP-848)](Kafka-New-Rebalance-Protocol#requirements) documentation for the full requirements.
 
 ### Monitoring Forceful Shutdowns
 

@@ -47,7 +47,7 @@
     - Use Kafka CLI tools (`kafka-reassign-partitions`, `kafka-leader-election`, `kafka-consumer-groups`) to force a group coordinator reload on a healthy broker
     - File a support ticket with your managed Kafka provider (MSK, Confluent Cloud) to apply upstream Kafka patches
 
-    **Resolution:** The [`Karafka::Admin::Recovery` API](https://karafka.io/docs/Infrastructure-Admin-Recovery-API) has been shipped. It reads committed offsets directly from the `__consumer_offsets` log, bypassing the broken group coordinator. It assesses the blast radius across consumer groups and migrates offsets to a new healthy consumer group. None of this needs broker-level intervention.
+    **Resolution:** The [`Karafka::Admin::Recovery` API](https://karafka.io/docs/Infrastructure-Admin-Recovery-API) has been shipped. It reads committed offsets directly from the `__consumer_offsets` log, bypassing the broken group coordinator. It assesses the blast radius across consumer groups. You migrate the offsets to a new healthy consumer group with `Karafka::Admin::ConsumerGroups.seek`. None of this needs broker-level intervention.
 
 !!! success "[RESOLVED] February 11, 2026 - Pro License Server Hardware Failure"
 
