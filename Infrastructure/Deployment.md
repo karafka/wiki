@@ -640,17 +640,25 @@ There are many ways to define a liveness probe for a Kubernetes deployment, and 
 - `200` - Everything works as expected, with detailed JSON status information.
 - `500` - Karafka process is not behaving as expected and should be restarted. The response body contains detailed JSON with specific failure reasons.
 
-Karafka Kubernetes liveness listener can be initialized with three important thresholds: `consuming_ttl`, `polling_ttl` and `stability_ttl`. These thresholds are used to determine if Karafka or the user code consuming from Kafka hangs for an extended time.
+Karafka Kubernetes liveness listener can be initialized with four important thresholds: `consuming_ttl`, `polling_ttl`, `stability_ttl` and `statistics_ttl`. These thresholds are used to determine if Karafka or the user code consuming from Kafka hangs for an extended time. `statistics_ttl` is off by default.
 
 If the `consuming_ttl` threshold is exceeded, it suggests that the user code consuming from Kafka is taking too long. Similarly, if the `polling_ttl` is exceeded, this means that the polling does not happen often enough. In both cases, when either of these thresholds is surpassed, the liveness endpoint configured in Karafka will respond with an HTTP 500 status code.
 
 The `stability_ttl` threshold detects a consumer group frozen in a single non-`"steady"` librdkafka `cgrp.join_state` (for example a broker stuck in `CompletingRebalance` due to bugs like KAFKA-19862). Brief non-steady periods are normal during rebalances, so the timer resets on every join state transition - only a group that stays in the same non-steady state continuously for longer than the threshold is flagged. On breach, `stability_ttl_exceeded: true` is reported in the HTTP 500 body, and the flag clears automatically once the group returns to `"steady"`.
 
-This configuration allows you to handle scenarios where Karafka hangs, or the user code consuming from Kafka becomes unresponsive. By setting appropriate values for `consuming_ttl`, `polling_ttl` and `stability_ttl`, you can tailor the liveness probe to detect and handle these situations effectively.
+The `statistics_ttl` threshold detects a client frozen by a librdkafka deadlock, for example librdkafka issue [#5476](https://github.com/confluentinc/librdkafka/issues/5476). The client's librdkafka main thread stops emitting statistics while the polling loop keeps running, so `polling_ttl` and `stability_ttl` can both miss it. A client reset cannot recover the client, so only a process restart helps.
 
-!!! warning "`stability_ttl` Requires `statistics.interval.ms`"
+When `statistics_ttl` is set, the liveness endpoint responds with HTTP 500 once a subscription group's polling loop keeps running without new statistics. The threshold counts from the client's last statistics. A client that has not emitted statistics yet - at startup or right after a client reset - does not fail the probe.
 
-    The `stability_ttl` check relies on librdkafka statistics, so it has **no effect** unless `statistics.interval.ms` is set in your `kafka` configuration. When enabled, `stability_ttl` defaults to twice the maximum `max.poll.interval.ms` across all active subscription groups.
+Set `statistics_ttl` to a positive Integer of milliseconds to enable the check; `false` or `nil` keep it off. `0`, a negative number, `true`, a Float or a String raise `Karafka::Errors::InvalidConfigurationError` when the listener is created.
+
+!!! warning "`stability_ttl` and `statistics_ttl` Rely on librdkafka Statistics"
+
+    Karafka sets `statistics.interval.ms` to 5 seconds by default. Setting it to `0` disables statistics and with them both checks. `stability_ttl` defaults to twice the maximum `max.poll.interval.ms` across all active subscription groups.
+
+!!! tip "Choosing a `statistics_ttl` Value"
+
+    Set `statistics_ttl` to 3-5x `statistics.interval.ms`. It should also exceed `internal.tick_interval` (5000 ms by default); both limits apply. Karafka may receive statistics only once per `internal.tick_interval`, so a lower value can fail the probe on a healthy process. A `Karafka.monitor` subscriber that blocks the polling loop for longer than `statistics_ttl` - for example a slow `statistics.emitted` subscriber - also fails the probe.
 
 !!! warning "Important Note on Liveness Probes in Swarm Mode"
 
@@ -672,9 +680,12 @@ Below you can find an example of how to require, configure and connect the liven
       # Make sure that consuming does not hang and does not take more than 1 minute
       consuming_ttl: 60_000,
       # Flag the process if its consumer group stays frozen in a non-steady
-      # join state for too long (requires statistics.interval.ms to be set).
+      # join state for too long.
       # Defaults to twice the max max.poll.interval.ms when left unset.
-      stability_ttl: 300_000
+      stability_ttl: 300_000,
+      # Flag the process if its client stops emitting statistics while the
+      # polling loop keeps running (4x the default statistics.interval.ms).
+      statistics_ttl: 20_000
     )
 
     Karafka.monitor.subscribe(listener)
@@ -712,6 +723,7 @@ The liveness listener returns detailed health information in JSON format:
     "polling_ttl_exceeded": false,
     "consumption_ttl_exceeded": false,
     "stability_ttl_exceeded": false,
+    "statistics_ttl_exceeded": false,
     "unrecoverable": false
   }
 }
@@ -729,6 +741,7 @@ The liveness listener returns detailed health information in JSON format:
     "polling_ttl_exceeded": true,
     "consumption_ttl_exceeded": false,
     "stability_ttl_exceeded": false,
+    "statistics_ttl_exceeded": false,
     "unrecoverable": false
   }
 }
@@ -740,7 +753,7 @@ This response format allows for more granular monitoring and debugging while mai
 
     Kubernetes liveness probes only use the HTTP status code to determine pod health - the response body is **not** visible in Kubernetes pod events or logs. When a pod is marked unhealthy and you need to understand why, manually query the liveness endpoint from inside the pod:
 
-    ```bash
+    ```shell
     kubectl exec -it <pod-name> -- curl -s http://localhost:3000/
     ```
 
@@ -748,7 +761,8 @@ This response format allows for more granular monitoring and debugging while mai
 
     - `polling_ttl_exceeded: true` - the polling loop has not run within the configured `polling_ttl`
     - `consumption_ttl_exceeded: true` - a consumer has been processing a batch longer than `consuming_ttl`
-    - `stability_ttl_exceeded: true` - the consumer group has stayed frozen in a non-steady join state longer than `stability_ttl` (requires `statistics.interval.ms`)
+    - `stability_ttl_exceeded: true` - the consumer group has stayed frozen in a non-steady join state longer than `stability_ttl`
+    - `statistics_ttl_exceeded: true` - a subscription group kept polling for longer than `statistics_ttl` after its client's last statistics
     - `unrecoverable: false | "<error_code>"` - `false` when healthy; an rdkafka error code string (e.g. `"fenced"`) when a fatal, non-recoverable error has occurred
 
 #### Extending Liveness with `#healthy?`
