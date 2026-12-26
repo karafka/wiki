@@ -107,7 +107,7 @@ If a copied message fails again, the Enhanced DLQ by default produces it back to
 
 To copy messages on a cluster other than the default one, create an instance with a custom `kafka` configuration, as with the other [Admin APIs](Infrastructure-Admin-API#multi-cluster-setup). The iterator reads with this configuration, also when the instance has an `external_client`.
 
-`Karafka.producer` produces to the default cluster, so a custom `kafka` configuration requires a `producer`. Without it, `#copy` raises `Karafka::Errors::InvalidArgumentError`.
+Unless you configure `config.producer` yourself, `Karafka.producer` produces to the default cluster, so a custom `kafka` configuration requires a `producer`. Without it, `#copy` raises `Karafka::Errors::InvalidArgumentError`.
 
 ```ruby
 PRODUCER = WaterDrop::Producer.new do |config|

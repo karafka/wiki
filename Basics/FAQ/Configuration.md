@@ -244,7 +244,7 @@ class KarafkaApp < Karafka::App
 end
 ```
 
-Also, remember that those settings apply to consumers **only**. By default, `Karafka.producer` produces to the default cluster using the default settings, unless you set `config.producer` yourself. This may be confusing when working with things like [Dead Letter Queue](Consumer-Groups-Dead-Letter-Queue) as the producer produces the default cluster DLQ topic despite the origin cluster. You can read more about that behavior [here](Basics-Producing-Messages#producing-to-multiple-clusters).
+Also, remember that those settings apply to consumers **only**. By default, `Karafka.producer` produces to the default cluster using the default settings, unless you configure `config.producer` yourself. This may be confusing when working with things like [Dead Letter Queue](Consumer-Groups-Dead-Letter-Queue) as the producer produces the default cluster DLQ topic despite the origin cluster. You can read more about that behavior [here](Basics-Producing-Messages#producing-to-multiple-clusters).
 
 ## What is Karafka `client_id` used for?
 

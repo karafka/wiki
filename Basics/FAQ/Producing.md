@@ -592,7 +592,7 @@ Because the OS keepalive timers default to 7,200 seconds, `socket.keepalive.enab
 
 ## How do I produce messages to a secondary Kafka cluster?
 
-When working with multiple Kafka clusters, `Karafka.producer` always targets the primary cluster. To produce messages to a secondary cluster, create a dedicated WaterDrop producer instance configured for that cluster and use it directly:
+When working with multiple Kafka clusters, `Karafka.producer` targets the primary cluster by default, unless you configure `config.producer` yourself. To produce messages to a secondary cluster, create a dedicated WaterDrop producer instance configured for that cluster and use it directly:
 
 ```ruby
 # Create a producer for the secondary cluster (typically in an initializer)
