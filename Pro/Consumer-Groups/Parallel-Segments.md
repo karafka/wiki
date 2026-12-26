@@ -454,8 +454,8 @@ All commands support the following options:
     <tbody>
         <tr>
             <td><code>--groups</code> or <code>--consumer_groups</code></td>
-            <td>Names of consumer groups to operate on. If not provided, operates on all parallel segments groups.</td>
-            <td><code>--groups analytics order_processing</code></td>
+            <td>Names of consumer groups to operate on. Separate multiple names with commas without spaces. If not provided, operates on all parallel segments groups.</td>
+            <td><code>--groups analytics,order_processing</code></td>
         </tr>
         <tr>
             <td><code>--force</code></td>
@@ -474,7 +474,7 @@ The `distribute` command helps you migrate from a regular consumer group to para
 karafka parallel_segments distribute
 
 # Distribute offsets for specific consumer groups only
-karafka parallel_segments distribute --groups analytics order_processing
+karafka parallel_segments distribute --groups analytics,order_processing
 
 # Force distribution even if parallel segments already have offsets
 karafka parallel_segments distribute --force
