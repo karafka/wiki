@@ -275,7 +275,7 @@ class KarafkaApp < Karafka::App
   end
 
   routes.draw do
-    pattern :visits, /_visits/ do
+    pattern :visits, /.*_visits/ do
       consumer VisitsConsumer
     end
   end
