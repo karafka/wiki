@@ -7,7 +7,7 @@
 1. [Why am I getting `error:0A000086:SSL routines::certificate verify failed` after upgrading Karafka?](#why-am-i-getting-error0a000086ssl-routinescertificate-verify-failed-after-upgrading-karafka)
 1. [Why am I seeing Broker failed to validate record (invalid_record) error?](#why-am-i-seeing-broker-failed-to-validate-record-invalid_record-error)
 1. [What does `Broker: Unknown topic or partition` error mean?](#what-does-broker-unknown-topic-or-partition-error-mean)
-1. [Why am I having problems running Karafka and Karafka Web with remote Kafka?](#why-am-i-having-problems-running-karafka-and-karafka-web-with-remote-kafka)
+1. [Why am I having problems running Karafka and Karafka Web UI with remote Kafka?](#why-am-i-having-problems-running-karafka-and-karafka-web-ui-with-remote-kafka)
 1. [Why am I getting `env: can't execute 'bash'` when installing Karafka in an Alpine Docker?](#why-am-i-getting-env-cant-execute-bash-when-installing-karafka-in-an-alpine-docker)
 1. [Why am I getting a `Local: Broker transport failure (transport)` error with the `Disconnected` info?](#why-am-i-getting-a-local-broker-transport-failure-transport-error-with-the-disconnected-info)
 1. [Why am I getting a `All broker connections are down (all_brokers_down)` error together with the `Disconnected` info?](#why-am-i-getting-a-all-broker-connections-are-down-all_brokers_down-error-together-with-the-disconnected-info)
@@ -122,7 +122,7 @@ If you are seeing the following error:
 
 It means you want to use SSL, but `librdkafka` was built without it. You have to:
 
-1. Uninstal it by running `gem remove karafka-rdkafka`
+1. Uninstall it by running `gem uninstall karafka-rdkafka`
 1. Install `openssl` (OS dependant but for macos, that would be `brew install openssl`)
 1. Run `bundle install` again, so `librdkafka` is recompiled with SSL support.
 
@@ -206,7 +206,7 @@ There are several possible reasons why this error might occur:
 
 You can use Karafka Web UI or Karafka Admin API to inspect your cluster topics and ensure that the requested topic and partition exist.
 
-## Why am I having problems running Karafka and Karafka Web with remote Kafka?
+## Why am I having problems running Karafka and Karafka Web UI with remote Kafka?
 
 Karafka and librdkafka are not designed to work over unstable and slow network connections, and these libraries contain internal timeouts on network operations that slow networks may impact. As a result, it is recommended to use a local Docker-based Kafka instance for local development. We are aware of this issue and are actively working to make these timeouts configurable in the future. Using a local Kafka instance for local development can help you avoid network-related problems and ensure a smoother development experience.
 
@@ -226,7 +226,7 @@ Failed to complete configure task
 
 you need to make sure that your Alpine-based image includes bash. Alpine Linux Docker image by default does **not** include it. To add it, make sure to add this line before you run the `bundle install` process:
 
-```shell
+```dockerfile
 RUN apk update && apk add bash
 ```
 

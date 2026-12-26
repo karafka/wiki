@@ -23,7 +23,7 @@
 1. [Why can't I see the assignment strategy/protocol for some Karafka consumer groups?](#why-cant-i-see-the-assignment-strategyprotocol-for-some-karafka-consumer-groups)
 1. [Does Kafka guarantee message processing orders within a single partition for single or multiple topics? And does this mean Kafka topics consumption run on a single thread?](#does-kafka-guarantee-message-processing-orders-within-a-single-partition-for-single-or-multiple-topics-and-does-this-mean-kafka-topics-consumption-run-on-a-single-thread)
 1. [Can I pass custom parameters during consumer initialization?](#can-i-pass-custom-parameters-during-consumer-initialization)
-1. [Can I retrieve all records produced in a single topic using Karafka?](#can-i-retrieve-all-records-produced-in-a-single-topic-using-karafka)
+1. [Can I retrieve all messages produced in a single topic using Karafka?](#can-i-retrieve-all-messages-produced-in-a-single-topic-using-karafka)
 1. [How can I get the total number of messages in a topic?](#how-can-i-get-the-total-number-of-messages-in-a-topic)
 1. [Does running #mark_as_consumed increase the processing time?](#does-running-mark_as_consumed-increase-the-processing-time)
 1. [What are Long Running Jobs in Kafka and Karafka, and when should I consider using them?](#what-are-long-running-jobs-in-kafka-and-karafka-and-when-should-i-consider-using-them)
@@ -242,7 +242,7 @@ With the classic protocol, the default assignment strategy is `range`, which mea
 
 The `range` strategy has some advantages over the `roundrobin` strategy, where partitions are distributed evenly but not contiguously among consumers.
 
-Since data is often related within the same partition, `range` can keep related data processing within the same consumer, which could lead to benefits like better caching or business logic efficiencies. This can be useful, for example, to join records from two topics with the same number of partitions and the same key-partitioning logic.
+Since data is often related within the same partition, `range` can keep related data processing within the same consumer, which could lead to benefits like better caching or business logic efficiencies. This can be useful, for example, to join messages from two topics with the same number of partitions and the same key-partitioning logic.
 
 The assignment strategy is not a one-size-fits-all solution and can be changed based on the specific use case.
 
@@ -290,9 +290,9 @@ Yes, within Kafka, the order of message processing is guaranteed for messages wi
 
 Furthermore, with no arguments in the initialize method, this API structure is designed for your customization, and there are no plans to change this in the foreseeable future.
 
-## Can I retrieve all records produced in a single topic using Karafka?
+## Can I retrieve all messages produced in a single topic using Karafka?
 
-Yes, you can consume all records from a specific topic in Karafka by setting up a new consumer for that topic or using the [Iterator API](Pro-Iterator-API).
+Yes, you can consume all messages from a specific topic in Karafka by setting up a new consumer for that topic or using the [Iterator API](Pro-Iterator-API).
 
 If your primary aim is to get the count of messages, you might have to maintain a counter as you consume the messages.
 
@@ -360,7 +360,7 @@ In conclusion, while Long Running Jobs provide a powerful tool to maintain stabi
 
 ## What is the principle of strong ordering in Kafka and its implications?
 
-Strong ordering in Kafka means that records are strictly ordered in the partition log. Karafka consumers are bound by this design, which acts as a limiter. As a result, the way data is polled and distributed within Karafka is influenced by this principle, which can impact concurrency and performance.
+Strong ordering in Kafka means that messages are strictly ordered in the partition log. Karafka consumers are bound by this design, which acts as a limiter. As a result, the way data is polled and distributed within Karafka is influenced by this principle, which can impact concurrency and performance.
 
 ## Why Karafka is consuming the same message multiple times?
 
