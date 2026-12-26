@@ -20,7 +20,7 @@ One key aspect of Karafka's handling of scheduled messages is its treatment of m
 
 When Karafka dispatches a scheduled message, it also produces a special tombstone message that goes back to the scheduled messages topic. This tombstone message serves as a marker to indicate that a particular message has already been dispatched. In case of a system failure or a consumer group rebalance, this tombstone prevents the same message from being dispatched again. See [Warranties](#warranties) for the delivery guarantees.
 
-The tombstone message effectively sets the message payload to null using the same key as the scheduled message. This is recognized by Kafka, which then uses this marker to eventually remove the message from the schedules topic. Kafka's log compaction feature looks for these null payloads and purges them during the cleanup, preventing duplicate processing and optimizing the storage by removing obsolete data. Additionally, this compaction process has the benefit of streamlining Karafka's daily schedule loading. After midnight, when the scheduler re-reads the topic to load the day's schedule, compacted messages marked with tombstone messages and subsequently removed are not even sent from Kafka. This reduces the amount of data the scheduler needs to process, allowing for faster and more efficient loading of the daily schedule, thus enhancing the overall performance and responsiveness of the scheduling system.
+The tombstone message effectively sets the message payload to null using the same key as the scheduled message. This is recognized by Kafka, which then uses this marker to eventually remove the message from the scheduled messages topic. Kafka's log compaction feature looks for these null payloads and purges them during the cleanup, preventing duplicate processing and optimizing the storage by removing obsolete data. Additionally, this compaction process has the benefit of streamlining Karafka's daily schedule loading. After midnight, when the scheduler re-reads the topic to load the day's schedule, compacted messages marked with tombstone messages and subsequently removed are not even sent from Kafka. This reduces the amount of data the scheduler needs to process, allowing for faster and more efficient loading of the daily schedule, thus enhancing the overall performance and responsiveness of the scheduling system.
 
 ## Enabling Scheduled Messages
 
@@ -145,8 +145,8 @@ class KarafkaApp < Karafka::App
 
   routes.draw do
     scheduled_messages(:scheduled_messages) do |schedules_topic, states_topic|
-      schedules_topic.config.replication_factor = 2
-      states_topic.config.replication_factor = 2
+      schedules_topic.config.replication_factor = 3
+      states_topic.config.replication_factor = 3
     end
   end
 end
@@ -183,7 +183,7 @@ When deploying Karafka's Scheduled Messages feature across multiple applications
 
 ### Consumer Group Isolation
 
-The most critical aspect of running scheduled messages across multiple applications is ensuring that each application uses a unique consumer group ID and dedicated schedule topics. This prevents applications from interfering with each other's message processing and ensures that scheduled messages are handled correctly by their intended applications.
+The most critical aspect of running scheduled messages across multiple applications is ensuring that each application uses a unique consumer group ID and dedicated scheduled messages topics. This prevents applications from interfering with each other's message processing and ensures that scheduled messages are handled correctly by their intended applications.
 
 ```ruby
 # Application 1 - "orders_app"
@@ -278,7 +278,8 @@ Below, you can find exact details on how to do this:
       epoch: future_unix_epoch_time,
       envelope: {
         # The Kafka topic designated for scheduled messages
-        # Please read other sections on the envelope details available
+        # See "Message Key Uniqueness and Ordering Management" for the
+        # envelope key and partition_key fields
         topic: 'scheduled_messages_topic'
       }
     )
@@ -290,9 +291,9 @@ Below, you can find exact details on how to do this:
     Karafka.producer.produce_async(enveloped)
     ```
 
-This call places the wrapped message into the designated scheduling topic, which remains until the specified epoch time is reached. At that time, Karafka's internal scheduling mechanism automatically processes and dispatches the message to its intended destination.
+This call places the wrapped message into the designated scheduled messages topic, which remains until the specified epoch time is reached. At that time, Karafka's internal scheduling mechanism automatically processes and dispatches the message to its intended destination.
 
-`Karafka::Pro::ScheduledMessages.schedule` merges the `envelope` hash over the envelope it builds. If you set `headers` in the `envelope`, they replace the generated headers and must include all four schedule headers listed in [External Producers Support](#external-producers-support). When one is missing, `.schedule` raises `Karafka::Errors::InvalidConfigurationError`.
+`Karafka::Pro::ScheduledMessages.schedule` merges the `envelope` hash over the envelope it builds. If you set `headers` in the `envelope`, they replace the generated headers and must include all four schedule headers listed in [External Producers Support](#external-producers-support). When one is missing, `.schedule` raises `Karafka::Errors::InvalidArgumentError`.
 
 ### Message Key Uniqueness and Ordering Management
 
@@ -306,7 +307,7 @@ This generated key serves multiple purposes:
 
 - **Management**: Facilitates updating or canceling the scheduled dispatch of the message.
 
-Suppose the original message contains `partition_key` or a direct `partition` reference. In that case, Karafka will also attempt to use any of those values as the envelope `partition_key` to ensure that consecutive messages with the same details are always dispatched to the same partition and, when `enable.idempotence` is `true`, later sent to a target topic in order.
+Suppose the original message contains `partition_key` or a direct `partition` reference. In that case, Karafka will also attempt to use any of those values as the envelope `partition_key` to ensure that consecutive messages with the same details are dispatched to the same partition and, when `enable.idempotence` is `true`, later sent to a target topic in order.
 
 If you prefer to use your key instead of relying on the auto-generated key, you can provide your chosen key directly in the envelope. When you specify your key this way, Karafka will use it without generating a new one. This approach allows you to maintain consistency or alignment with other systems or data structures you might be using:
 
@@ -326,14 +327,14 @@ enveloped = Karafka::Pro::ScheduledMessages.schedule(
 
 !!! warning "Ensure Unique Custom Keys"
 
-    The custom key you use must remain unique within the scheduler topic's partition context. Reusing the same key for multiple messages in the same partition is not advisable, as each subsequent message will overwrite the previous one in the scheduling system, regardless of their scheduled times.
+    The custom key you use must remain unique within the scheduled messages topic's partition context. Reusing the same key for multiple messages in the same partition is not advisable, as each subsequent message will overwrite the previous one in the scheduling system, regardless of their scheduled times.
 
 If you must ensure that particular messages are dispatched in a specific order, you can use the `partition_key` field in the envelope. While the key may still be automatically generated to maintain uniqueness, setting the `partition_key` to a value that matches the underlying message key ensures that:
 
 - All related messages (sharing the same raw message key) are dispatched to the same partition.
 - Messages are dispatched by their scheduled time, and messages due at the same time in the order their schedules were written.
 
-This strategy uses Kafka's partitioning mechanism, providing a predictable processing order. Messages with the same `partition_key` are guaranteed to be sent to the same partition. The order holds when `enable.idempotence` is set to `true` on `Karafka.producer`, the default producer for scheduling and dispatching. Without it, retries may reorder messages. See the [idempotence section](WaterDrop-Configuration#idempotence) in the WaterDrop configuration.
+This strategy uses Kafka's partitioning mechanism, providing a predictable processing order. Messages with the same `partition_key` are sent to the same partition while the scheduled messages topic keeps its partition count. Adding partitions can move existing keys to different partitions. See [Choosing Partition Counts](Kafka-Best-Practices#choosing-partition-counts). The order holds when `enable.idempotence` is set to `true` on `Karafka.producer`, the default producer for scheduling and dispatching. Without it, retries may reorder messages. See the [idempotence section](WaterDrop-Configuration#idempotence) in the WaterDrop configuration.
 
 ### Cancelling Scheduled Messages
 
@@ -356,7 +357,7 @@ To cancel a scheduled message:
     )
     ```
 
-1. **Dispatch the Cancellation Message**: After generating the cancellation message, it must be dispatched using Karafka's producer to ensure the cancellation is processed. This step finalizes the cancellation by publishing the tombstone message to the scheduling topic.
+1. **Dispatch the Cancellation Message**: After generating the cancellation message, it must be dispatched using Karafka's producer to ensure the cancellation is processed. This step finalizes the cancellation by publishing the tombstone message to the scheduled messages topic.
 
     ```ruby
     Karafka.producer.produce_sync(cancellation_message)
@@ -372,9 +373,9 @@ The unique key is critical in the cancellation process for several reasons:
 
     When scheduling a message, if you choose to use a custom key or rely on the automatically generated key by Karafka, use the same key consistently for both scheduling and canceling the message. This consistency helps prevent errors and ensures that the correct message is targeted for cancellation.
 
-!!! tip "Handling Cancellations with `partition_key`"
+!!! tip "Cancellations Require the Same `partition_key`"
 
-    If the message was scheduled with a `partition_key` to maintain a specific order or partition consistency, it is advisable to use the same `partition_key` during cancellation. This practice helps manage related messages within the same partition effectively and maintains the order and integrity of operations within that partition.
+    When the schedule used a `partition_key`, use the same `partition_key` when you cancel. A cancellation stops only the scheduled message in the partition that receives it. A cancellation sent to a different partition does not stop the dispatch. `.schedule` copies the message `partition_key` or `partition` into the envelope `partition_key` when the envelope has no `key`, so a schedule can use a `partition_key` even when you did not set one in the envelope.
 
 ### Updating Scheduled Messages
 
@@ -416,7 +417,7 @@ Karafka's Scheduled Messages feature integrates with standard monitoring tools p
 
 Karafka treats scheduled messages like any other messages within its ecosystem:
 
-- **Message Consumption Tracking**: Karafka marks messages as consumed in the scheduling topics as they arrive. This standard practice allows monitoring systems to track the progress and detect if there are delays or backlogs in message processing.
+- **Message Consumption Tracking**: Karafka marks messages as consumed in the scheduled messages topics as they arrive. This standard practice allows monitoring systems to track the progress and detect if there are delays or backlogs in message processing.
 
 - **Visibility in Karafka Web UI**: The Karafka Web UI provides a straightforward way to view message consumption status, including any system lag. This is particularly useful for quickly diagnosing issues or confirming that scheduled messages are being processed as expected.
 
@@ -502,7 +503,7 @@ This feature is designed to ensure error handling and efficient retry mechanisms
 
 Karafka's Scheduled Messages feature offers a set of warranties designed to ensure functionality and reliability within production environments. Here is a summary of the key guarantees and limitations:
 
-- **Message Delivery Guarantee**: A message whose delivery fails is normally dispatched again: when delivery of a batch fails, Karafka dispatches that batch again on a later cycle, including when delivery fails after `message.timeout.ms` passes. After a restart, the scheduler re-reads the schedules topic and dispatches schedules that have no tombstone and are due, including those from earlier days, late if their time has passed. Schedules due later wait for their time. These retries can dispatch a message more than once. With a non-transactional producer the message and its tombstone are written independently. If the tombstone reaches Kafka while the message does not, for example when the process is killed mid-send or only the message delivery fails, the schedule is treated as dispatched and the message can be lost. A transactional producer commits both together and prevents this loss. See [Transactional Support](#transactional-support).
+- **Message Delivery Guarantee**: A message whose delivery fails is normally dispatched again: when delivery of a batch fails, Karafka dispatches that batch again on a later cycle, including when delivery fails after `message.timeout.ms` passes. After a restart, the scheduler re-reads the scheduled messages topic and dispatches schedules that have no tombstone and are due, including those from earlier days, late if their time has passed. Schedules due later wait for their time. These retries can dispatch a message more than once. With a non-transactional producer the message and its tombstone are written independently. If the tombstone reaches Kafka while the message does not, for example when the process is killed mid-send or only the message delivery fails, the schedule is treated as dispatched and the message can be lost. A transactional producer commits both together and prevents this loss. See [Transactional Support](#transactional-support).
 
 - **Timeliness of Message Dispatch**: While Karafka aims to dispatch messages close to their scheduled times, there is a flexibility window influenced by the dispatch frequency (default is every 15 seconds). This means that exact second-by-second scheduling might see slight deviations.
 
@@ -544,7 +545,7 @@ While Scheduled Messages offer message scheduling and dispatch capabilities, use
 
 1. **Daily Schedule Management**: Karafka manages schedules daily, which means that after midnight, it refetches all the data to build a new daily schedule. Messages scheduled right after midnight each day until the loading phase is done may be scheduled a bit later due to this data loading. This could introduce delays in message dispatch that are critical for time-sensitive tasks.
 
-1. **High Egress Network Traffic**: Because Karafka rescans all partitions of the scheduling topic after midnight to build daily schedules, this can cause increased egress network traffic. This might result in higher costs when using a Kafka provider that charges for network traffic.
+1. **High Egress Network Traffic**: Because Karafka rescans all partitions of the scheduled messages topic after midnight to build daily schedules, this can cause increased egress network traffic. This might result in higher costs when using a Kafka provider that charges for network traffic.
 
 1. **Independent Deployment and Management of Scheduler Consumers**: Due to how Karafka reloads schedules daily and during restarts or rebalances, it is advisable to deploy and manage Karafka consumer processes that handle scheduled messages independently from regular consumer processes. Frequent redeployments or rebalancing of these scheduler consumers can lead to excessive schedule loading from Kafka, increasing network traffic and introducing delays in message scheduling and potential increases in operational costs.
 
