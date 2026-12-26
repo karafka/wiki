@@ -43,7 +43,7 @@ class PrintingConsumer < ApplicationConsumer
 end
 ```
 
-## Karafka Web
+## Karafka Web UI
 
 Karafka Web UI is a user interface for the [Karafka framework](https://github.com/karafka/karafka). The Web UI provides a convenient way for developers to monitor and manage their Karafka-based applications without using the command line or third-party software. It does **not** require any additional database beyond Kafka itself.
 

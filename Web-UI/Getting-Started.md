@@ -66,7 +66,7 @@ To use it:
       <img src="https://karafka.io/assets/misc/printscreens/web-ui.png" alt="Karafka Web UI"/>
     </p>
 
-## Karafka Web CLI commands
+## Karafka Web UI CLI commands
 
 The Karafka Web UI has CLI (Command-Line Interface) commands to install, migrate, reset, and uninstall it. Below is a detailed breakdown of these commands and their specific functionalities.
 
@@ -100,7 +100,7 @@ The Karafka Web UI has CLI (Command-Line Interface) commands to install, migrate
         </tr>
         <tr>
             <td>uninstall</td>
-            <td>Removes all the Karafka Web topics and cleans up all related configurations and setups.</td>
+            <td>Removes all the Karafka Web UI topics and cleans up all related configurations and setups.</td>
             <td><code>karafka-web uninstall</code></td>
             <td>N/A</td>
         </tr>
@@ -392,8 +392,8 @@ As mentioned above, the initial setup **requires** you to run `bundle exec karaf
 
 Before reporting an issue, make sure that:
 
-- You have visited the Karafka Web [status](Web-UI-Features#status) page
-- All the topics required by Karafka Web exist
+- You have visited the Karafka Web UI [status](Web-UI-Features#status) page
+- All the topics required by Karafka Web UI exist
 - Use `bundle exec karafka-web migrate` to create missing topics
 - You have a working connection with your Kafka cluster
 - The resource you requested exists

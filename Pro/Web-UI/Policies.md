@@ -107,7 +107,7 @@ end
 
 ### Partial Payload Sanitization
 
-To filter or sanitize part of the data to be presented in the Karafka Web-UI, it is necessary to accomplish three key things:
+To filter or sanitize part of the data to be presented in the Karafka Web UI, it is necessary to accomplish three key things:
 
 1. **Wrapping Deserializers with a Sanitizer Layer**: The deserializers, which are responsible for converting the raw Kafka payloads into a format your application understands, need to be wrapped with a sanitizer layer. However, this sanitization should only occur in the context of the Web server. In other words, the raw data is being transformed twice: first, when it is deserialized, and again when the sanitizer filters out sensitive information before it is displayed on the Web UI.
 
