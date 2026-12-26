@@ -381,7 +381,7 @@ The unique key is critical in the cancellation process for several reasons:
 
 Karafka's Scheduled Messages feature allows updating messages that have already been scheduled but not yet dispatched. This functionality is crucial when a scheduled message's content, timing, or conditions need to be modified before its dispatch.
 
-Updating a scheduled message in Karafka involves a straightforward process similar to scheduling a new message, with a key distinction: you must use the same unique envelope key used for the original scheduling, and the same `partition_key` when the schedule used one. The update then overwrites the old schedule in the partition that holds it. An update sent to another partition leaves the old schedule active, so both messages are dispatched. An update that moves a schedule to a later UTC day is lost when the scheduler dispatches the old schedule on that day: its tombstone removes the update. A cancellation of the old schedule, sent to the same partition before the update, prevents the loss.
+Updating a scheduled message in Karafka involves a straightforward process similar to scheduling a new message, with a key distinction: you must use the same unique envelope key used for the original scheduling, and the same `partition_key` when the schedule used one. The update then overwrites the old schedule in the partition that holds it. An update sent to another partition leaves the old schedule active, so both messages are dispatched. An update that moves a schedule to a later UTC day is lost when the scheduler dispatches the old schedule on its original day: its tombstone removes the update. A cancellation of the old schedule, sent to the same partition before the update, prevents the loss.
 
 To update the scheduled message:
 
