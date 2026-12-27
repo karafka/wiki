@@ -12,9 +12,9 @@ Every Karafka gem runs its specs on JRuby 10.0 in CI as a required check on its 
 - `rdkafka-ruby`
 - `karafka-web`
 
-!!! warning "The Web UI on JRuby Needs a `karafka-web` Release Newer than 1.0.1"
+!!! warning "The Web UI on JRuby Needs a Newer `karafka-web` Release"
 
-    The released `karafka-web`, up to and including 1.0.1, does not load on JRuby. To run the Web UI on JRuby, you need a `karafka-web` release newer than 1.0.1.
+    The current `karafka-web` release does not load on JRuby. To run the Web UI on JRuby, you need a newer `karafka-web` release.
 
 ## JRuby Versions
 
