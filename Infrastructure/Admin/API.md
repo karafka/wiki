@@ -8,11 +8,11 @@ Karafka provides application administrative functions via the built-in `Karafka:
 
 !!! tip "Multi-Cluster Support"
 
-    Karafka Admin supports operations on multiple Kafka clusters. You can either use the default cluster via class methods, or create an Admin instance with custom kafka configuration to target a different cluster. For more details, visit the [Multi-Cluster Setup](#multi-cluster-setup) section.
+    Karafka Admin supports operations on multiple Kafka clusters. You can either use the primary cluster via class methods, or create an Admin instance with custom kafka configuration to target a different cluster. For more details, visit the [Multi-Cluster Setup](#multi-cluster-setup) section.
 
 ## Configuration
 
-`Karafka::Admin` operates using the default cluster configuration, employing a distinct consumer group name, specifically `karafka_admin`. The Web UI also uses this same consumer group as it uses the Admin API internally. If you are implementing granular Kafka ACLs (Access Control List) permissions, ensure that the `karafka_admin` consumer group is granted the necessary permissions to function effectively. If you are using `karafka-web`, you will also need the same permissions applied to the `karafka_web` group as well.
+`Karafka::Admin` operates using the primary cluster configuration, employing a distinct consumer group name, specifically `karafka_admin`. The Web UI also uses this same consumer group as it uses the Admin API internally. If you are implementing granular Kafka ACLs (Access Control List) permissions, ensure that the `karafka_admin` consumer group is granted the necessary permissions to function effectively. If you are using `karafka-web`, you will also need the same permissions applied to the `karafka_web` group as well.
 
 `Karafka::Admin` gets a consistent prefix alongside all other consumer groups, allowing you to streamline permissions across all the consumer groups associated with that application.
 
@@ -48,7 +48,7 @@ Karafka Admin supports two approaches for working with multiple Kafka clusters:
 Create an Admin instance with custom kafka configuration to perform operations on a different cluster:
 
 ```ruby
-# Default cluster (backward compatible - uses class methods)
+# Primary cluster (backward compatible - uses class methods)
 Karafka::Admin.cluster_info
 Karafka::Admin.create_topic('my-topic', 1, 1)
 
@@ -58,7 +58,7 @@ admin.cluster_info
 admin.create_topic('my-topic', 1, 1)
 ```
 
-All Admin operations are available on both the class (for the default cluster) and on instances (for custom clusters):
+All Admin operations are available on both the class (for the primary cluster) and on instances (for custom clusters):
 
 ```ruby
 # Working with a secondary cluster

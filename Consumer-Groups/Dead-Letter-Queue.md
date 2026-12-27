@@ -275,7 +275,7 @@ We recommend either:
 
 ## Using Dead Letter Queue with a Multi-Cluster Setup
 
-When working with a DLQ pattern and using Karafka multi-cluster support, remember that by default, all the messages dispatched to the DLQ topic will go to the main cluster as the `#producer` uses the default cluster settings.
+When working with a DLQ pattern and using Karafka multi-cluster support, remember that by default, all the messages dispatched to the DLQ topic will go to the primary cluster as the `#producer` uses the primary cluster settings.
 
 You can alter this by overriding the `#producer` consumer method and providing your cluster-specific producer instance.
 
