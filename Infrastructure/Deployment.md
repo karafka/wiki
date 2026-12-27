@@ -1016,6 +1016,10 @@ Karafka and WaterDrop producers accept `config.oauth.token_provider_listener`, e
 - `#oauthbearer_set_token` with `:token`, `:lifetime_ms` and `:principal_name`.
 - `#oauthbearer_set_token_failure` with a string reason explaining why the token was not obtained.
 
+If the listener raises, Karafka and WaterDrop publish the error on `error.occurred` with the type `callbacks.oauthbearer_token_refresh.error`. The listener's error is in `event[:error]`. Karafka publishes it on `Karafka.monitor`; WaterDrop publishes it on the producer's own monitor. Karafka and WaterDrop then report the failure to librdkafka with `#oauthbearer_set_token_failure`, so librdkafka requests a new token about 10 seconds later and calls the listener again. librdkafka also reports the failure as a `librdkafka.error` on `error.occurred`: `Failed to acquire SASL OAUTHBEARER token: <error class>`. That event carries the error class only; the message is in the `callbacks.oauthbearer_token_refresh.error` event. librdkafka repeats that report only when the failure reason changes.
+
+A listener that raises after calling `#oauthbearer_set_token` keeps the set token, but refreshes and authentication errors repeat about every 10 seconds while it keeps raising. If reporting the failure to librdkafka itself fails, that error is published on `error.occurred` as `callbacks.oauthbearer_set_token_failure.error`.
+
 !!! tip "Default Producer Auto-Configuration"
 
     The default Karafka producer (`Karafka.producer`) does not need a separate configuration as it inherits the Kafka settings directly from the Karafka application configuration. However, if you use custom-initialized WaterDrop producers, remember that they require individual configuration.
