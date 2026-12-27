@@ -97,7 +97,7 @@ Some of the options are:
     </tr>
     <tr>
       <td><code>reload_on_transaction_fatal_error</code></td>
-      <td>Automatically reload producer when a librdkafka error fails a transaction</td>
+      <td>Automatically reload producer when a librdkafka error fails a transaction, except for the codes in <code>non_reloadable_errors</code></td>
     </tr>
     <tr>
       <td><code>wait_backoff_on_transaction_fatal_error</code></td>
