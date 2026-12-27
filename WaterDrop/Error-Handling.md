@@ -184,7 +184,7 @@ WaterDrop provides automatic recovery mechanisms for both idempotent and transac
 
 !!! warning "A Reload Purges the Buffer and the librdkafka Queue"
 
-    A reload purges the WaterDrop buffer along with the librdkafka queue. Messages you buffered with `#buffer` or `#buffer_many` but did not flush are lost. This includes buffered messages unrelated to the failed transaction, and messages a failed `#flush_sync` put back into the buffer. The purge emits one `buffer.purged` event, not a per-message event, so that event is the only signal for the dropped buffered messages. If buffered messages must not be lost, flush them before work that may fail. Setting `reload_on_transaction_fatal_error` to `false` keeps the messages in the buffer, but after a fatal error this producer cannot send them.
+    A reload purges the WaterDrop buffer along with the librdkafka queue. Messages you buffered with `#buffer` or `#buffer_many` but did not flush are lost. This includes buffered messages unrelated to the failed transaction, and messages a failed `#flush_sync` put back into the buffer. The purge emits one `buffer.purged` event, not a per-message event, so that event is the only signal for the dropped buffered messages. If buffered messages must not be lost, flush them before work that may fail. For a transactional producer, setting `reload_on_transaction_fatal_error` to `false` keeps the messages in the buffer, but after a fatal error this producer cannot send them.
 
 ### Idempotent Producer Fatal Error Recovery
 
@@ -335,7 +335,7 @@ end
 
 When an error occurs during a produce or a transaction:
 
-1. **Error Detection**: WaterDrop detects an error that can start a reload. For an idempotent producer this is a fatal error. For a transactional producer it is any librdkafka error that fails a transaction, except the codes in `non_reloadable_errors`.
+1. **Error Detection**: WaterDrop detects an error that can start a reload. For an idempotent producer this is a fatal error. For a transactional producer it is any librdkafka error that fails a transaction. The codes in `non_reloadable_errors` do not start a reload for either producer type.
 
 1. **Reload Decision**: If the reload feature is enabled and the maximum number of attempts has not been exceeded, WaterDrop starts a producer reload.
 
