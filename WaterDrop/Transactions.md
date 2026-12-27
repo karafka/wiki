@@ -475,15 +475,15 @@ end
 
 ## Fatal Errors Recovery Strategy
 
-When a fatal transactional error occurs, the producer can close and recreate its underlying client. This ensures that the system can continue operating without being halted by a single instance failure. The failed transaction will automatically roll back, allowing the new instance to take over safely.
+When a librdkafka error fails a transaction, the producer can close and recreate its underlying client. This ensures that the system can continue operating without being halted by a single instance failure. The failed transaction rolls back automatically, allowing the new instance to take over safely.
 
 The reloading mechanism is used exclusively within locked transactions, eliminating the risk of race conditions. By default, `fenced` is excluded through `non_reloadable_errors`. Fencing usually means that another producer with the same `transactional.id` took over. If WaterDrop reloaded the client in that case, the new client would keep the same `transactional.id` and fence the newer producer, so the two producers could keep fencing each other for as long as both run. When Kafka aborts a transaction on `transaction.timeout.ms`, the producer also becomes `fenced`, so with the default `non_reloadable_errors` WaterDrop does not reload the client of this producer either. See [Timeouts](#timeouts) for what to do.
 
-The reloading process will be triggered only by errors caused during message dispatches within transactions. The system reloads on any errors where the cause is `Rdkafka::RdkafkaError`, with specific exclusions to avoid unintended reloading. This approach reloads the client in cases where other errors, such as those from Karafka, occur within transactions. Although this can impact performance due to the overhead of closing and reconnecting, it ensures that all errors result in a rollback, maintaining system integrity.
+The reload runs on any librdkafka error that fails a transaction, including errors from the commit. The system reloads when the error itself or its cause is a `Rdkafka::RdkafkaError`, with specific exclusions to avoid unintended reloading. This approach reloads the client in cases where other errors, such as those from Karafka, occur within transactions. Although this can impact performance due to the overhead of closing and reconnecting, it ensures that all errors result in a rollback, maintaining system integrity.
 
 This reload is on by default (`reload_on_transaction_fatal_error` is `true`). After `max_attempts_on_transaction_fatal_error` reloads without a committed transaction, WaterDrop stops reloading. The reload applies to all code that produces through the producer, including the Web UI when it reports through a transactional `Karafka.producer`. See [Transactional Producer Fatal Error Recovery](WaterDrop-Error-Handling#transactional-producer-fatal-error-recovery) for the related settings and their limits.
 
-If you find this behavior undesired, you have the power to set the `reload_on_transaction_fatal_error` configuration value to `false`. In this case, the producer client will not be reloaded, giving you control over the system's response to fatal errors.
+If you find this behavior undesired, set the `reload_on_transaction_fatal_error` configuration value to `false`. The producer client is then not reloaded, giving you control over how the system responds to these errors.
 
 ## Aborting Right After Producing
 
