@@ -74,7 +74,7 @@ The Enhanced Liveness Listener accepts several parameters to customize its behav
       <td><code>stability_ttl</code></td>
       <td>Integer</td>
       <td>Twice the max <code>max.poll.interval.ms</code></td>
-      <td>Max time in ms a consumer group may stay frozen in a single non-<code>"steady"</code> librdkafka join state (e.g. stuck in <code>CompletingRebalance</code>). The timer resets on every join state transition, so only a continuously frozen group is flagged. <strong>Relies on librdkafka statistics</strong> - Karafka emits them every 5 seconds by default. Setting <code>statistics.interval.ms</code> to <code>0</code> disables statistics and with them this check.</td>
+      <td>Max time in ms a consumer group may stay frozen in a single non-<code>"steady"</code> librdkafka join state (e.g. stuck in <code>wait-join</code>, <code>wait-assign-call</code> or <code>wait-sync</code>). The listener does not track <code>init</code> and <code>wait-metadata</code>: like <code>"steady"</code>, both clear the flag. The timer resets on every join state transition, so only a continuously frozen group is flagged. <strong>Relies on librdkafka statistics</strong> - Karafka emits them every 5 seconds by default. Setting <code>statistics.interval.ms</code> to <code>0</code> disables statistics and with them this check.</td>
     </tr>
   </tbody>
 </table>
