@@ -180,11 +180,11 @@ end
 
 ## Fatal Error Recovery
 
-WaterDrop provides automatic recovery mechanisms for fatal errors that occur in both idempotent and transactional producers. Fatal errors are critical issues that prevent the producer from continuing to operate correctly, such as broker state inconsistencies or internal producer failures.
+WaterDrop provides automatic recovery mechanisms for both idempotent and transactional producers. An idempotent producer can reload on fatal errors. Fatal errors are critical issues that prevent the producer from continuing to operate correctly, such as broker state inconsistencies or internal producer failures. A transactional producer reloads on any librdkafka error that fails a transaction, except the codes in `non_reloadable_errors`. The reload is not limited to fatal errors.
 
 !!! warning "A Reload Purges the Buffer and the librdkafka Queue"
 
-    A fatal error reload purges the WaterDrop buffer along with the librdkafka queue. Messages you buffered with `#buffer` or `#buffer_many` but did not flush are lost. This includes buffered messages unrelated to the failed transaction, and messages a failed `#flush_sync` put back into the buffer. The purge emits one `buffer.purged` event, not a per-message event, so that event is the only signal for the dropped buffered messages. Flush buffered messages before work that may fail with a fatal error if they must not be lost.
+    A reload purges the WaterDrop buffer along with the librdkafka queue. Messages you buffered with `#buffer` or `#buffer_many` but did not flush are lost. This includes buffered messages unrelated to the failed transaction, and messages a failed `#flush_sync` put back into the buffer. The purge emits one `buffer.purged` event, not a per-message event, so that event is the only signal for the dropped buffered messages. If buffered messages must not be lost, flush them before work that may fail. For a transactional producer, setting `reload_on_transaction_fatal_error` to `false` keeps the messages in the buffer, but after a fatal error this producer cannot send them.
 
 ### Idempotent Producer Fatal Error Recovery
 
@@ -245,16 +245,41 @@ end
 
 **Configuration Options:**
 
-| Option                                   | Default     | Description                                                                 |
-|------------------------------------------|-------------|-----------------------------------------------------------------------------|
-| `reload_on_idempotent_fatal_error`       | `false`     | Enable automatic producer reload on fatal errors for idempotent producers   |
-| `wait_backoff_on_idempotent_fatal_error` | `5000`      | Time in milliseconds to wait before retrying after a fatal error            |
-| `max_attempts_on_idempotent_fatal_error` | `5`         | Maximum number of reload attempts since the last successful produce         |
-| `non_reloadable_errors`                  | `[:fenced]` | Fatal error codes that do not start a reload (idempotent and transactional) |
+<table>
+  <thead>
+    <tr>
+      <th>Option</th>
+      <th>Default</th>
+      <th>Description</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>reload_on_idempotent_fatal_error</code></td>
+      <td><code>false</code></td>
+      <td>Enable automatic producer reload on fatal errors for idempotent producers</td>
+    </tr>
+    <tr>
+      <td><code>wait_backoff_on_idempotent_fatal_error</code></td>
+      <td><code>5000</code></td>
+      <td>Time in milliseconds to wait before retrying after a fatal error</td>
+    </tr>
+    <tr>
+      <td><code>max_attempts_on_idempotent_fatal_error</code></td>
+      <td><code>5</code></td>
+      <td>Maximum number of reload attempts since the last successful produce</td>
+    </tr>
+    <tr>
+      <td><code>non_reloadable_errors</code></td>
+      <td><code>[:fenced]</code></td>
+      <td>Error codes that do not start a reload (idempotent and transactional)</td>
+    </tr>
+  </tbody>
+</table>
 
 ### Transactional Producer Fatal Error Recovery
 
-For transactional producers, fatal error recovery is **enabled by default** with more aggressive retry settings, as transactions require higher reliability guarantees.
+For transactional producers, the reload is **enabled by default** with more aggressive retry settings, as transactions require higher reliability guarantees. It runs on any librdkafka error that fails a transaction, not only on fatal ones. Error codes listed in `non_reloadable_errors` (`fenced` by default) do not start a reload.
 
 ```ruby
 producer = WaterDrop::Producer.new do |config|
@@ -265,7 +290,7 @@ producer = WaterDrop::Producer.new do |config|
 
   # Customize transactional fatal error recovery (optional)
   config.reload_on_transaction_fatal_error = true
-  # Wait 1 second (1000ms) before continuing after a fatal error reload
+  # Wait 1 second (1000ms) before continuing after a reload
   config.wait_backoff_on_transaction_fatal_error = 1_000
   # Maximum 10 reload attempts before giving up
   config.max_attempts_on_transaction_fatal_error = 10
@@ -274,26 +299,51 @@ end
 
 **Configuration Options:**
 
-| Option                                    | Default     | Description                                                                  |
-|-------------------------------------------|-------------|------------------------------------------------------------------------------|
-| `reload_on_transaction_fatal_error`       | `true`      | Enable automatic producer reload on fatal errors for transactional producers |
-| `wait_backoff_on_transaction_fatal_error` | `1000`      | Time in milliseconds to wait before continuing after a fatal error reload    |
-| `max_attempts_on_transaction_fatal_error` | `10`        | Maximum number of reload attempts since the last committed transaction       |
-| `non_reloadable_errors`                   | `[:fenced]` | Fatal error codes that do not start a reload (idempotent and transactional)  |
+<table>
+  <thead>
+    <tr>
+      <th>Option</th>
+      <th>Default</th>
+      <th>Description</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>reload_on_transaction_fatal_error</code></td>
+      <td><code>true</code></td>
+      <td>Reload the producer when a librdkafka error fails a transaction, except for the codes in <code>non_reloadable_errors</code></td>
+    </tr>
+    <tr>
+      <td><code>wait_backoff_on_transaction_fatal_error</code></td>
+      <td><code>1000</code></td>
+      <td>Time in milliseconds to wait before continuing after a transaction reload</td>
+    </tr>
+    <tr>
+      <td><code>max_attempts_on_transaction_fatal_error</code></td>
+      <td><code>10</code></td>
+      <td>Maximum number of reload attempts since the last committed transaction</td>
+    </tr>
+    <tr>
+      <td><code>non_reloadable_errors</code></td>
+      <td><code>[:fenced]</code></td>
+      <td>Error codes that do not start a reload (idempotent and transactional)</td>
+    </tr>
+  </tbody>
+</table>
 
 ### How Fatal Error Recovery Works
 
-When a fatal error occurs:
+When an error occurs during a produce or a transaction:
 
-1. **Error Detection**: WaterDrop detects that the error is fatal and cannot be resolved through normal retry mechanisms.
+1. **Error Detection**: WaterDrop detects an error that can start a reload. For an idempotent producer this is a fatal error. For a transactional producer it is any librdkafka error that fails a transaction. The codes in `non_reloadable_errors` do not start a reload for either producer type.
 
 1. **Reload Decision**: If the reload feature is enabled and the maximum number of attempts has not been exceeded, WaterDrop starts a producer reload.
 
-1. **Producer Reload**: The underlying librdkafka producer client is completely reloaded, clearing any internal state that may have caused the fatal error.
+1. **Producer Reload**: The underlying librdkafka producer client is completely reloaded, clearing any internal state that may have caused the error.
 
-1. **Backoff Period**: WaterDrop waits for the configured backoff period before retrying the operation.
+1. **Backoff Period**: WaterDrop waits for the configured backoff period.
 
-1. **Retry**: The operation is retried with the newly reloaded producer.
+1. **Retry or Raise**: An idempotent producer retries the operation with the newly reloaded producer. A transactional producer re-raises the error to the caller instead, so the failed transaction is not retried.
 
 1. **Attempt Tracking**: WaterDrop counts the reload attempts since the last successful produce (idempotent producers) or the last committed transaction (transactional producers). When the count reaches the maximum, WaterDrop raises the error to the application and does not reload again. A successful produce or commit resets the count, so this limit does not stop a loop in which each reload is followed by a success, for example two transactional producers that fence each other. See [Transactions](WaterDrop-Transactions#timeouts).
 

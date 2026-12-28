@@ -97,19 +97,19 @@ Some of the options are:
     </tr>
     <tr>
       <td><code>reload_on_transaction_fatal_error</code></td>
-      <td>Automatically reload producer after fatal errors in transactions</td>
+      <td>Automatically reload producer when a librdkafka error fails a transaction, except for the codes in <code>non_reloadable_errors</code></td>
     </tr>
     <tr>
       <td><code>wait_backoff_on_transaction_fatal_error</code></td>
-      <td>Time to wait (ms) before continuing after a transactional fatal error reload</td>
+      <td>Time to wait (ms) before continuing after a transaction reload</td>
     </tr>
     <tr>
       <td><code>max_attempts_on_transaction_fatal_error</code></td>
-      <td>Maximum number of reload attempts for transactional fatal errors</td>
+      <td>Maximum number of transaction reload attempts</td>
     </tr>
     <tr>
       <td><code>non_reloadable_errors</code></td>
-      <td>Fatal error codes that do not start a reload (idempotent and transactional)</td>
+      <td>Error codes that do not start a reload (idempotent and transactional)</td>
     </tr>
     <tr>
       <td><code>wait_timeout_on_transaction_abort</code></td>
