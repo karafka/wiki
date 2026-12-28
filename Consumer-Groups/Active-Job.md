@@ -391,7 +391,7 @@ end
 Two Pro cases differ (see [Enhanced Active Job](Pro-Consumer-Groups-Enhanced-Active-Job)):
 
 - A job that sets its own `:producer` in `karafka_options` produces with that producer. A variant of `Karafka.producer` still puts the job in `karafka.produced_messages`. A separate producer does not.
-- A job scheduled for a future time goes to its `scheduled_messages_topic` as a scheduled message, not to the queue name topic.
+- A job enqueued one at a time for a future time goes to its `scheduled_messages_topic` as a scheduled message, not to the queue name topic.
 
 ## See Also
 

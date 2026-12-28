@@ -78,7 +78,7 @@ This integration not only simplifies the management of timed tasks but also enha
 
 You can customize how Active Jobs are produced by using custom producers or [producer variants](WaterDrop-Variants).
 
-To use a custom producer or variant with Active Job, specify a `:producer` option within the `.karafka_options`. Set it to a callable object (such as a lambda or a proc) that accepts the job as an argument. The callable returns the producer or variant that Karafka uses to produce the job's message to Kafka.
+To use a custom producer or variant with Active Job, specify a `:producer` option within the `.karafka_options`. Set it to a callable object (such as a lambda or a proc) that accepts the job as an argument. The callable returns the producer or variant that Karafka uses to produce the job's message to Kafka. For a job enqueued one at a time to run in the future, this producer produces only the envelope to the scheduled messages topic. At or shortly after the scheduled time, `config.scheduled_messages.producer`, which defaults to `Karafka.producer`, produces the job itself.
 
 Here is an example that demonstrates how to integrate a custom producer variant within an Active Job setup:
 
