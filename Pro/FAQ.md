@@ -202,7 +202,7 @@ If you prefer not to use multiple credentials, sharing the primary credentials w
 
 ## Can I accidentally use Pro because it is in the same repository?
 
-**No**. The Pro code is **never** loaded unless a valid `karafka-license` is detected.
+**No**. The Pro code is loaded only when a `karafka-license` is present, and Karafka does not start with an invalid one.
 
 ## Why do I see a "Bad username or password" message when trying to bundle install?
 
