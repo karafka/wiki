@@ -185,7 +185,7 @@ end
 
 ## Producing to Multiple Clusters
 
-Karafka, by default, provides a producer that sends messages to a specified Kafka cluster. If you do not configure it otherwise, this producer always produces messages to the default cluster that you have configured Karafka to work with. If you specify one Kafka cluster in your configuration, all produced messages are sent to this cluster.
+Karafka, by default, provides a producer that sends messages to a specified Kafka cluster. If you do not configure it otherwise, this producer always produces messages to the primary cluster that you have configured Karafka to work with.
 
 However, you may have a more complex setup where you need to produce messages to different Kafka clusters based on certain logic or conditions. In such cases, configure a producer for each cluster you want to produce to.
 

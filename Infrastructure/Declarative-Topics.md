@@ -8,7 +8,7 @@ Karafka considers your topics setup (retention, partitions, etc.) as part of you
 
 !!! tip "Multi-Cluster Support"
 
-    Declarative Topics CLI commands operate on the default cluster. For CLI-based multi-cluster management, use the `KARAFKA_BOOT_FILE` environment variable to point to different cluster configurations. For programmatic admin operations, you can use `Karafka::Admin.new(kafka: {...})` to target different clusters directly. For more details, visit the [Admin Multi-Cluster Setup](Infrastructure-Admin-API#multi-cluster-setup) section.
+    Declarative Topics CLI commands operate on the primary cluster. For CLI-based multi-cluster management, use the `KARAFKA_BOOT_FILE` environment variable to point to different cluster configurations. For programmatic admin operations, you can use `Karafka::Admin.new(kafka: {...})` to target different clusters directly. For more details, visit the [Admin Multi-Cluster Setup](Infrastructure-Admin-API#multi-cluster-setup) section.
 
 Keeping Kafka topics configuration as code has several benefits:
 

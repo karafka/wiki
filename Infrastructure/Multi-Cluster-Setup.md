@@ -16,7 +16,7 @@ Karafka is a framework that allows applications to interact with multiple Kafka 
 
 4. Admin Operations and Web UI:
 
-    - By default, admin operations are performed on the primary cluster. However, you can create an Admin instance with custom kafka configuration to target a different cluster: `Karafka::Admin.new(kafka: { 'bootstrap.servers': 'other:9092' })`.
+    - By default, admin operations are performed on the primary cluster. However, you can create an Admin instance with custom `kafka` configuration to target a different cluster: `Karafka::Admin.new(kafka: { 'bootstrap.servers': 'other:9092' })`.
 
     - While the Web UI can work with multiple clusters, both reporting and processing of the Web UI data will take place on the primary cluster unless `Karafka::Web.producer` is redefined.
 
@@ -64,7 +64,7 @@ While the consumption settings ensure Karafka knows where to pull messages from,
 
 Remember, a correct configuration is crucial for the efficient and error-free operation of Karafka when working with multiple Kafka clusters.
 
-If you want to configure the primary `Karafka.producer` to write messages to a cluster different than the default one, refer to [this](WaterDrop-Reconfiguration) documentation section.
+If you want to configure the primary `Karafka.producer` to write messages to a cluster other than the primary one, refer to [this](WaterDrop-Reconfiguration) documentation section.
 
 To produce data across multiple clusters, set up individual producers for each targeted cluster. However, it is essential to manually integrate instrumentation and error tracking, as these producers will not be monitored by the default Karafka Web UI.
 
