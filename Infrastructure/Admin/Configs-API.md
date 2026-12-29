@@ -153,6 +153,8 @@ These methods provide an interface for detailed management of configurations in 
 
 A resource name with a null byte raises `Karafka::Errors::InvalidArgumentError`. `.describe` and `.alter` check every resource name before calling the broker.
 
+Passing the same resource (same type and name) more than once raises `Karafka::Errors::InvalidArgumentError`, and the error names the repeated resource. The same name under two types is not a duplicate, for example a topic `"1"` and a broker `"1"`. For `.alter`, put all the operations for one resource on a single `Resource` object.
+
 ## Usage
 
 Here is how you might typically use the API to manage Kafka configurations:
