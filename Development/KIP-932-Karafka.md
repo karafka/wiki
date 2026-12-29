@@ -43,7 +43,7 @@ This document captures the design decisions, architectural choices, naming conve
 - Membership coordinated via `ShareGroupHeartbeat`, with a process similar to KIP-848
 - Consumer and share groups share the same broker namespace; names must not collide
 
-**No lock renewal in the librdkafka preview:** the preview share consumer supports only ACCEPT, RELEASE, and REJECT acknowledgments. It has no acquisition-lock renewal. Parts of this design marked **(needs RENEW)** depend on lock renewal, so they do not run on librdkafka until it ships RENEW. They still build and run against the in-memory fake broker, which supports renew.
+**No lock renewal in the librdkafka preview:** the preview share consumer supports only ACCEPT, RELEASE, and REJECT acknowledgments. It has no acquisition-lock renewal. Parts of this design marked **(needs RENEW)** depend on lock renewal, so they do not run on librdkafka until it ships RENEW. The in-memory fake broker is planned to include renew, so this work can start before librdkafka does.
 
 ### Semantic Consequences for Karafka
 
@@ -620,8 +620,8 @@ Karafka::
         Deserializers                            # SHIPPED (mirror of the CG copy)
         Pausing                                  # SHIPPED (mirror of the CG copy)
         Acknowledgment                           # future
-        DelayedRelease                           # future
-        LockExtension                            # future
+        DelayedRelease                           # future (needs RENEW)
+        LockExtension                            # future (needs RENEW)
         DeadLetterQueue                          # future (Pro, under Pro::Routing::Features::...)
         Throttling                               # future
         JobsBuilder                              # future
@@ -638,7 +638,7 @@ Karafka::
       Coordinators::
       Leases::
       Acks::
-      Backoff::                                  # delay structure
+      Backoff::                                  # delay structure (needs RENEW)
       JobsBuilders::
         Base
         PerMessage
@@ -930,7 +930,7 @@ end
 2. **In-memory fake share-consumer** - pure-Ruby stub of poll/acquire/ack/release/renew/lock-expiry behavior.
 3. **LeaseTracker implementation** - record-indexed state, populated by poll/ack/renew.
 4. **Minimal listener loop** - capacity-gated (via worker pool), happy path, explicit ack only, one topic per consumer.
-5. **Consumer base class extensions** - `#mark_accepted`, `#mark_released`, `#mark_rejected`, `#extend_lock!` **(needs RENEW)**.
+5. **Consumer base class extensions** - `#extend_lock!` **(needs RENEW)**, plus `#mark_accepted`, `#mark_released`, and `#mark_rejected`.
 6. **Shutdown path** - graceful drain, flush acks, close.
 7. **Instrumentation** - SG events alongside CG, separate names where semantics differ.
 
@@ -946,7 +946,7 @@ end
 
 ### Phase 3: librdkafka Integration
 
-1. **Swap fake broker for librdkafka** - interface-first design means this is an adapter swap **(needs RENEW)**.
+1. **Swap fake broker for librdkafka** - interface-first design means this is an adapter swap; the RENEW features **(needs RENEW)** are the exception.
 2. **Real-cluster testing** - rebalance, failover, lock expiry under load, network partitions, tiered storage.
 3. **Config layer completion** - all `share.*` / `group.share.*` configs mapped with job-queue defaults.
 4. **Performance profiling and tuning** - ack dispatch, lease tracker lookups, delay queue ordering.
