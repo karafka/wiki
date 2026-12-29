@@ -140,7 +140,7 @@ Dead insights allowing to navigate through DLQ topics and messages that were dis
 
 !!! tip "Automatic Qualification of DLQ Topics"
 
-    Web UI will automatically classify any topics that contain `dlq` or `dead_letter` in their names - irrespective of case - as Dead Letter Queue (DLQ) topics. This means topics labeled with variations such as `DLQ`, `dlq`, `Dead_Letter`, or `DEAD_LETTER` will be viewed and managed under the DLQ view.
+    Web UI automatically classifies any topics that contain `dlq` or `dead_letter` in their names - irrespective of case - as Dead Letter Queue (DLQ) topics. This means topics labeled with variations such as `DLQ`, `dlq`, `Dead_Letter`, or `DEAD_LETTER` are viewed and managed under the DLQ view.
 
     The `config.ui.dead_letter_queue_patterns` setting controls this match and defaults to `[/(dlq)|(dead_letter)/i]`. Add patterns to this array to include topics with other names, for example in a multi-app setup where routing does not define them.
 
