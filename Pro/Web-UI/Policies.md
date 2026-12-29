@@ -49,7 +49,7 @@ Two steps are needed to use your custom messages policies:
 1. A custom messages policy needs to be created
 2. The defined messages policy must replace the default one via the reconfiguration.
 
-Each messages policy requires seven methods to be present:
+Each messages policy requires eight methods to be present:
 
 1. `#key?` - should the message key be presented
 1. `#headers?` - should the headers be visible
@@ -58,10 +58,11 @@ Each messages policy requires seven methods to be present:
 1. `#export?` - should it be allowed to download the deserialized and sanitized payload as JSON
 1. `#republish?` - should it be allowed to republish the message back to Kafka
 1. `#publish?` - should it be allowed to produce a brand new message to a given topic
+1. `#delete_records?` - should it be allowed to delete all the messages of a partition below a given offset
 
 The first six methods receive a message (of type `::Karafka::Messages::Message`) as a parameter and return a boolean indicating whether the corresponding part of the message (key, headers, or payload) should be visible or the action allowed.
 
-`#publish?` is the exception: it guards the Explorer "Publish message" capability, which produces a brand new message rather than acting on an existing one. It receives the target topic name as a `String`, so there is no message to pass, and it allows publishing by default.
+The last two do not receive a message. `#publish?` guards the Explorer "Publish message" capability, which produces a brand new message rather than acting on an existing one. It receives the target topic name as a `String` and allows publishing by default. `#delete_records?` guards the Explorer "Delete messages up to this offset" capability, which deletes all messages of a partition below a given offset. It receives the topic name as a `String` and the partition as an `Integer`, and denies deletion by default because the deletion is irreversible.
 
 Below, you can see an example of a custom messages policy that hides all the information:
 
@@ -92,6 +93,10 @@ class MyCustomMessagesPolicy
   end
 
   def publish?(_topic)
+    false
+  end
+
+  def delete_records?(_topic_name, _partition)
     false
   end
 end

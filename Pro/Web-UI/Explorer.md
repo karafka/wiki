@@ -97,6 +97,12 @@ After a successful publish, the Web UI returns to the topic view and shows the p
 
 Publishing is controlled by the `#publish?` method of the messages policy and is enabled by default. See [Policies](Pro-Web-UI-Policies) to restrict or disable it.
 
+### Message Deletion
+
+The message view has a "Delete messages up to this offset" action. It deletes all messages of that partition below the offset of the open message. The message at that offset and all newer ones stay. The deletion cannot be undone. Consumers that did not process the deleted messages yet never receive them. A confirmation page first shows the offset range and the number of messages as "up to N".
+
+Deletion is denied by default. The action shows as disabled until a [messages policy](Pro-Web-UI-Policies#messages-policies) allows it with `#delete_records?`.
+
 ### Surroundings Lookup
 
 From a specific message, you can navigate directly to its position in the partition and see the messages before and after it. This is useful during batch processing.
