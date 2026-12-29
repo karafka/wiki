@@ -227,7 +227,7 @@ Karafka reports errors raised by your subscribers of rebalance and token refresh
   </tr>
 </table>
 
-A subscriber that raises does not stop Karafka's own rebalance handling: revocation tracking, buffer cleanup and consumer `#revoked` execution run regardless.
+When a rebalance subscriber raises, revocation tracking, buffer cleanup and consumer `#revoked` execution still run.
 
 A rebalance error payload carries `:subscription_group_id`, `:consumer_group_id`, `:group_id` and `:client_id`, but no `:tpl`. The token refresh error payload carries none of these. For how Karafka and WaterDrop handle a raising token refresh subscriber, see [Custom OAuth Token Providers](Infrastructure-Deployment#custom-oauth-token-providers).
 
