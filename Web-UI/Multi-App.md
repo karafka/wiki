@@ -101,7 +101,7 @@ end
 
 ## DLQ Routing Awareness
 
-To ensure the Karafka Web UI is fully functional, particularly in identifying Dead Letter Queue (DLQ) topics, integrate DLQ topic references in **all** the applications directly within the `karafka.rb` configuration file of the application hosting the Web UI. This setup is essential because, without explicit routing references to DLQ topics, the Web UI lacks the context to distinguish these from regular topics, rendering it unable to accurately manage or display DLQ data.
+To ensure the Karafka Web UI is fully functional, particularly in identifying Dead Letter Queue (DLQ) topics, integrate DLQ topic references in **all** the applications directly within the `karafka.rb` configuration file of the application hosting the Web UI. The Web UI also classifies a topic as a DLQ when its name matches `config.ui.dead_letter_queue_patterns`, so a routing reference is needed only for DLQ topics whose names do not match those patterns.
 
 Karafka applications use the routing configuration to define how messages from various topics should be understood, including deserialization and the Web UI presentation logic.
 
@@ -117,11 +117,11 @@ class KarafkaApp < Karafka::App
       # and should not be consumed
       active false
 
-      # Indicate, that there is `general_dlq` topic that is
-      # a DLQ to a different topic.
-      # This definition is required for Web UI to understand
-      # that topic named `general_dlq` is a DLQ topic
-      dead_letter_queue(topic: :general_dlq)
+      # Indicate, that there is `failed_requests` topic that is
+      # a DLQ to a different topic. Its name does not match
+      # config.ui.dead_letter_queue_patterns, so this definition
+      # tells the Web UI that `failed_requests` is a DLQ topic
+      dead_letter_queue(topic: :failed_requests)
     end
   end
 end
