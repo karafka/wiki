@@ -101,6 +101,10 @@ end
 
 ## DLQ Routing Awareness
 
+!!! info "DLQ View Is a Pro Feature"
+
+    The DLQ view is part of [Karafka Pro](https://karafka.io/#become-pro).
+
 To ensure the Karafka Web UI is fully functional, particularly in identifying Dead Letter Queue (DLQ) topics, integrate DLQ topic references in **all** the applications directly within the `karafka.rb` configuration file of the application hosting the Web UI. The Web UI also classifies a topic as a DLQ when its name matches `config.ui.dead_letter_queue_patterns`, so a routing reference is needed only for DLQ topics whose names do not match those patterns.
 
 Karafka applications use the routing configuration to define how messages from various topics should be understood, including deserialization and the Web UI presentation logic.
