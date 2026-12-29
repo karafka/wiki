@@ -105,7 +105,7 @@ end
 
     The DLQ view is part of [Karafka Pro](https://karafka.io/#become-pro).
 
-The Web UI treats a topic as a Dead Letter Queue (DLQ) when routing references it or its name matches `config.ui.dead_letter_queue_patterns`. So add a routing reference for each DLQ topic whose name does not match those patterns. Put these references in the `karafka.rb` of the application that hosts the Web UI, covering the DLQ topics of every application.
+The Web UI treats a topic as a Dead Letter Queue (DLQ) when routing references it as a DLQ or its name matches `config.ui.dead_letter_queue_patterns`. So add a routing reference for each DLQ topic whose name does not match those patterns. Put these references in the `karafka.rb` of the application that hosts the Web UI, covering the DLQ topics of every application.
 
 Karafka applications use the routing configuration to define how messages from various topics should be understood, including deserialization and the Web UI presentation logic.
 
