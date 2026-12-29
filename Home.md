@@ -207,6 +207,7 @@
 - [Explorer](Pro-Web-UI-Explorer)
 - [Policies](Pro-Web-UI-Policies)
 - [Search](Pro-Web-UI-Search)
+- [Filtering](Pro-Web-UI-Filtering)
 - [Topics Insights](Pro-Web-UI-Topics-Insights)
 - [Branding](Pro-Web-UI-Branding)
 - [Topics Management](Pro-Web-UI-Topics-Management)
