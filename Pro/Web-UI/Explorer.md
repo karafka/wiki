@@ -101,6 +101,8 @@ Publishing is controlled by the `#publish?` method of the messages policy and is
 
 The message view has a "Delete messages up to this offset" action. It deletes all messages of that partition below the offset of the open message. The message at that offset and all newer ones stay. The deletion cannot be undone. Consumers that did not process the deleted messages yet never receive them. A confirmation page first shows the offset range and the number of messages as "up to N".
 
+The action works on topics whose `cleanup.policy` includes `delete`. On a topic whose `cleanup.policy` is only `compact`, Kafka rejects the request and nothing is deleted.
+
 Deletion is denied by default. The action shows as disabled until a [messages policy](Pro-Web-UI-Policies#messages-policies) allows it with `#delete_records?`.
 
 ### Surroundings Lookup
