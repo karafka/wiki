@@ -157,7 +157,7 @@ With `:latest` and default settings, the iterator reaches the end of each partit
 
 !!! info "`:latest` Is Not the Same as `-1`"
 
-    A negative offset of `-1` starts one offset before the high watermark. `:latest` starts at the last stable offset (with `read_committed`) or the high watermark (with `read_uncommitted`). On a partition without open transactions, `:latest` starts after the last message, while `-1` starts one offset before it.
+    A negative offset of `-1` starts one offset before the high watermark. `:latest` starts at the last stable offset (with `read_committed`) or the high watermark (with `read_uncommitted`).
 
 ### Stopping the Iterator
 
