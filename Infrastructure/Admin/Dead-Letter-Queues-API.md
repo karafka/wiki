@@ -55,7 +55,7 @@ Karafka::Pro::Admin::DeadLetterQueues.copy(
     <tr>
       <td><code>end_offset</code></td>
       <td><code>nil</code></td>
-      <td>Offset at which to stop in each partition (exclusive). When <code>nil</code> or above the high watermark, the high watermark read at the start of the call is used. Messages that arrive in the DLQ topic during the copy are not copied.</td>
+      <td>Offset at which to stop in each partition (exclusive). When <code>nil</code> or above the high watermark, the high watermark read at the start of the call is used. Messages that arrive in the DLQ topic during the copy are not copied. Unless the <code>kafka</code> configuration sets <code>isolation.level</code> to <code>read_uncommitted</code>, an open transaction stops the copy at the last stable offset. Messages from the first open transaction on are not copied and the returned count is then lower.</td>
     </tr>
     <tr>
       <td><code>producer</code></td>
@@ -98,6 +98,8 @@ If a copied message fails again, the Enhanced DLQ by default produces it back to
 ## How the Copy Works
 
 `.copy` reads the DLQ topic with one `Karafka::Pro::Iterator` and produces the messages with `#produce_many_sync` in batches of 1000 messages. Gaps in the offsets, for example from compaction or aborted transactions, do not stop it.
+
+To copy messages that an open transaction stopped, run `.copy` again when the transaction has ended. Do it once per partition: `partitions` set to one partition and a `start_offset` past the messages already copied from that partition.
 
 !!! warning "The Copy Is Not Atomic"
 
