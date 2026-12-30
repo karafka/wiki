@@ -176,7 +176,7 @@ Producer clientId=producer-1] Got error produce response with correlation id X o
 
 #### Metadata-Related Errors During Transitions
 
-##### `leader_not_available` (Transient)
+##### `leader_not_available`
 
 ```text
 Broker: Leader not available (`leader_not_available`)
@@ -185,6 +185,8 @@ Broker: Leader not available (`leader_not_available`)
 - **Context**: Common during leadership transitions when the cluster is electing a new leader
 - **Duration**: Typically resolves within seconds as new leader is elected
 - **Action**: Normal during broker failover - librdkafka will retry automatically
+
+When no replica of the partition is available, for example when `replication.factor=1` and the only broker holding the partition is offline, the partition has no leader and the error does not resolve on its own. A running consumer continues to consume the partitions that have a leader. The error ends when a broker with a replica returns; a replication factor above 1 prevents this for a single stopped broker (see [Replication Factor Impact](#replication-factor-impact)).
 
 ##### `not_leader_for_partition` (Requires Metadata Refresh)
 
