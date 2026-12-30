@@ -487,15 +487,15 @@ If you find this behavior undesired, set the `reload_on_transaction_fatal_error`
 
 ## Aborting Right After Producing
 
-Under load, aborting a transaction right after producing to it can go wrong in two ways. Both are the same `librdkafka` defect ([#4849](https://github.com/confluentinc/librdkafka/issues/4849)), not something WaterDrop causes.
+Aborting a transaction right after producing to it can go wrong in two ways. Both are the same `librdkafka` defect ([#4849](https://github.com/confluentinc/librdkafka/issues/4849)), not something WaterDrop causes.
 
-`librdkafka` registers a transaction's partitions with the coordinator via `AddPartitionsToTxn`, but on abort it does not wait for that request to be answered. If the abort wins that race, two outcomes follow.
+`librdkafka` registers a transaction's partitions with the coordinator via `AddPartitionsToTxn`, then ends the transaction with `EndTxn`. On abort it does not wait for the registration to be answered. If the abort wins that race, it can still complete correctly, or fail in one of two ways.
 
-If the coordinator has not registered the partitions, it rejects the abort with a fatal `INVALID_TXN_STATE`. The error is fatal, so the client is unusable and WaterDrop has to reload it (see [Fatal Errors Recovery Strategy](#fatal-errors-recovery-strategy)). This takes a producer that has just committed a previous transaction, then opens a new one, produces, and aborts before the registration completes. The rollback still holds; the cost is the fatal error and the reload behind it.
+The abort can reach the coordinator before it has registered the partitions. The coordinator then rejects the abort with a fatal `INVALID_TXN_STATE`. The error is fatal, so the client is unusable and WaterDrop has to reload it (see [Fatal Errors Recovery Strategy](#fatal-errors-recovery-strategy)). This takes a producer that has just committed a previous transaction, then opens a new one, produces, and aborts before the registration completes. It appears only under load, so most users never see it. The rollback still holds; the cost is the fatal error and the reload behind it.
 
-If the coordinator has registered the partitions, the abort can report success while the broker keeps the transaction open. After `transaction.timeout.ms` the broker ends it, and the next transaction of that producer can fail with a fatal `fenced`. This case is not limited to a producer that committed a previous transaction: it can hit a producer's first one. The rollback does not hold; the transaction stays open on the broker until the timeout. `fenced` is in the default `non_reloadable_errors`, so WaterDrop does not reload the client. See [Timeouts](#timeouts) for what to do.
+An async produce followed by an abort within a few milliseconds can leave the transaction open, even with no other load on the broker. The registration succeeds, but its response arrives while the abort is already running; `librdkafka` ignores it and does not send `EndTxn`, so the abort reports success while the coordinator keeps the transaction open. It stays open until `transaction.timeout.ms`, unless the producer completes another transaction before then. If the timeout is reached, the broker ends it, and the next transaction of that producer can fail with a fatal `fenced`. This case is not limited to a producer that committed a previous transaction: it can hit a producer's first one. `fenced` is in the default `non_reloadable_errors`, so WaterDrop does not reload the client. See [Timeouts](#timeouts) for what to do.
 
-Both cases are timing dependent and appear only under load, so most users never see them. The upstream fix ([#5678](https://github.com/confluentinc/librdkafka/pull/5678)) is merged but not yet released.
+The upstream fix ([#5678](https://github.com/confluentinc/librdkafka/pull/5678)) is merged but not yet released.
 
 ### Mitigating It
 
@@ -515,7 +515,7 @@ end
 
 One delivery is enough: a message cannot be acknowledged until its partition has completed registration, and one registration is all the coordinator needs to treat the transaction as ongoing. The `EndTxn` that follows is then valid, however many partitions it spans. Resolving the registration before the abort prevents both cases, so a synchronous produce before the abort works too.
 
-The wait is bounded and best-effort: if the delivery does not arrive in time, WaterDrop aborts as before. For the `INVALID_TXN_STATE` case the fatal remains recoverable through the reload. For the open-transaction case it is not: the transaction can stay open on the broker and fence the producer, as [Timeouts](#timeouts) describes. The wait applies only while the transaction is healthy, that is when you abort with `WaterDrop::AbortTransaction` or your own code raises. Once `librdkafka` reports an error the transaction stops delivering, so WaterDrop skips the wait rather than stalling on a delivery that can never arrive.
+The wait is bounded and best-effort: if the delivery does not arrive in time, WaterDrop aborts as before. For the `INVALID_TXN_STATE` case the fatal remains recoverable through the reload. For the open-transaction case the reload does not recover it under the default `non_reloadable_errors`: the transaction can stay open on the broker and, once the timeout passes, fence the producer; see [Timeouts](#timeouts). The wait applies only while the transaction is healthy, that is when you abort with `WaterDrop::AbortTransaction` or your own code raises. Once `librdkafka` reports an error the transaction stops delivering, so WaterDrop skips the wait rather than stalling on a delivery that can never arrive.
 
 The setting is disabled by default (`0`). Waiting for that acknowledgement means the transaction's first message is written to the log rather than purged from the local queue, which is what [Purge Errors](#purge-errors) describes.
 
