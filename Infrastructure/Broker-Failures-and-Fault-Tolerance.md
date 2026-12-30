@@ -174,9 +174,9 @@ Producer clientId=producer-1] Got error produce response with correlation id X o
 - **Meaning**: Temporary network disconnection during broker transition.
 - **Action**: Normal during rolling updates - librdkafka will retry automatically.
 
-#### Metadata-Related Errors During Transitions
+### Metadata-Related Errors During Transitions
 
-##### `leader_not_available`
+#### `leader_not_available`
 
 ```text
 Broker: Leader not available (`leader_not_available`)
@@ -188,7 +188,7 @@ Broker: Leader not available (`leader_not_available`)
 
 When `replication.factor` is `1` and the only broker holding the partition is offline, the partition has no leader and the error does not resolve on its own. Some Admin calls that read metadata retry for a short time and then raise `Rdkafka::RdkafkaError` with `leader_not_available`. A running consumer continues to consume the partitions that have a leader while the group coordinator stays available. The error ends when that broker returns; a replication factor above 1 prevents this for a single stopped broker when another replica is in sync (see [Replication Factor Impact](#replication-factor-impact)).
 
-##### `not_leader_for_partition` (Requires Metadata Refresh)
+#### `not_leader_for_partition` (Requires Metadata Refresh)
 
 ```text
 Broker: Not leader for partition (`not_leader_for_partition`)
@@ -198,7 +198,7 @@ Broker: Not leader for partition (`not_leader_for_partition`)
 - **Trigger**: Automatic metadata refresh in librdkafka
 - **Recovery**: Usually resolves within 1-3 metadata refresh cycles
 
-##### `fenced_leader_epoch` (Advanced Error Handling)
+#### `fenced_leader_epoch` (Advanced Error Handling)
 
 ```text
 Broker: Leader epoch is older than broker epoch (`fenced_leader_epoch`)
