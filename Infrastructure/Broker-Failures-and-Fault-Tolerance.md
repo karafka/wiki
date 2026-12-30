@@ -186,7 +186,7 @@ Broker: Leader not available (`leader_not_available`)
 - **Duration**: Typically resolves within seconds as new leader is elected
 - **Action**: Normal during broker failover - librdkafka will retry automatically
 
-When no in-sync replica of the partition is available, for example when `replication.factor=1` and the only broker holding the partition is offline, the partition has no leader and the error does not resolve on its own. Some Admin calls that read metadata retry for a short time and then raise `Rdkafka::RdkafkaError` with `leader_not_available`. A running consumer continues to consume the partitions that have a leader while the group coordinator stays available. The error ends when a broker with an in-sync replica of the partition returns; a replication factor above 1 prevents this for a single stopped broker when another replica is in sync (see [Replication Factor Impact](#replication-factor-impact)).
+When `replication.factor=1` and the only broker holding the partition is offline, the partition has no leader and the error does not resolve on its own. Some Admin calls that read metadata retry for a short time and then raise `Rdkafka::RdkafkaError` with `leader_not_available`. A running consumer continues to consume the partitions that have a leader while the group coordinator stays available. The error ends when that broker returns; a replication factor above 1 prevents this for a single stopped broker when another replica is in sync (see [Replication Factor Impact](#replication-factor-impact)).
 
 ##### `not_leader_for_partition` (Requires Metadata Refresh)
 
