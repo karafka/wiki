@@ -277,19 +277,21 @@ end
 
 ### Partitions Without a Leader
 
-A partition can have no leader, for example when its only replica is on a broker that is down. The iterator resolves your start offsets against Kafka before it yields the first message, so a partition without a leader can fail there or keep the iterator waiting. What you see depends on which of the partitions you ask for have a leader and on the start offset you use:
+A partition can have no leader, for example when its only replica is on a broker that is down. The iterator resolves your start offsets against Kafka before it yields the first message, so a partition without a leader can fail there or keep the iterator waiting. What you see depends on which of the partitions you ask for have a leader and on the start offset you use. The cases below assume every partition you ask for uses the same kind of start offset:
 
 - **At least one of the partitions you ask for has a leader, start offset `0`, `:earliest` or a `Time`**: the iterator yields all the messages of the partitions with a leader and then blocks. It continues and finishes when the broker returns.
 
 - **A negative start offset on a partition without a leader**: the iterator raises `Rdkafka::RdkafkaError` before the first message, because it resolves a negative offset against the watermarks of each partition it is set on. You get `leader_not_available` when partitions with and without a leader both carry a negative offset, and `noent` when only partitions without a leader carry one. A negative offset only on partitions with a leader does not fail: the iterator blocks as in the case above.
 
-- **None of the partitions you ask for has a leader**: the start offset lookup fails and the iterator raises `Rdkafka::RdkafkaError` with `unknown_partition` before the first message. Only `:earliest` needs no lookup: with `:earliest` the iterator blocks with no messages.
+- **None of the partitions you ask for has a leader**: the start offset lookup fails and the iterator raises `Rdkafka::RdkafkaError` with `unknown_partition` before the first message. `:earliest` and `:latest` need no offset lookup, and a committed offset (`true`) does not depend on the leader, so with any of these the iterator blocks with no messages.
 
 - **Topic name without partitions**: the iterator reads the partition list in `Karafka::Pro::Iterator.new`. It raises `Rdkafka::RdkafkaError` with `leader_not_available` there when a partition of that topic has no leader.
 
 - **Only partitions with a leader**: the iterator finishes normally, also when other partitions of the same topic have no leader.
 
-The iterator ends on its own only with the default `enable.partition.eof` (`true`), when every subscribed partition has reached its end or was stopped. With `enable.partition.eof` set to `false` it does not end on its own, as in [Long-Living Iterators](#long-living-iterators).
+A subscription that mixes start offset kinds can fail even when some partition has a leader. Do not rely on one error code for a mix.
+
+The iterator ends on its own when every subscribed partition has reached its end or was stopped. A partition reaches its end only with the default `enable.partition.eof` (`true`). With it set to `false`, no partition reports an end, so stopping every subscribed partition or calling `#stop` is what ends the iteration, as in [Long-Living Iterators](#long-living-iterators).
 
 To keep the iterator away from partitions without a leader, select the partitions you subscribe to. `Karafka::Admin.describe_topics` reports `:leader` as `nil` for a partition without a leader, see [Describing Topics](Infrastructure-Admin-API#describing-topics):
 
@@ -309,7 +311,7 @@ iterator.each do |message|
 end
 ```
 
-When you cannot wait for the broker, subscribe to explicit partitions with `yield_nil: true`. Your block then gets control while no messages arrive, and you stop the partitions you give up on. Call `#stop_partition` inside the `#each` block and pass the topic name as you subscribed to it. The iteration then ends once every subscribed partition has reached its end or was stopped; the messages of a stopped partition are not returned:
+When you cannot wait for the broker and at least one of the partitions you ask for has a leader, subscribe to explicit partitions with `yield_nil: true`. Your block then runs for every message and also while no messages arrive, so you can stop the partitions you give up on at a deadline you choose. Call `#stop_partition` inside the `#each` block and pass the topic name as you subscribed to it. The iteration ends once every subscribed partition has reached its end or was stopped; the messages of a stopped partition are not returned:
 
 ```ruby
 topic = 'users_events'
@@ -322,23 +324,22 @@ iterator = Karafka::Pro::Iterator.new(
   yield_nil: true
 )
 
-# Wait at most 30 seconds for a leader, then give up on the partitions that
-# still have none
+# Give up on the partitions that still have no leader after 30 seconds
 stop_at = Time.now + 30
+gave_up = false
 
 iterator.each do |message, iterator|
-  if message
-    process_message(message)
-    next
-  end
+  process_message(message) if message
 
-  next if Time.now < stop_at
+  next if gave_up || Time.now < stop_at
 
   current = Karafka::Admin.describe_topics([topic]).first
 
   current[:partitions]
          .reject { |partition| partition[:leader] }
          .each { |partition| iterator.stop_partition(topic, partition[:partition]) }
+
+  gave_up = true
 end
 ```
 
