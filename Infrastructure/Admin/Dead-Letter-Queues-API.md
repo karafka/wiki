@@ -4,7 +4,7 @@
 
 ## Replaying DLQ Messages
 
-`.copy` reads the DLQ topic and produces each message again. It returns the number of copied messages, or `0` when no message is in the requested range. With the default `isolation.level` (`read_committed`), it also returns `0` when the last stable offset is the first offset of the requested range.
+`.copy` reads the DLQ topic and produces each message again. It returns the number of copied messages, or `0` when no message is in the requested range. With the default `isolation.level` (`read_committed`), a `0` count can also mean that open transactions left nothing to copy in the requested range.
 
 ```ruby
 # Copy all messages of a DLQ topic back to their source topics and partitions
