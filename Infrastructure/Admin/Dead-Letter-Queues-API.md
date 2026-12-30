@@ -4,7 +4,7 @@
 
 ## Replaying DLQ Messages
 
-`.copy` reads the DLQ topic and produces each message again. It returns the number of copied messages, or `0` when no message is in the requested range.
+`.copy` reads the DLQ topic and produces each message again. It returns the number of copied messages, or `0` when no message is in the requested range. With the default `isolation.level` (`read_committed`), it also returns `0` when the last stable offset is the first offset of the requested range.
 
 ```ruby
 # Copy all messages of a DLQ topic back to their source topics and partitions
@@ -55,7 +55,7 @@ Karafka::Pro::Admin::DeadLetterQueues.copy(
     <tr>
       <td><code>end_offset</code></td>
       <td><code>nil</code></td>
-      <td>Offset at which to stop in each partition (exclusive). When <code>nil</code> or above the high watermark, the high watermark read at the start of the call is used. Messages that arrive in the DLQ topic during the copy are not copied. Unless the <code>kafka</code> configuration sets <code>isolation.level</code> to <code>read_uncommitted</code>, an open transaction stops the copy at the last stable offset. Messages from the first open transaction on are not copied and the returned count is then lower.</td>
+      <td>Offset at which to stop in each partition (exclusive). When <code>nil</code> or above the high watermark, the high watermark read at the start of the call is used. Messages that arrive in the DLQ topic during the copy are not copied. With the default <code>isolation.level</code> (<code>read_committed</code>), the copy stops at the last stable offset when that offset is inside the requested range. Messages from the first open transaction on are not copied and the returned count is then lower.</td>
     </tr>
     <tr>
       <td><code>producer</code></td>
