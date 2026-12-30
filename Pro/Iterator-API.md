@@ -137,7 +137,7 @@ end
 The iterator also accepts the named start offsets `:earliest` and `:latest`. Use them when you want to start at one of the two ends of the partition without knowing the exact offset.
 
 - `:earliest` starts from the first message available in the partition.
-- `:latest` starts at the end of the partition. Messages already committed are not returned. With the default `read_committed` isolation level, messages of an open transaction are above the start point and become available after the transaction commits.
+- `:latest` starts at the end of the partition. Messages before the start point are not returned. With the default `read_committed` isolation level, messages at or above the start point become available once no open transaction holds them back.
 
 You can use a named offset for a whole topic or for individual partitions:
 
@@ -157,7 +157,7 @@ With `:latest` and default settings, the iterator reaches the end of each partit
 
 !!! info "`:latest` Is Not the Same as `-1`"
 
-    A negative offset of `-1` starts one offset before the end. `:latest` starts at the end of the partition, so the iterator returns no messages already committed to it.
+    A negative offset of `-1` starts one offset before the end. `:latest` starts at the end of the partition, so the iterator returns no messages before that point.
 
 ### Stopping the Iterator
 
@@ -205,7 +205,7 @@ You can alter this behavior by setting the `enable.partition.eof` to `false` and
 
 ```ruby
 iterator = Karafka::Pro::Iterator.new(
-  # Start from the last message available
+  # Start one offset before the end
   { 'system_events' => -1 },
   settings: { 'enable.partition.eof': false },
   yield_nil: true
