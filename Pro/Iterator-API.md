@@ -275,6 +275,64 @@ iterator.each do |message, iterator|
 end
 ```
 
+### Partitions Without a Leader
+
+A partition can have no leader, for example when its only replica is on a broker that is down. What the iterator does then depends on how you subscribe and on the start offset you ask for:
+
+- **Explicit partitions with a start offset of `0`, `earliest` or a `Time`**: the iterator yields all the messages of the partitions with a leader and then blocks. It continues and finishes when the broker returns.
+
+- **Explicit partitions with a negative start offset**: the iterator raises `Rdkafka::RdkafkaError` with `leader_not_available` before the first message. Karafka resolves a negative offset against the partition watermarks, and that lookup fails for a partition without a leader.
+
+- **Topic name without partitions**: the iterator first reads the partition list of the topic from Kafka. It raises `Rdkafka::RdkafkaError` with `leader_not_available` when a partition of that topic has no leader.
+
+- **Only partitions with a leader**: the iterator finishes normally, also when other partitions of the same topic have no leader.
+
+To keep the iterator away from partitions without a leader, select the partitions you subscribe to. `Karafka::Admin.describe_topics` reports `:leader` as `nil` for a partition without a leader, see [Describing Topics](Infrastructure-Admin-API#describing-topics):
+
+```ruby
+topic = 'users_events'
+
+described = Karafka::Admin.describe_topics([topic]).first
+with_leader = described[:partitions].select { |partition| partition[:leader] }
+
+# Subscribe only to the partitions with a leader
+iterator = Karafka::Pro::Iterator.new(
+  { topic => with_leader.to_h { |partition| [partition[:partition], 0] } }
+)
+
+iterator.each do |message|
+  puts message.payload
+end
+```
+
+When you need all the partitions of the topic and cannot wait for the broker to return, subscribe to explicit partitions with `yield_nil: true`. Your block then gets control while no messages arrive, and `#stop_partition` for the partitions without a leader ends the iteration. Call `#stop_partition` inside the `#each` block and pass the topic name as you subscribed to it:
+
+```ruby
+topic = 'users_events'
+
+described = Karafka::Admin.describe_topics([topic]).first
+partitions = described[:partitions]
+leaderless = partitions.reject { |partition| partition[:leader] }
+
+# Subscribe to explicit partitions and let the block run while no messages arrive
+iterator = Karafka::Pro::Iterator.new(
+  { topic => partitions.to_h { |partition| [partition[:partition], 0] } },
+  yield_nil: true
+)
+
+iterator.each do |message, iterator|
+  if message
+    process_message(message)
+    next
+  end
+
+  # No messages arrive: give up on the partitions with no leader
+  leaderless.each do |partition|
+    iterator.stop_partition(topic, partition[:partition])
+  end
+end
+```
+
 ### Iterating with the Cleaner API
 
 The [Cleaner API](Pro-Cleaner-API) is designed to enhance batch processing efficiency by promptly freeing up memory once a message's payload is no longer needed. This functionality is especially beneficial when working with large payloads (10KB and above) and can help manage memory usage more effectively.
