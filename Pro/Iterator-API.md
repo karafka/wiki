@@ -137,7 +137,7 @@ end
 The iterator also accepts the named start offsets `:earliest` and `:latest`. Use them when you want to start at one of the two ends of the partition without knowing the exact offset.
 
 - `:earliest` starts from the first message available in the partition.
-- `:latest` starts after the last message currently in the partition. Messages already present are not returned.
+- `:latest` starts at the end of the partition. Messages already committed are not returned. With the default `read_committed` isolation level, messages of an open transaction are above the start point and become available after the transaction commits.
 
 You can use a named offset for a whole topic or for individual partitions:
 
@@ -157,7 +157,7 @@ With `:latest` and default settings, the iterator reaches the end of each partit
 
 !!! info "`:latest` Is Not the Same as `-1`"
 
-    A negative offset of `-1` starts one offset before the end, so the iterator returns the last message. `:latest` starts after the last message, so the iterator returns no existing messages.
+    A negative offset of `-1` starts one offset before the end. `:latest` starts at the end of the partition, so the iterator returns no messages already committed to it.
 
 ### Stopping the Iterator
 
