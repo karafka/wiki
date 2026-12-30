@@ -277,11 +277,11 @@ end
 
 ### Partitions Without a Leader
 
-A partition can have no leader, for example when its only replica is on a broker that is down. The iterator resolves your start offsets against Kafka before it yields the first message, so a partition without a leader can fail there or keep the iterator waiting. What you see depends on which of the partitions you ask for have a leader and on the start offset you use. The cases below assume every partition you ask for uses the same kind of start offset:
+A partition can have no leader, for example when its only replica is on a broker that is down. The iterator resolves your start offsets against Kafka before it yields the first message, so a partition without a leader can fail there or keep the iterator waiting. What you see depends on which of the partitions you ask for have a leader and on the start offset you use. The start offset kinds are: an integer (`0`, positive, or negative), a `Time`, `:earliest`, `:latest`, and a committed offset. The cases below assume every partition you ask for uses the same kind:
 
-- **At least one of the partitions you ask for has a leader, start offset `0`, `:earliest` or a `Time`**: the iterator yields all the messages of the partitions with a leader and then blocks. It continues and finishes when the broker returns.
+- **At least one of the partitions you ask for has a leader, start offset `0`, `:earliest` or a `Time`**: the iterator yields all the messages of the partitions with a leader and then blocks. It continues and finishes when the broker returns. With a `Time`, a partition that had no leader is read from its beginning once its leader returns (per `auto.offset.reset`, `beginning` by default), so you also get messages older than the time you asked for.
 
-- **A negative start offset on a partition without a leader**: the iterator raises `Rdkafka::RdkafkaError` before the first message, because it resolves a negative offset against the watermarks of each partition it is set on. You get `leader_not_available` when partitions with and without a leader both carry a negative offset, and `noent` when only partitions without a leader carry one. A negative offset only on partitions with a leader does not fail: the iterator blocks as in the case above.
+- **A negative start offset, and at least one of the partitions you ask for has a leader**: the iterator resolves a negative offset against the watermarks of each partition it is set on and raises `Rdkafka::RdkafkaError` before the first message when a partition without a leader carries one. You get `leader_not_available` when partitions with and without a leader both carry a negative offset, and `noent` when only partitions without a leader carry one. A negative offset only on partitions with a leader does not fail: the iterator blocks as in the case above. When no partition you ask for has a leader, the offset lookup fails first with `unknown_partition`, as in the next case.
 
 - **None of the partitions you ask for has a leader**: the start offset lookup fails and the iterator raises `Rdkafka::RdkafkaError` with `unknown_partition` before the first message. `:earliest` and `:latest` need no offset lookup, and a committed offset (`true`) does not depend on the leader, so with any of these the iterator blocks with no messages.
 
@@ -289,7 +289,7 @@ A partition can have no leader, for example when its only replica is on a broker
 
 - **Only partitions with a leader**: the iterator finishes normally, also when other partitions of the same topic have no leader.
 
-A subscription that mixes start offset kinds can fail even when some partition has a leader. Do not rely on one error code for a mix.
+A subscription that mixes these kinds, for example an integer offset on one partition and a `Time` on another, can fail even when some partition has a leader. Do not rely on one error code for a mix.
 
 The iterator ends on its own when every subscribed partition has reached its end or was stopped. A partition reaches its end only with the default `enable.partition.eof` (`true`). With it set to `false`, no partition reports an end, so stopping every subscribed partition or calling `#stop` is what ends the iteration, as in [Long-Living Iterators](#long-living-iterators).
 
