@@ -113,7 +113,7 @@ Some of the options are:
     </tr>
     <tr>
       <td><code>wait_timeout_on_transaction_abort</code></td>
-      <td>Max time to wait (ms) for the first delivery before aborting a transaction</td>
+      <td>Max time to wait (ms) for the first delivery before aborting a transaction; prevents the failures described in <a href="/docs/WaterDrop-Transactions/#aborting-right-after-producing">Aborting Right After Producing</a></td>
     </tr>
     <tr>
       <td><code>instrument_on_wait_queue_full</code></td>
