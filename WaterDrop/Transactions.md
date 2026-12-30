@@ -513,7 +513,7 @@ producer = WaterDrop::Producer.new do |config|
 end
 ```
 
-One delivery is enough: a message cannot be acknowledged until its partition has completed registration, and one registration is all the coordinator needs to treat the transaction as ongoing. The `EndTxn` that follows is then valid, however many partitions it spans. Completing the registration before the abort prevents both cases, so a synchronous produce before the abort works too.
+One delivery is enough: a message cannot be acknowledged until its partition has completed registration, and one registration is all the coordinator needs to treat the transaction as ongoing. The `EndTxn` that follows is then valid, however many partitions it spans. An answered registration before the abort prevents both cases, so a synchronous produce before the abort works too.
 
 The wait is bounded and best-effort: if the delivery does not arrive in time, WaterDrop aborts as before. For the `invalid_txn_state` case the fatal remains recoverable through the reload. For the open-transaction case the reload does not recover it under the default `non_reloadable_errors`: the transaction can stay open on the broker and, once the timeout passes, fence the producer; see [Timeouts](#timeouts). The wait applies only while the transaction is healthy, that is when you abort with `WaterDrop::AbortTransaction` or your own code raises. Once `librdkafka` reports an error the transaction stops delivering, so WaterDrop skips the wait rather than stalling on a delivery that can never arrive.
 
