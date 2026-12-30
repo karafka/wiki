@@ -450,7 +450,7 @@ puts "High watermark offset: #{high}"
 
 !!! warning "One Partition Without a Leader Fails the Whole Call"
 
-    A partition can have no leader, for example when its only replica is on a broker that is down. Asking for the offsets of such a partition fails. When you ask for several partitions in one call, one partition without a leader fails the whole call, so you get no offsets for the partitions that do have a leader. You get `Rdkafka::RdkafkaError`: `leader_not_available` when you ask for partitions with and without a leader together, and `noent` when none of the asked partitions has a leader. Ask only for partitions with a leader. Use [`Karafka::Admin.describe_topics`](#describing-topics) to find them: its `:leader` is `nil` for a partition without a leader. [`.read_partition_offsets`](#reading-partition-offsets) behaves the same way.
+    A partition can have no leader, for example when its only replica is on a broker that is down. Asking for the offsets of such a partition fails. When you ask for several partitions in one call, one partition without a leader fails the whole call. You get no offsets for the partitions that do have a leader. You get `Rdkafka::RdkafkaError`. It is `leader_not_available` when you ask for partitions with and without a leader together. It is `noent` when none of the asked partitions has a leader. Ask only for partitions with a leader. Use [`Karafka::Admin.describe_topics`](#describing-topics) to find the partitions without a leader: `:leader` is `nil` for them. [`.read_partition_offsets`](#reading-partition-offsets) behaves the same way.
 
 ## Reading Partition Offsets
 
