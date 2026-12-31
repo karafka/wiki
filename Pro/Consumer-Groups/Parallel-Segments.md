@@ -329,7 +329,7 @@ Parallel Segments include error handling for partitioning and reduction operatio
 If your partitioner or reducer throws an exception, Karafka:
 
 1. Emits an error event via `error.occurred` with type `parallel_segments.partitioner.error` for partitioner failures, or `parallel_segments.reducer.error` for reducer failures - these are distinct event types, so filter for both if you want to catch either
-2. Assigns the problematic message to a fallback segment (typically segment 0)
+2. Assigns the problematic message to segment 0
 3. Continues processing other messages
 
 If you do not want this automatic error recovery behavior, you need to catch and handle exceptions within your partitioner or reducer code. By handling errors yourself, you can control whether to fail fast, use alternative logic, or implement custom fallback strategies instead of relying on Karafka's default error handling.
@@ -483,7 +483,7 @@ karafka parallel_segments distribute --force
 #### How Distribution Works
 
 1. **Offset Collection**: Collects committed offsets from the original consumer group
-2. **Validation**: Checks that parallel segment groups do not already have offsets (unless `--force` is used)
+2. **Validation**: Checks that no parallel segment group has a committed offset above 0 (unless `--force` is used)
 3. **Distribution**: Applies the original consumer group's offsets to all parallel segment groups
 4. **Preservation**: Keeps the original consumer group intact as a backup
 
@@ -566,7 +566,7 @@ karafka parallel_segments collapse --groups analytics --force
 karafka parallel_segments distribute --groups analytics --force
 ```
 
-A reset usually needs `--force`. Segments of a group that processed messages have committed offsets, and `distribute` fails on segments that already have offsets unless `--force` is used. With `--force`, `collapse` accepts inconsistent segment offsets and `distribute` overwrites the segment offsets. See [Force Override](#force-override).
+A reset usually needs `--force`. Segments of a group that processed messages have committed offsets, and `distribute` fails on segments with a committed offset above 0 unless `--force` is used. With `--force`, `collapse` accepts inconsistent segment offsets and `distribute` overwrites the segment offsets. See [Force Override](#force-override).
 
 Without `--force`, `reset` can stop before it finishes:
 
@@ -588,7 +588,7 @@ Stop the consumers before you run `distribute`, `collapse`, or `reset`. Kafka ac
 #### Offset Validation
 
 ```shell
-# This fails if parallel segments already have offsets
+# This fails if a parallel segment has a committed offset above 0
 karafka parallel_segments distribute --groups analytics
 
 # Error output:
