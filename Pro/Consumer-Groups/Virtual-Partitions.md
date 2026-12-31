@@ -686,7 +686,7 @@ Without a path, the command reads the `report_file` setting, which is `report.js
 
 `#call` accepts the topic name and two optional keyword arguments. `partitions:` is an array of partitions to sample, all of them by default. `target_file:` is a String or Pathname to write the JSON report to. Without it, nothing is written. `#call` returns a frozen Hash and prints nothing. To estimate messages you already have, without connecting to Kafka, use `#analyze(messages, target_file: nil)` with messages of one topic.
 
-`#call` keeps only the partitioner result and the offset of each message in memory. Without a partitioner, the kept key is `message.raw_key`. A partitioner that returns payload data keeps a copy of that data per message. It keeps these values only until the batch is full, then only the stats of that batch. A larger `sample_size` adds batch stats, not messages.
+`#call` keeps only the partitioner result and the offset of each message in memory. Without a partitioner, the kept key is `message.raw_key`. A partitioner that returns payload data keeps that data in memory for each message. It keeps these values only until the batch is full, then only the stats of that batch. A larger `sample_size` adds batch stats, not messages.
 
 `Estimator.new` accepts the following arguments:
 
