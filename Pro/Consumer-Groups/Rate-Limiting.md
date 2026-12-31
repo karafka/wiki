@@ -29,6 +29,10 @@ end
 
     Rate Limiting uses `#pause` with an explicit offset, which purges the librdkafka prefetch buffer of the paused partition. To mitigate excessive network traffic due to re-fetching of messages, consider lowering the `queued.max.messages.kbytes` value. For details, see [`#pause` and `#seek` Usage Potential Networking Impact](Consumer-Groups-Pausing-Seeking-and-Rate-Limiting#pause-and-seek-usage-potential-networking-impact).
 
+## Using Rate Limiting with Other Filters
+
+Karafka runs the [Expiring Messages](Pro-Consumer-Groups-Expiring-Messages), [Delayed Topics](Pro-Consumer-Groups-Delayed-Topics), and [Enhanced Inline Insights](Pro-Consumer-Groups-Enhanced-Inline-Insights) filters before the throttler, whatever order you declare them in. A message that `expire_in` drops does not use the rate limit. A message that `delay_by` or `inline_insights(required: true)` holds does not use the limit while it is held.
+
 ## Behavior on Errors
 
 On errors, Rate Limiting follows the general [runtime error handling](Consumer-Groups-Error-Handling-and-Back-Off-Policy#runtime): Karafka retries the message after a backoff. If you use a [Dead Letter Queue](Consumer-Groups-Dead-Letter-Queue), it limits the number of retries.

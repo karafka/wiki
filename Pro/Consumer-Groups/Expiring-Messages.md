@@ -4,7 +4,7 @@ To use the Expiring Messages feature, you can specify the message expiration tim
 
 ## How Does It Work
 
-Karafka's Expiring Messages filtering process takes place before the virtual partitioning (if applicable) and dispatching of messages to consumers. This helps optimize resource utilization, particularly CPU usage, as consumers receive sets of messages that are already filtered.
+Karafka's Expiring Messages filtering process takes place before the virtual partitioning (if applicable) and dispatching of messages to consumers. This helps optimize resource utilization, particularly CPU usage, as consumers receive sets of messages that are already filtered. Karafka also runs this filter before the [Rate Limiting](Pro-Consumer-Groups-Rate-Limiting) throttler, whatever order you declare `expire_in` and `throttle` in, so expired messages do not use the rate limit.
 
 By filtering messages before they are partitioned and dispatched, Karafka reduces the number of messages that need to be processed by each consumer. This approach ensures that only relevant and recent messages are dispatched to consumers, making it easier for them to process the data and reducing the overall processing load on the system. This optimization helps in improving the performance of the overall system and enables more efficient data processing.
 
