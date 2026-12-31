@@ -686,6 +686,8 @@ Without a path, the command reads the `report_file` setting, which is `report.js
 
 `#call` accepts the topic name and two optional keyword arguments. `partitions:` is an array of partitions to sample, all of them by default. `target_file:` is a String or Pathname to write the JSON report to. Without it, nothing is written. `#call` returns a frozen Hash and prints nothing. To estimate messages you already have, without connecting to Kafka, use `#analyze(messages, target_file: nil)` with messages of one topic.
 
+`#call` keeps only the key and offset of each message in memory, not the message payload. It keeps them only until the batch is full, then only the stats of that batch. A larger `sample_size` adds batch stats, not messages.
+
 `Estimator.new` accepts the following arguments:
 
 <table>
@@ -732,6 +734,11 @@ Without a path, the command reads the `report_file` setting, which is `report.js
       <td><code>false</code></td>
       <td>When <code>true</code>, the per-partition results also include the stats of each batch.</td>
     </tr>
+    <tr>
+      <td><code>balanced_comparison</code></td>
+      <td><code>true</code></td>
+      <td>When <code>true</code> and the distribution is <code>:consistent</code>, also runs the <code>:balanced</code> distribution to compare speedups. When <code>false</code>, the balanced speedups in the result are <code>nil</code>. Has no effect with <code>distribution: :balanced</code>, which has nothing to compare.</td>
+    </tr>
   </tbody>
 </table>
 
@@ -745,7 +752,7 @@ The result has a `format_version`, the `topic_name` and the `settings` used. The
 - **Speedup** - the batch size divided by the number of messages in the largest virtual partition, but not above the concurrency. The cap also applies when a custom reducer uses more virtual partitions than the concurrency.
 - **Parallelization** - the speedup gain over sequential processing: `(speedup - 1) / (concurrency - 1)`, as a percentage. With a concurrency of 1, it is 0.
 - **Load imbalance** - the coefficient of variation of the number of messages per virtual partition, as a percentage. Only the virtual partitions that received messages count. A batch with one virtual partition has no load imbalance (`nil`).
-- **Balanced speedup** - the speedup that the `:balanced` distribution would give for the same batch. It is `nil` with the `:balanced` distribution, with a concurrency below 2 and for collapsed batches.
+- **Balanced speedup** - the speedup that the `:balanced` distribution would give for the same batch. It is `nil` with the `:balanced` distribution, with a concurrency below 2, for collapsed batches and with `balanced_comparison: false`.
 
 The partition and summary stats hold the averages of these values. The averages of load imbalance and balanced speedup skip the `nil` values, and are `nil` when all values are `nil`. The stats also count these batches:
 
@@ -762,7 +769,7 @@ The score from 0 to 100 is the weighted average of four components, with the wei
 
 A score of at least `recommended_threshold` gives the `:recommended` verdict. A score of at least `maybe_threshold` gives `:maybe`, and a lower score gives `:not_recommended`.
 
-When the verdict is not `:recommended` and the average balanced speedup is higher than the average speedup, the `vps report` output suggests the `:balanced` distribution.
+When the verdict is not `:recommended` and the average balanced speedup is higher than the average speedup, the `vps report` output suggests the `:balanced` distribution. With `balanced_comparison: false`, the average balanced speedup is `nil`, so the report does not suggest it.
 
 With a concurrency below 2, nothing is parallelized: results with messages have no score (`nil`) and the `:not_recommended` verdict. Results without messages have no score and no verdict.
 
