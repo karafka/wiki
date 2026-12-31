@@ -174,6 +174,9 @@ Do **not** write the `status-row-error` and `status-row-warning` classes in view
 
 - The page title names the thing on the page, not only its section. Use "Node 1 (host) partitions", not "Cluster".
 - Tabs of one thing, such as a process or a consumer group, share its title. Tabs of a section have a title each, such as "Cluster Brokers" and "Cluster Replication".
+- Title a list with the short name it has in the navigation or on its tab, in title case: "Consumer Groups", not "Consumer groups in the cluster".
+- Title a page of one thing with its type and its name, such as "Topic orders Configuration".
+- Start the title of a form with the action, like the button that opens it: "Delete Topic orders", not "Topic orders Removal Confirmation".
 - Do **not** repeat the title in a heading. Use a heading only when a page has more than one section or group.
 - Put controls that change what the page shows, such as the time range, and links to related pages next to the title with `content_for :title_actions`.
 - Put buttons that do something, such as "Create Topic" or "Pause All", in a row above the table or the content, on the right.
@@ -193,6 +196,11 @@ Do **not** write the `status-row-error` and `status-row-warning` classes in view
 - Separate the thousands of amounts, such as a lag, a number of messages, or memory, with a space: "213 731 273". Use `#number_with_delimiter`, `#lag_with_label`, or `#format_memory`.
 - Show offsets and IDs without separators, so users can copy them.
 - Show a value that is not known as "N/A" with the reason in its `title`, never as `-1` or an empty cell. Use `#lag_with_label` and `#offset_with_label`.
+
+## Hints
+
+- Use the `title` attribute for hints. Do **not** use styled tooltips, because tables cut off what sticks out of them.
+- Give each icon button a `title` that names its action, and each disabled button a `title` with the reason.
 
 ## Colors and Themes
 
@@ -214,6 +222,8 @@ Colors of buttons and command badges tell what an action does:
 - **Blue**: inspects or changes something without stopping work.
 
 A command has the same color on its button and on its badge in the list of commands.
+
+Columns with only true and false are an exception. Green means true and gray means false, so the value that differs is quick to find.
 
 ## Navigation
 
