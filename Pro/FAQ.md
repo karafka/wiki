@@ -151,7 +151,7 @@ This approach respects that legacy systems exist in production environments and 
 
 ## Do I require to change source of the package?
 
-**No**. All Karafka Pro code is stored in the same package and only included and used when a valid license gem is present.
+**No**. All Karafka Pro code is stored in the same package and only included and used when a `karafka-license` is present.
 
 ## What happens if my subscription lapses?
 
