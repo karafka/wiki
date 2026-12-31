@@ -196,6 +196,41 @@ Karafka reports failed offset commits, sync and async, on `error.occurred`. Comm
 
 Both payloads also include `:subscription_group_id`, `:consumer_group_id`, `:group_id` and `:client_id`. To track successful commits, see [Tracking Offset Commits](Infrastructure-Monitoring-and-Logging#tracking-offset-commits).
 
+### Rebalance and Token Refresh Errors
+
+Karafka reports errors raised by your subscribers of rebalance and token refresh events on `error.occurred`.
+
+<table>
+  <tr>
+    <th>Type</th>
+    <th>When</th>
+  </tr>
+  <tr>
+    <td><code>callbacks.rebalance.partitions_assign.error</code></td>
+    <td>A subscriber of the <code>rebalance.partitions_assign</code> event raised.</td>
+  </tr>
+  <tr>
+    <td><code>callbacks.rebalance.partitions_assigned.error</code></td>
+    <td>A subscriber of the <code>rebalance.partitions_assigned</code> event raised.</td>
+  </tr>
+  <tr>
+    <td><code>callbacks.rebalance.partitions_revoke.error</code></td>
+    <td>A subscriber of the <code>rebalance.partitions_revoke</code> event raised.</td>
+  </tr>
+  <tr>
+    <td><code>callbacks.rebalance.partitions_revoked.error</code></td>
+    <td>A subscriber of the <code>rebalance.partitions_revoked</code> event raised.</td>
+  </tr>
+  <tr>
+    <td><code>callbacks.oauthbearer_token_refresh.error</code></td>
+    <td>A subscriber of the <code>oauthbearer.token_refresh</code> event raised, including <code>config.oauth.token_provider_listener</code>.</td>
+  </tr>
+</table>
+
+When a rebalance subscriber raises, revocation tracking, buffer cleanup and consumer `#revoked` execution still run.
+
+A rebalance error payload carries `:subscription_group_id`, `:consumer_group_id`, `:group_id` and `:client_id`, but no `:tpl`. The token refresh error payload carries none of these. For how Karafka and WaterDrop handle a raising token refresh subscriber, see [Custom OAuth Token Providers](Infrastructure-Deployment#custom-oauth-token-providers).
+
 ### Dead Letter Queue
 
 Karafka provides out-of-the-box Dead Letter Queue pattern implementation that can be used to move failing messages to a separate topic.
