@@ -43,6 +43,7 @@ Tables mark rows that need attention with a colored line at their left edge.
 - Use the worst severity when more than one thing is wrong with a row.
 - Show the reason in the same row, as a badge or a number. The color is never the only hint.
 - Take the severity from the badge when the state has one. The line and the badge then always agree.
+- The lag trend badge is an exception. It shows the direction of the lag and not a problem: amber when the lag grows, green when it shrinks. It does not mark the row.
 - Do **not** mark a state that a user chose on purpose and that needs no follow-up, such as a disabled recurring task. Mute the text instead.
 - Do **not** mark rows in a table where every row is a problem, such as the list of errors.
 - Do **not** use a row background to show a state.
@@ -188,7 +189,22 @@ Do **not** write the `status-row-error` and `status-row-warning` classes in view
 
 - Check each change in both the light and the dark theme.
 - Use the theme variables, such as `--color-warning` or `--chart-1`. Do **not** write color values in components.
-- Use red for errors and amber for warnings. Do **not** use them for decoration.
+- Do **not** use red or amber for decoration. They have one of the two meanings below.
+
+Colors of row lines, state badges, and alerts tell how things are:
+
+- **Green**: working as expected.
+- **Amber**: degraded, or not in the normal running state.
+- **Red**: broken, or the work is not getting done.
+
+Colors of buttons and command badges tell what an action does:
+
+- **Green**: starts or resumes work.
+- **Amber**: pauses or limits work.
+- **Red**: stops work, or deletes something.
+- **Blue**: inspects or changes something without stopping work.
+
+A command has the same color on its button and on its badge in the list of commands.
 
 ## Navigation
 
