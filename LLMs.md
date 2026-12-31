@@ -45,7 +45,7 @@
 - **Virtual Partitions**: Most beneficial for IO-bound operations; will not help with CPU-bound work or when insufficient messages are in batches
 - **Topic Naming**: Use consistent namespacing (either dots OR underscores, not mixed) to avoid metric name collisions
 - **DLQ Configuration**: DLQ topics use default deserializers unless explicitly specified; manually dispatched DLQ messages require explicit `mark_as_consumed`
-- **Latency vs Throughput**: Default settings balance both; lower `max_wait_time` and `max_messages` for latency, higher for throughput; `queue.buffering.max.ms = 0` for sub-millisecond producer latency
+- **Latency vs Throughput**: Default settings balance both; lower `max_wait_time` and `max_messages` for latency, higher for throughput; `queue.buffering.max.ms` is `0` for sub-millisecond producer latency
 - **Batch Processing**: Karafka fetches and processes messages in batches by default; individual message processing requires custom implementation with `mark_as_consumed` per message
 - **Consumer Persistence**: Consumer instances persist per topic partition; can use instance variables for partition-specific state; avoid overwriting `@messages`, `@client`, `@coordinator`, `@producer`, `@id`
 - **EOF Handling**: Requires `enable.partition.eof: true` in kafka config

@@ -218,21 +218,21 @@ The combination of `replication.factor` and `min.insync.replicas` determines you
 
 **What it controls**: How many copies of each partition are maintained across brokers
 
-- `replication.factor=1`: **DANGEROUS** - Only one copy exists. If that broker fails, partition becomes unavailable
-- `replication.factor=2`: **RISKY** - Can tolerate one broker failure, but no redundancy during maintenance
-- `replication.factor=3`: **RECOMMENDED** - Can tolerate one broker failure with redundancy remaining
+- `replication.factor` is `1`: **DANGEROUS** - Only one copy exists. If that broker fails, partition becomes unavailable
+- `replication.factor` is `2`: **RISKY** - Can tolerate one broker failure, but no redundancy during maintenance
+- `replication.factor` is `3`: **RECOMMENDED** - Can tolerate one broker failure with redundancy remaining
 
 ### min.insync.replicas Impact
 
 **What it controls**: Minimum number of replicas that must acknowledge a write for it to be considered successful
 
-- `min.insync.replicas=1`: Writes succeed as long as leader is available
-- `min.insync.replicas=2`: Writes require leader + 1 follower (recommended for replication.factor=3)
-- `min.insync.replicas=3`: Writes require all replicas (only works if replication.factor=3 and no brokers down)
+- `min.insync.replicas` is `1`: Writes succeed as long as leader is available
+- `min.insync.replicas` is `2`: Writes require leader + 1 follower (recommended when `replication.factor` is `3`)
+- `min.insync.replicas` is `3`: Writes require all replicas (only works if `replication.factor` is `3` and no brokers down)
 
 ### Dangerous Configurations and Their Impact
 
-#### Scenario 1: replication.factor=1
+#### Scenario 1: `replication.factor` is `1`
 
 ```yaml
 Topic Configuration:
@@ -246,7 +246,7 @@ Topic Configuration:
 - **Consumers**: Cannot read from the partition until broker recovers
 - **Data Loss**: Potential permanent data loss if broker storage is corrupted
 
-#### Scenario 2: replication.factor=2, min.insync.replicas=2
+#### Scenario 2: `replication.factor` is `2`, `min.insync.replicas` is `2`
 
 ```yaml
 Topic Configuration:
@@ -260,7 +260,7 @@ Topic Configuration:
 - **Consumers**: Can still read from available replica
 - **During Maintenance**: Cannot produce during rolling updates
 
-#### Scenario 3: replication.factor=3, min.insync.replicas=3
+#### Scenario 3: `replication.factor` is `3`, `min.insync.replicas` is `3`
 
 ```yaml
 Topic Configuration:
@@ -328,7 +328,7 @@ end
 Broker: Not enough in-sync replicas (not_enough_replicas)
 ```
 
-- **Cause**: Trying to produce with `acks=all` but insufficient replicas available
+- **Cause**: Trying to produce with `acks` set to `all` but insufficient replicas available
 - **Solution**: Check broker health, reduce min.insync.replicas temporarily, or wait for brokers to recover
 
 #### `not_enough_replicas_after_append` (Error Code 20)

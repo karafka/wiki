@@ -213,7 +213,7 @@ With topics management disabled, the topic creation, configuration, distribution
 - Adding partitions is possible, but reducing the number of partitions is not supported by Kafka
 - Topic creation and deletion operations require appropriate ACL permissions
 - Configuration changes may take time to propagate across the cluster
-- The broker must have `delete.topic.enable=true` to support topic deletion
+- The broker must have `delete.topic.enable` set to `true` to support topic deletion
 - UI updates may take several minutes to reflect changes, even though they are applied immediately
 
 ## Summary

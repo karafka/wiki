@@ -393,7 +393,7 @@ The broker-side error `Broker: Unknown topic or partition (unknown_topic_or_part
 
 **Common causes with MSK:**
 
-**ACL misconfiguration on public MSK clusters** is the leading cause. When `allow.everyone.if.no.acl.found=false` is set on the broker (MSK's default for public access), it supersedes `auto.create.topics.enable=true`. This means even if auto-creation is enabled, topics will not be created without explicit ACL permissions.
+**ACL misconfiguration on public MSK clusters** is the leading cause. When `allow.everyone.if.no.acl.found` is set to `false` on the broker (MSK's default for public access), it supersedes `auto.create.topics.enable` set to `true`. This means even if auto-creation is enabled, topics will not be created without explicit ACL permissions.
 
 Always pre-create all topics before making the MSK cluster publicly accessible, or configure Kafka ACLs to grant topic creation and access permissions.
 
@@ -407,7 +407,7 @@ Common authentication failure scenarios:
 
 - **Credential propagation delays** are the most frequent cause. Even after the cluster reports `ACTIVE` status with no pending changes, SASL/SCRAM credentials may take several minutes to propagate across all replaced or restarted brokers. During this window, clients receive authentication errors despite using correct credentials.
 
-- **ACL state inconsistency** can occur when heal operations replace brokers. If the cluster uses ACLs (particularly with `allow.everyone.if.no.acl.found=false`), the newly replaced brokers may not immediately reflect the current ACL state. Clients can connect but cannot perform operations until ACL state synchronizes.
+- **ACL state inconsistency** can occur when heal operations replace brokers. If the cluster uses ACLs (particularly with `allow.everyone.if.no.acl.found` set to `false`), the newly replaced brokers may not immediately reflect the current ACL state. Clients can connect but cannot perform operations until ACL state synchronizes.
 
 - **Secret association loss** has been reported in rare cases where AWS Secrets Manager secret associations with the MSK cluster become corrupted during broker replacements. This manifests as persistent authentication failures that resolve only after manually re-associating the secrets.
 
@@ -428,7 +428,7 @@ For persistent authentication failures:
 
 !!! warning "Public MSK Clusters Require Explicit ACLs"
 
-    If you have made your MSK cluster publicly accessible and set `allow.everyone.if.no.acl.found=false`, you **must** configure explicit ACLs for all SASL/SCRAM users. Heal operations can sometimes reset or corrupt ACL state, requiring manual re-application of ACLs. Document your ACL configuration and maintain scripts to quickly re-apply permissions if needed.
+    If you have made your MSK cluster publicly accessible and set `allow.everyone.if.no.acl.found` to `false`, you **must** configure explicit ACLs for all SASL/SCRAM users. Heal operations can sometimes reset or corrupt ACL state, requiring manual re-application of ACLs. Document your ACL configuration and maintain scripts to quickly re-apply permissions if needed.
 
 ## Idempotent Producer Fatal Errors
 
@@ -442,25 +442,25 @@ During MSK maintenance operations, producers may encounter `:not_enough_replicas
 
 This error occurs when:
 
-- Producer has `acks=all` (or `acks=-1`) configured
+- Producer has `acks` set to `all` (or `-1`)
 - Topic has `min.insync.replicas` set (typically to 2 or higher)
 - The number of in-sync replicas falls below the configured minimum
 
-In typical Kafka deployments with controlled maintenance windows, this error is rare because only one broker restarts at a time. However, MSK's maintenance behavior may create a critical edge case. As documented in the [MSK vs. Other Kafka Vendors](#msk-vs-other-kafka-vendors) section, MSK maintenance can cause two brokers to go offline simultaneously. While it remains unclear whether this stems from overlapping maintenance operations or independent broker failures during maintenance windows, the operational impact is clear: with two brokers down, a 3-node cluster with `min.insync.replicas=2` cannot satisfy write requirements, causing producers to fail.
+In typical Kafka deployments with controlled maintenance windows, this error is rare because only one broker restarts at a time. However, MSK's maintenance behavior may create a critical edge case. As documented in the [MSK vs. Other Kafka Vendors](#msk-vs-other-kafka-vendors) section, MSK maintenance can cause two brokers to go offline simultaneously. While it remains unclear whether this stems from overlapping maintenance operations or independent broker failures during maintenance windows, the operational impact is clear: with two brokers down, a 3-node cluster with `min.insync.replicas` set to 2 cannot satisfy write requirements, causing producers to fail.
 
 **Recommended cluster sizing:**
 
 Based on observed MSK behavior, follow these guidelines:
 
 - **Minimum 4 brokers** for production clusters requiring high availability
-- **Set `min.insync.replicas=2`** when running 4+ broker clusters
+- **Set `min.insync.replicas` to 2** when running 4+ broker clusters
 - **Avoid 3-broker clusters** for production workloads where write availability during maintenance is critical
 
-With 4 brokers and `min.insync.replicas=2`, the cluster can tolerate two simultaneous broker outages while maintaining write availability (2 out of 4 brokers remain in-sync).
+With 4 brokers and `min.insync.replicas` set to 2, the cluster can tolerate two simultaneous broker outages while maintaining write availability (2 out of 4 brokers remain in-sync).
 
 !!! warning "3-Broker Clusters Are Not Maintenance-Safe"
 
-    While 3-broker clusters with `min.insync.replicas=2` and `replication.factor=3` appear to provide redundancy on paper, the dual-broker outage pattern observed during MSK maintenance makes this configuration unreliable for production workloads. Budget for 4+ brokers to ensure write availability during maintenance operations.
+    While 3-broker clusters with `min.insync.replicas` set to 2 and `replication.factor` set to 3 appear to provide redundancy on paper, the dual-broker outage pattern observed during MSK maintenance makes this configuration unreliable for production workloads. Budget for 4+ brokers to ensure write availability during maintenance operations.
 
 ## AWS Health Dashboard Alerts for Replication Factor
 
