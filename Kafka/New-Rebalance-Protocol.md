@@ -116,7 +116,7 @@ config.kafka = {
     - `session.timeout.ms`
     - `heartbeat.interval.ms`
 
-    The rejection happens before karafka-rdkafka sends any request to the broker. It then raises `Rdkafka::Config::ClientCreationError`.
+    The rejection happens before librdkafka sends any request to the broker. karafka-rdkafka then raises `Rdkafka::Config::ClientCreationError`.
 
 You set the session and heartbeat timing for each consumer group with its `consumer.session.timeout.ms` and `consumer.heartbeat.interval.ms` configs through the [Admin Configs API](Infrastructure-Admin-Configs-API#usage).
 
