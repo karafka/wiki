@@ -298,4 +298,5 @@ It is recommended to do one major upgrade at a time.
 - [Technical Writing](Development-Technical-Writing)
 - [KIP-932 Karafka](Development-KIP-932-Karafka)
 - [KIP-932 Web UI](Development-KIP-932-Web-UI)
+- [Web UI Row States](Development-Web-UI-Row-States)
 - [KIP-932 Rdkafka](Development-KIP-932-Rdkafka)
