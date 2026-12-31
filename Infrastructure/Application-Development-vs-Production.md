@@ -64,7 +64,7 @@ Topics that are automatically created because of `allow.auto.create.topics` are 
 
 ## Consider the Impact of Rolling Deployments on Rebalances
 
-Whenever you do a rolling deployment of `N` processes, expect `N` rebalances to occur. Rebalances can impact the performance and stability of your Kafka cluster. However, using the `cooperative-sticky` rebalance strategy or the next-generation consumer protocol (KIP-848) can significantly mitigate these issues.
+Whenever you do a rolling deployment of `N` processes, expect `N` rebalances to occur. Rebalances can impact the performance and stability of your Kafka cluster. However, using the `cooperative-sticky` rebalance strategy or the next-generation consumer group protocol (KIP-848) can significantly mitigate these issues.
 
 For Kafka 4.0+ with KRaft mode, the [next-generation consumer group protocol](Kafka-New-Rebalance-Protocol) is recommended:
 
@@ -340,7 +340,7 @@ Consumers within the same consumer group will undergo the same rebalance cycle, 
 
 - **Subscription and Assignment**: Each consumer can subscribe to different topics in a consumer group. However, during a rebalance, Kafka assigns partitions to consumers based on the collective subscription of the entire group, not individual consumer subscriptions.
 
-- **Partition Assignment**: Kafka's coordinator assigns partitions from the subscribed topics to the consumers within the group. Consumers receive partitions only from the topics to which they are subscribed, but the rebalance cycle affects all consumers in the group.
+- **Partition Assignment**: During a rebalance, the group coordinator sends each consumer its partition assignment. Consumers receive partitions only from the topics to which they are subscribed, but the rebalance cycle affects all consumers in the group.
 
 ### Example Scenario
 
@@ -374,7 +374,7 @@ For larger deployments, organizing your consumers and topics is advisable so tha
 
 Frequent deployments are one of the most common sources of consumption lag in larger Karafka setups. Each time a consumer process stops and a replacement starts, the group coordinator has to run a rebalance, and with the classic and `cooperative-sticky` protocols **every** member of the consumer group is involved in that rebalance - not only the process that is leaving or joining. When many processes restart in a short window (a rolling deploy, a scale event, or a crash loop), these rebalances pile up into a "rebalance storm": one rebalance is still settling when the next process restart triggers another, and consumers spend more time coordinating than processing.
 
-This directly interacts with the [forceful shutdown](Infrastructure-Signals-and-States#forceful-shutdown) path. When a process is asked to stop while a rebalance is already in flight, `librdkafka` may not be able to close the consumer cleanly within the `shutdown_timeout` - the close call blocks while the coordinator waits for replies from all group members. Karafka then escalates to a forceful shutdown, which leaves the group and immediately triggers yet another rebalance, feeding the storm. Under this pressure you will typically see:
+This directly interacts with the [forceful shutdown](Infrastructure-Signals-and-States#forceful-shutdown) path. When a process is asked to stop while a rebalance is already in flight, `librdkafka` may not close the consumer cleanly within the `shutdown_timeout`. The close call blocks while the group coordinator waits for replies from all group members. Karafka then escalates to a forceful shutdown, which leaves the group and immediately triggers yet another rebalance, feeding the storm. Under this pressure you will typically see:
 
 - Consumption lag that appears randomly across different topics after deployments, unrelated to message size or load.
 - A raised number of `error.occurred` notifications with `type: app.stopping.error` (see [Monitoring Forceful Shutdowns](#monitoring-forceful-shutdowns) below).
@@ -388,7 +388,7 @@ This directly interacts with the [forceful shutdown](Infrastructure-Signals-and-
 
 There is no way to make the classic/cooperative protocols skip the group-wide rebalance on member changes - so mitigating rebalance storms during deployments comes down to the following approaches, in rough order of effectiveness:
 
-1. **Migrate to the KIP-848 consumer protocol.** The [new rebalance protocol](Kafka-New-Rebalance-Protocol) moves coordination to the broker and rebalances incrementally in the background, which is the only option that structurally removes the storm. This is the recommended long-term fix on Kafka 4.0+.
+1. **Migrate to the next-generation consumer group protocol (KIP-848).** [This protocol](Kafka-New-Rebalance-Protocol) moves coordination to the broker and rebalances incrementally in the background. It is the only option that structurally removes the storm. This is the recommended long-term fix.
 
 1. **Use static group membership.** Assigning a stable `group.instance.id` per process lets a restarting consumer rejoin with its previous identity, so a quick restart within the broker's `session.timeout.ms` does **not** trigger a rebalance at all. See [Static Group Membership Usage](#static-group-membership-usage) below. On Kubernetes this usually means running consumers as a `StatefulSet` (or otherwise deriving a stable, unique per-pod identity) rather than a `Deployment`.
 
@@ -398,7 +398,7 @@ There is no way to make the classic/cooperative protocols skip the group-wide re
 
 !!! warning "KIP-848 Version Requirements"
 
-    If you adopt KIP-848 to solve this, make sure your Kafka brokers are on a version beyond the critical bug [KAFKA-19862](https://issues.apache.org/jira/browse/KAFKA-19862), which could leave a group stuck in `CompletingRebalance`. See the [New Rebalance Protocol](Kafka-New-Rebalance-Protocol#requirements) documentation for the full requirements.
+    If you adopt KIP-848 to solve this, make sure your Kafka brokers are beyond the critical bug [KAFKA-19862](https://issues.apache.org/jira/browse/KAFKA-19862). This bug can leave a group coordinator in a `FAILED` state, and group operations then return `not_coordinator`. See the [Next-Generation Consumer Group Protocol (KIP-848)](Kafka-New-Rebalance-Protocol#requirements) documentation for the full requirements.
 
 ### Monitoring Forceful Shutdowns
 
@@ -460,7 +460,7 @@ In addition to configuring `shutdown_timeout,` consider using static group membe
 
 - **Minimized Rebalance Impact**: Static members maintain their identity across rebalances, reducing the need for frequent reassignments of partitions and improving overall group stability.
 
-- **Faster Rebalance Process**: With static membership, the rebalance process can be completed more quickly as the coordinator has a clearer picture of group membership.
+- **Faster Rebalance Process**: With static membership, the rebalance process can be completed more quickly as the group coordinator has a clearer picture of group membership.
 
 - **Improved Resource Utilization**: Static membership improves resource utilization by reducing the churn of consumer instances and minimizes the overhead associated with consumer state transitions.
 
