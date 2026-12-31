@@ -6,7 +6,7 @@ Delay is implemented by pausing the consumption of the partitions for a specifie
 
 This makes the Delayed Topic feature a great choice for applications that need to delay the processing of specific messages without impacting the processing of other messages in the system. By using Karafka's built-in partition pausing mechanism, delayed messages can be processed in a way that is both efficient and reliable.
 
-Karafka applies this delay before the [Rate Limiting](Pro-Consumer-Groups-Rate-Limiting) throttler, whatever order you declare `delay_by` and `throttle` in, so messages that are not yet due do not use the rate limit.
+Karafka applies this delay before the [Rate Limiting](Pro-Consumer-Groups-Rate-Limiting) throttler, whatever order you declare `delay_by` and `throttle` in. Messages that are not yet due do not use the rate limit.
 
 <p align="center">
   <img src="https://karafka.io/assets/misc/charts/delayed_topics/flow.svg" />
