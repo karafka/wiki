@@ -31,7 +31,7 @@ end
 
 ## Using Rate Limiting with Other Filters
 
-Rate Limiting works with the other built-in filters: [Expiring Messages](Pro-Consumer-Groups-Expiring-Messages), [Delayed Topics](Pro-Consumer-Groups-Delayed-Topics), and [Inline Insights](Pro-Consumer-Groups-Enhanced-Inline-Insights) with `required: true`. Karafka runs these filters before the throttler, whatever order you declare them in. Messages that `expire_in` drops, that `delay_by` holds, or that `inline_insights(required: true)` holds do not reach the throttler, so they do not use the rate limit.
+Rate Limiting works with the other built-in filters. Karafka runs the filters that drop or hold messages before the throttler, whatever order you declare them in: [Expiring Messages](Pro-Consumer-Groups-Expiring-Messages) (`expire_in`), [Delayed Topics](Pro-Consumer-Groups-Delayed-Topics) (`delay_by`), and [Inline Insights](Pro-Consumer-Groups-Enhanced-Inline-Insights) with `required: true`. Messages these filters drop or hold do not reach the throttler, so they do not use the rate limit.
 
 ## Behavior on Errors
 
