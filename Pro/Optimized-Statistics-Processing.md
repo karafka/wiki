@@ -29,7 +29,7 @@ This optimization is **transparent and automatic** - no configuration changes ar
 | RSS memory growth (per minute) | ~66 MB | ~4 MB | 94.1% less |
 | GC collections (per minute) | 6 | 1 | 83.3% fewer |
 
-*Benchmarked with a 2,000-partition topic, 10 assigned partitions, `statistics.interval.ms` = 5000ms (Karafka default), Ruby 4.0, Linux x86_64.*
+*Benchmarked with a 2,000-partition topic, 10 assigned partitions, `statistics.interval.ms` set to 5000ms (Karafka default), Ruby 4.0, Linux x86_64.*
 
 ### Scaling by Partition Count
 

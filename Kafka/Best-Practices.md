@@ -42,7 +42,7 @@ Messages are only ordered within a partition; cross-partition ordering is never 
 
 Set your replication factor to 3 or higher at topic creation time. Changing it later requires partition reassignment, which copies all data over the network - an expensive and risky operation you want to avoid.
 
-For production topics, configure `min.insync.replicas` to at least 2 and use `acks` set to `all` on producers. This ensures messages are acknowledged by all in-sync replicas before the producer considers the write successful. Pair this with `enable.idempotence` set to `true` to prevent duplicate messages during retries - the producer will automatically deduplicate based on sequence numbers, giving you exactly-once producer semantics.
+For production topics, configure `min.insync.replicas` to at least 2 and use `acks` set to `all` on producers. This ensures messages are acknowledged by all in-sync replicas before the producer considers the write successful. Pair this with `enable.idempotence` set to `true` to prevent duplicate messages during retries - the producer assigns a sequence number to each message and the broker drops duplicates, giving you exactly-once producer semantics.
 
 One common misconfiguration: setting `min.insync.replicas` equal to `replication.factor`. This means all replicas must acknowledge every write, so if even one broker goes down, all writes fail. Leave yourself headroom.
 

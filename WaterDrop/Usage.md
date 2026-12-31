@@ -835,7 +835,7 @@ REALTIME_PRODUCER = WaterDrop::Producer.new
 REALTIME_PRODUCER.setup do |config|
   config.kafka = {
     'bootstrap.servers': 'localhost:9092',
-    'queue.buffering.max.ms': 0, # Produce immediately, no batching delay
+    'queue.buffering.max.ms': 0,  # Produce immediately, no batching delay
     'compression.type': 'none'    # No compression overhead
   }
 end

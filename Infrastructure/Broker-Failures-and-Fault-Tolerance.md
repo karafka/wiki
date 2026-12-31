@@ -224,11 +224,11 @@ The combination of `replication.factor` and `min.insync.replicas` determines you
 
 ### min.insync.replicas Impact
 
-**What it controls**: Minimum number of replicas that must acknowledge a write for it to be considered successful
+**What it controls**: Minimum number of replicas that must acknowledge a write for it to be considered successful. The broker enforces this only when the producer uses `acks` set to `all`.
 
 - `min.insync.replicas` is `1`: Writes succeed as long as leader is available
 - `min.insync.replicas` is `2`: Writes require leader + 1 follower (recommended when `replication.factor` is `3`)
-- `min.insync.replicas` is `3`: Writes require all replicas (only works if `replication.factor` is `3` and no brokers down)
+- `min.insync.replicas` is `3`: Writes require 3 in-sync replicas. With `replication.factor` set to `3`, all replicas must acknowledge and no broker can be down; with `replication.factor` set to `4`, it survives one broker failure.
 
 ### Dangerous Configurations and Their Impact
 
