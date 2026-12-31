@@ -62,7 +62,7 @@ end
 
     Parallel Segments are **not** plug-and-play when migrating from an existing consumer group to a parallel segments setup. If you are converting an existing consumer group to use parallel segments, you must use the CLI `distribute` command to ensure that the parallel segments start processing from the correct offsets for each topic and partition.
 
-    Without running the distribution command, the parallel segment consumer groups start from the beginning of each topic. Your configuration can point them at the latest offset instead. Consumers can then reprocess messages or skip them.
+    Without running the distribution command, the parallel segment consumer groups start from the beginning of each topic. That can reprocess messages the original group already processed. Your configuration can instead point them at the latest offset, so they can skip messages the original group has not processed yet.
 
     This CLI step is only required for migrations. If you are creating a new consumer group with parallel segments enabled from the start, no additional setup is needed.
 
