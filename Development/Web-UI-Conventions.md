@@ -169,6 +169,12 @@ Do **not** write the `status-row-error` and `status-row-warning` classes in view
 - Views that belong to the same group of tabs offer search and sorting in the same way.
 - Render the search with `#filter_box` and the sortable headers with `#sort_link`. Search is a Pro feature.
 - Keep the search box visible when nothing matches, and show the shared "no results" message.
+- Leave both out for lists that are read page by page from a Kafka topic: errors, commands, messages in the Explorer, and scheduled messages. They would cover only the current page and not the whole list. The Explorer has a search of its own that reads the topic.
+
+## Empty States
+
+- Use `#empty_state` when there is nothing to show. Do **not** leave an empty table or a blank page.
+- Say what is missing and, when a user can do something about it, how to fix it.
 
 ## Titles and Headings
 
@@ -205,6 +211,7 @@ Do **not** write the `status-row-error` and `status-row-warning` classes in view
 ## Colors and Themes
 
 - Check each change in both the light and the dark theme.
+- Check each visual change in Chrome, Firefox, and Safari. They draw borders and shadows differently, so a line can be visible in one and missing in another.
 - Use the theme variables, such as `--color-warning` or `--chart-1`. Do **not** write color values in components.
 - Do **not** use red or amber for decoration. They have one of the two meanings below.
 
@@ -228,4 +235,5 @@ Columns with only true and false are an exception. Green means true and gray mea
 ## Navigation
 
 - Put each item in one of the groups: **Applications**, **Kafka**, or **Messages**. Render groups with `#nav_group`.
+- Keep only **Dashboard**, **Status**, and **Support** outside the groups. They are about the whole system or the Web UI itself.
 - Icons stay in the same place when the navigation collapses and expands.
