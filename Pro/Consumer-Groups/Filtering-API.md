@@ -249,7 +249,9 @@ end
 
 ### Ordering
 
-Filtering API allows you to register multiple filters for a consumer group or topic. When multiple filters are registered, they are executed in the order in which they were registered. This means that the filter registered later will receive data already pre-filtered by the previously registered one.
+Filtering API lets you register multiple filters for a consumer group or topic. Custom filters you add with `filter` run in the order you register them: a filter registered later receives data already pre-filtered by the previously registered one.
+
+The built-in filters that other features add run in a fixed order, whatever order you declare them in: [parallel segments](Pro-Consumer-Groups-Parallel-Segments) first, then the filters that drop or hold messages ([`expire_in`](Pro-Consumer-Groups-Expiring-Messages), [`delay_by`](Pro-Consumer-Groups-Delayed-Topics), and [`inline_insights(required: true)`](Pro-Consumer-Groups-Enhanced-Inline-Insights)), then the [`throttle`](Pro-Consumer-Groups-Rate-Limiting) filter. A custom filter has no fixed stage. It keeps its side of `throttle`: declared after `throttle`, it runs after it; declared before `throttle`, it runs before it. This holds even when `expire_in` or `delay_by` is declared later.
 
 For example, suppose you have two filters registered for a topic:
 
@@ -275,7 +277,7 @@ Remember that the order in which you register filters can affect the performance
 
 - **Use Factories to Create Filter Instances**: When registering filters using Karafka routing API, use factories to create filter instances instead of class or filter instances. This ensures that each partition has its independent filter instance, making them thread-safe and able to handle messages concurrently without interfering with each other.
 
-- **Register Filters in the Correct Order**: When registering multiple filters, register them in the correct order. Filters are executed in the order in which they are registered, and each filter adds overhead to message processing. Therefore, it is crucial to design your filter logic carefully and only register the filters you need to achieve the desired functionality. It would be best if you also considered their performance to filter out the biggest number of messages using the fastest one.
+- **Register Filters in the Correct Order**: Custom filters run in the order you register them, and each filter adds overhead to message processing. Design your filter logic carefully and register only the filters you need. Consider their performance too, and filter out the most messages with the fastest filter. The built-in filters that other features add run in their own fixed order regardless of how you declare them; see [Ordering](#ordering).
 
 - **Monitor Filter Performance**: Monitoring filter performance is essential to ensure that your Karafka Pro application processes messages efficiently. Keep an eye on the performance metrics for your filters, and keep in mind that slow filters will add additional lag to the consumption process.
 
