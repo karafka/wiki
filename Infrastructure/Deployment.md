@@ -265,7 +265,7 @@ Make sure your custom setting `default.replication.factor` value matches what yo
 
 This error occurs in case you enabled Kafka ACL but did not grant proper ACL permissions to your users. It often happens when you make your [AWS MSK public](https://docs.aws.amazon.com/msk/latest/developerguide/public-access.html).
 
-`allow.everyone.if.no.acl.found` `false` superseeds `auto.create.topics.enable`. This means that despite `auto.create.topics.enable` being set to `true`, you will not be able to auto-create topics as the ACL will block this.
+`allow.everyone.if.no.acl.found` `false` supersedes `auto.create.topics.enable`. This means that despite `auto.create.topics.enable` being set to `true`, you will not be able to auto-create topics as the ACL will block this.
 
 We recommend creating all the needed topics before making the cluster public and assigning proper permissions via Kafka ACL.
 
