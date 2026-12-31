@@ -173,8 +173,11 @@ Do **not** write the `status-row-error` and `status-row-warning` classes in view
 ## Titles and Headings
 
 - The page title names the thing on the page, not only its section. Use "Node 1 (host) partitions", not "Cluster".
+- Tabs of one thing, such as a process or a consumer group, share its title. Tabs of a section have a title each, such as "Cluster Brokers" and "Cluster Replication".
 - Do **not** repeat the title in a heading. Use a heading only when a page has more than one section or group.
-- Put controls that affect the whole page, such as the time range, next to the title with `content_for :title_actions`.
+- Put controls that change what the page shows, such as the time range, and links to related pages next to the title with `content_for :title_actions`.
+- Put buttons that do something, such as "Create Topic" or "Pause All", in a row above the table or the content, on the right.
+- Put a button that deletes the thing on the page at the bottom, away from the other buttons.
 
 ## Charts
 
@@ -184,6 +187,12 @@ Do **not** write the `status-row-error` and `status-row-warning` classes in view
 - Do **not** let the selection change with each refresh. A line that stays on the chart keeps its color and its position in the legend.
 - Prefer a few panels next to each other to one chart across the whole page. Put related charts behind tabs of one panel.
 - Leave a gap where data is missing. Do **not** draw a value that was not reported.
+
+## Numbers
+
+- Separate the thousands of amounts, such as a lag, a number of messages, or memory, with a space: "213 731 273". Use `#number_with_delimiter`, `#lag_with_label`, or `#format_memory`.
+- Show offsets and IDs without separators, so users can copy them.
+- Show a value that is not known as "N/A" with the reason in its `title`, never as `-1` or an empty cell. Use `#lag_with_label` and `#offset_with_label`.
 
 ## Colors and Themes
 
