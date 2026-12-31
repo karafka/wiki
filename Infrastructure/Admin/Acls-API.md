@@ -215,7 +215,7 @@ When initializing an ACL in Karafka, you will use several parameters to define t
     </tr>
     <tr>
       <td class="nowrap"><code>host</code></td>
-      <td>Indicates the host from which the principal can access the resource. It defaults to <code>*</code> (all hosts), but can be set to a specific IP or hostname to restrict access further.</td>
+      <td>Indicates the host from which the principal can access the resource. It defaults to <code>*</code>. When you create an ACL, <code>*</code> means all hosts. Set a specific IP address to restrict access. A filter is the <code>Karafka::Admin::Acl</code> object you pass to <code>.describe</code> or <code>.delete</code>. In a filter, <code>nil</code> matches any host, while <code>*</code> matches only the ACLs bound to <code>*</code>. So a filter built without <code>host:</code> misses the ACLs bound to a specific host.</td>
     </tr>
     <tr>
       <td class="nowrap"><code>operation</code></td>
@@ -239,7 +239,7 @@ acl = Karafka::Admin::Acl.new(
   resource_type: :topic,
   resource_name: 'my_topic',
   resource_pattern_type: :literal,
-  principal: 'user:Bob',
+  principal: 'User:Bob',
   host: '*',
   operation: :write,
   permission_type: :allow
@@ -265,7 +265,7 @@ acl = Karafka::Admin::Acl.new(
   resource_type: :topic,
   resource_name: 'my_topic',
   resource_pattern_type: :literal,
-  principal: 'user:Bob',
+  principal: 'User:Bob',
   host: '*',
   operation: :write,
   permission_type: :allow
