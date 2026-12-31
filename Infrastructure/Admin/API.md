@@ -617,6 +617,8 @@ puts "Max-timestamp offset: #{results.first[:offset]}, at: #{results.first[:time
 
 `Karafka::Admin.delete_records` deletes all the messages below a given offset in the given partitions. It moves the low watermark (log start offset) of each partition to that offset. The message at the given offset stays in the partition. This is the programmatic equivalent of the `kafka-delete-records.sh` Kafka CLI tool.
 
+On a topic whose `cleanup.policy` is only `compact`, Kafka rejects the deletion for that topic's partitions and deletes nothing there.
+
 !!! warning "Deleted Messages Cannot Be Recovered"
 
     This operation is destructive and irreversible. Kafka removes the messages below the new low watermark, and no consumer can read them again.
