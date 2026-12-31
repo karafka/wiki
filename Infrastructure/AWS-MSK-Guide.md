@@ -456,11 +456,11 @@ Based on observed MSK behavior, follow these guidelines:
 - **Set `replication.factor` to 4 and `min.insync.replicas` to 2** when running 4+ broker clusters
 - **Avoid 3-broker clusters** for production workloads where write availability during maintenance is critical
 
-With 4 brokers, `replication.factor` set to 4, and `min.insync.replicas` set to 2, the cluster can tolerate two simultaneous broker outages while maintaining write availability (2 out of 4 brokers remain in-sync).
+With 4 brokers, `replication.factor` set to 4, and `min.insync.replicas` set to 2, the cluster tolerates two simultaneous broker outages. Two of the four brokers stay in sync, so writes continue.
 
 !!! warning "3-Broker Clusters Are Not Maintenance-Safe"
 
-    While 3-broker clusters with `min.insync.replicas` set to 2 and `replication.factor` set to 3 appear to provide redundancy on paper, the dual-broker outage pattern observed during MSK maintenance makes this configuration unreliable for production workloads. Budget for 4+ brokers with `replication.factor` set to 4 to ensure write availability during maintenance operations.
+    3-broker clusters with `min.insync.replicas` set to 2 and `replication.factor` set to 3 appear to provide redundancy on paper. The dual-broker outage pattern observed during MSK maintenance makes this configuration unreliable for production workloads. Budget for 4+ brokers with `replication.factor` set to 4 to ensure write availability during maintenance operations.
 
 ## AWS Health Dashboard Alerts for Replication Factor
 

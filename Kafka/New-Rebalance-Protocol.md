@@ -110,13 +110,13 @@ config.kafka = {
 
 !!! warning "Deprecated Properties"
 
-    Session and heartbeat timeouts are now controlled by the broker, not individual consumers. Including deprecated properties like:
+    Session and heartbeat timeouts are now controlled by the broker, not individual consumers. With `group.protocol` set to `consumer`, librdkafka rejects these deprecated properties when it creates the client:
 
     - `partition.assignment.strategy`
     - `session.timeout.ms`
     - `heartbeat.interval.ms`
 
-    when using `group.protocol` set to `consumer` makes librdkafka reject these settings when it creates the client, before it sends any request to the broker. karafka-rdkafka then raises `Rdkafka::Config::ClientCreationError`.
+    The rejection happens before karafka-rdkafka sends any request to the broker. It then raises `Rdkafka::Config::ClientCreationError`.
 
 You set the session and heartbeat timing for each consumer group with its `consumer.session.timeout.ms` and `consumer.heartbeat.interval.ms` configs through the [Admin Configs API](Infrastructure-Admin-Configs-API#usage).
 

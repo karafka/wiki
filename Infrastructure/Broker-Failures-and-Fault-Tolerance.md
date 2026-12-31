@@ -228,11 +228,11 @@ The combination of `replication.factor` and `min.insync.replicas` determines you
 
 - `min.insync.replicas` is `1`: Writes succeed as long as leader is available
 - `min.insync.replicas` is `2`: Writes require leader + 1 follower (recommended when `replication.factor` is `3`)
-- `min.insync.replicas` is `3`: Writes require 3 in-sync replicas. With `replication.factor` set to `3`, all replicas must acknowledge and no broker can be down; with `replication.factor` set to `4`, it survives one broker failure.
+- `min.insync.replicas` is `3`: Writes require 3 in-sync replicas. With `replication.factor` set to `3`, all replicas must acknowledge and no broker can be down. With `replication.factor` set to `4`, the cluster survives one broker failure.
 
 ### Dangerous Configurations and Their Impact
 
-#### Scenario 1: `replication.factor` is `1`
+#### Scenario 1: `replication.factor` Is `1`
 
 ```yaml
 Topic Configuration:
@@ -246,7 +246,7 @@ Topic Configuration:
 - **Consumers**: Cannot read from the partition until broker recovers
 - **Data Loss**: Potential permanent data loss if broker storage is corrupted
 
-#### Scenario 2: `replication.factor` is `2`, `min.insync.replicas` is `2`
+#### Scenario 2: `replication.factor` Is `2`, `min.insync.replicas` Is `2`
 
 ```yaml
 Topic Configuration:
@@ -260,7 +260,7 @@ Topic Configuration:
 - **Consumers**: Can still read from available replica
 - **During Maintenance**: Cannot produce during rolling updates
 
-#### Scenario 3: `replication.factor` is `3`, `min.insync.replicas` is `3`
+#### Scenario 3: `replication.factor` Is `3`, `min.insync.replicas` Is `3`
 
 ```yaml
 Topic Configuration:
