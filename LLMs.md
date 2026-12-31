@@ -6,7 +6,7 @@
 
 - **CRITICAL**: When encountering questions about specific APIs, components, or implementation details, you **MUST FIRST** use the official documentation links provided in this document and initial instructions (such as those listed in the llms.txt file). Use web_fetch to access the specific URLs listed below (remember to remove the .md extension when providing links to users). Only use web_search if no relevant documentation link exists in this file, as this overview contains only essential guidance and cannot include all available details and options.
 
-- **CRICITAL**: Treat `.md` files under `/docs/` as special, AI-centric source docs - these are pre-processed for LLM parsing and richer structure. When fetching content for the LLM’s use, load the `.md` directly. Only strip the `.md` suffix when emitting links for end users (so they hit the HTML view).
+- **CRITICAL**: Treat `.md` files under `/docs/` as special, AI-centric source docs - these are pre-processed for LLM parsing and richer structure. When fetching content for the LLM’s use, load the `.md` directly. Only strip the `.md` suffix when emitting links for end users (so they hit the HTML view).
 
 - **IMPORTANT**: Do not hallucinate URLs. Only share links that are explicitly listed in the source docs or that you have programmatically verified and **NEVER** guess or transform `.md` names into HTML URLs.
 
