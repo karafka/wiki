@@ -62,7 +62,7 @@ end
 
     Parallel Segments are **not** plug-and-play when migrating from an existing consumer group to a parallel segments setup. If you are converting an existing consumer group to use parallel segments, you must use the CLI `distribute` command to ensure that the parallel segments start processing from the correct offsets for each topic and partition.
 
-    Without running the distribution command, the parallel segment consumer groups start from the beginning of each topic (or from the latest offset, depending on your configuration), potentially causing message reprocessing or missing messages.
+    Without running the distribution command, the parallel segment consumer groups start from the beginning of each topic. Your configuration can point them at the latest offset instead. Consumers can then reprocess messages or skip them.
 
     This CLI step is only required for migrations. If you are creating a new consumer group with parallel segments enabled from the start, no additional setup is needed.
 
@@ -293,7 +293,7 @@ end
 # user_id "23" -> "23".sum = 101 -> 101 % 5 = 1 (segment 1) ← collision!
 ```
 
-This means that despite configuring 5 segments, the data uses only 2 segments, leaving the remaining 3 segments idle as long as no other user IDs are present.
+Despite configuring 5 segments, the data uses only 2 of them. The other 3 segments stay idle as long as no other user IDs are present.
 
 #### Custom Reducer for Better Distribution
 
@@ -328,7 +328,7 @@ Parallel Segments include error handling for partitioning and reduction operatio
 
 If your partitioner or reducer throws an exception, Karafka:
 
-1. Emits an error event via `error.occurred` with type `parallel_segments.partitioner.error` for partitioner failures, or `parallel_segments.reducer.error` for reducer failures - these are distinct event types, so filter for both if you want to catch either
+1. Emits an error event via `error.occurred`. The type is `parallel_segments.partitioner.error` for a partitioner failure and `parallel_segments.reducer.error` for a reducer failure, so filter for both to catch either
 2. Assigns the problematic message to segment 0
 3. Continues processing other messages
 
