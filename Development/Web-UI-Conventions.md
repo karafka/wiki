@@ -1,8 +1,14 @@
-# Web UI Row States
+# Web UI Conventions
 
-Tables in the Karafka Web UI mark rows that need attention with a colored line at their left edge. This page defines when a row gets the line, so that all views use the colors in the same way.
+This page describes the conventions of the Karafka Web UI. Follow them when you add or change a view, so that the same thing looks and works the same way everywhere.
 
-## Severities
+The `/ux` page of the Web UI shows the shared elements, such as badges, buttons, tables, and tabs. Use them before you create new ones.
+
+## Row States
+
+Tables mark rows that need attention with a colored line at their left edge.
+
+### Severities
 
 <table>
   <thead>
@@ -31,7 +37,7 @@ Tables in the Karafka Web UI mark rows that need attention with a colored line a
   </tbody>
 </table>
 
-## Rules
+### Marking Rules
 
 - Mark only rows that a user may need to act on. Do **not** use the line for information, success, or categories.
 - Use the worst severity when more than one thing is wrong with a row.
@@ -43,7 +49,7 @@ Tables in the Karafka Web UI mark rows that need attention with a colored line a
 
 A paused partition is an exception worth a warning. A user may pause it on purpose, but its lag grows until someone resumes it.
 
-## Where Rows Are Marked
+### Where Rows Are Marked
 
 <table>
   <thead>
@@ -114,7 +120,7 @@ A paused partition is an exception worth a warning. A user may pause it on purpo
 
 The `ui.health.lags` settings define the lag thresholds. By default, a lag of 10 000 messages or more is high, and a lag of 5 000 messages or more is raised. For a topic, the average lag of its partitions counts.
 
-## Marking Rows in a View
+### Marking Rows in a View
 
 The rules live in `Karafka::Web::Ui::Helpers::RowStatesHelper`. Use `#row_state` for every row that can have a line. It accepts any number of severities and returns the class of the worst one:
 
@@ -132,11 +138,58 @@ When a row combines many signals, or more than one view needs the same rules, ad
 
 Do **not** write the `status-row-error` and `status-row-warning` classes in views.
 
-## Adding a New Table
+### Adding a Table With Row States
 
 1. Decide which states of a row need an action from a user.
 1. Give each of these states a severity from this page.
 1. Show each state in the row as a badge or a number.
 1. Pass the severities to `#row_state`.
 1. Test a healthy row, a row with each problem, and a row with two problems.
-1. Add the table to this page.
+1. Add the table to the list above.
+
+## Table Rows
+
+- When opening the details is the only action of a row, make the whole row clickable. Do **not** add a column with a "Details" button.
+- Keep the **Options** column with buttons when a row has more actions, such as pausing or editing.
+- Keep one real link in each clickable row, so that it works with a keyboard. Put it on the text that identifies the row, such as a topic name or an offset.
+
+To make a row clickable, add the `data-row-link` attribute to its link:
+
+```erb
+<td>
+  <a href="<%= root_path('routing', topic.id) %>" data-row-link><%= topic.name %></a>
+</td>
+```
+
+Other links and buttons in the row keep their own behavior. Selecting text does not open the row, and Ctrl or Cmd with a click opens it in a new tab.
+
+## Search and Sorting
+
+- Views that belong to the same group of tabs offer search and sorting in the same way.
+- Render the search with `#filter_box` and the sortable headers with `#sort_link`. Search is a Pro feature.
+- Keep the search box visible when nothing matches, and show the shared "no results" message.
+
+## Titles and Headings
+
+- The page title names the thing on the page, not only its section. Use "Node 1 (host) partitions", not "Cluster".
+- Do **not** repeat the title in a heading. Use a heading only when a page has more than one section or group.
+- Put controls that affect the whole page, such as the time range, next to the title with `content_for :title_actions`.
+
+## Charts
+
+- Show no more than seven lines, because there are seven chart colors. With more, colors repeat and the legend does not fit.
+- When there is more data than lines, show what matters the most and say so below the chart. Link to the view with all the data.
+- Do **not** let the selection change with each refresh. A line that stays on the chart keeps its color and its position in the legend.
+- Prefer a few panels next to each other to one chart across the whole page. Put related charts behind tabs of one panel.
+- Leave a gap where data is missing. Do **not** draw a value that was not reported.
+
+## Colors and Themes
+
+- Check each change in both the light and the dark theme.
+- Use the theme variables, such as `--color-warning` or `--chart-1`. Do **not** write color values in components.
+- Use red for errors and amber for warnings. Do **not** use them for decoration.
+
+## Navigation
+
+- Put each item in one of the groups: **Applications**, **Kafka**, or **Messages**. Render groups with `#nav_group`.
+- Icons stay in the same place when the navigation collapses and expands.
