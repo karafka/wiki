@@ -10,7 +10,7 @@
 1. [What is the purpose of the `karafka_consumers_reports` topic?](#what-is-the-purpose-of-the-karafka_consumers_reports-topic)
 1. [Why does the `karafka_consumers_commands` topic generate constant network traffic?](#why-does-the-karafka_consumers_commands-topic-generate-constant-network-traffic)
 1. [Is it possible to exclude `karafka-web` related reporting counts from the web UI dashboard?](#is-it-possible-to-exclude-karafka-web-related-reporting-counts-from-the-web-ui-dashboard)
-1. [Why is the "Dead" tab in Web UI empty in my Multi App setup?](#why-is-the-dead-tab-in-web-ui-empty-in-my-multi-app-setup)
+1. [Why is the "DLQ" tab in Web UI empty in my Multi App setup?](#why-is-the-dlq-tab-in-web-ui-empty-in-my-multi-app-setup)
 1. [Why are message and batch numbers increasing even though I haven't sent any messages?](#why-are-message-and-batch-numbers-increasing-even-though-i-havent-sent-any-messages)
 1. [What does `config.ui.sessions.secret` do for the Karafka Web UI? Do we need it if we are using our authentication layer?](#what-does-configuisessionssecret-do-for-the-karafka-web-ui-do-we-need-it-if-we-are-using-our-authentication-layer)
 1. [Can we change the name of Karafka's internal topic for the Web UI?](#can-we-change-the-name-of-karafkas-internal-topic-for-the-web-ui)
@@ -134,19 +134,19 @@ For more details, see the [Commanding](Pro-Web-UI-Commanding) documentation.
 
 No.
 
-## Why is the "Dead" tab in Web UI empty in my Multi App setup?
+## Why is the "DLQ" tab in Web UI empty in my Multi App setup?
 
-If the "Dead" tab in your Karafka Web UI is empty, especially within a multi-app setup, there are two primary reasons to consider based on the DLQ routing awareness section:
+The DLQ view is part of [Karafka Pro](https://karafka.io/#become-pro) and does not exist in the OSS version. If the "DLQ" tab in your Karafka Web UI is empty, especially within a multi-app setup, there are two reasons to consider:
 
-1. **DLQ Topic References Not Configured**: The most likely reason is that the Dead Letter Queue (DLQ) topics have yet to be explicitly referenced in the `karafka.rb` configuration of the application serving the Web UI. Without these references, the Web UI lacks the context to identify which topics are designated as DLQs. This means that even if messages are being routed to a DLQ, the Web UI will not display these topics under the "Dead" tab because it does not recognize them as such. Ensure that all DLQ topics are correctly defined in the routing configuration of the Karafka application hosting the Web UI to resolve this issue. You can read more about this issue [here](Web-UI-Multi-App#dlq-routing-awareness).
+1. **DLQ Topic References Not Configured**: The most likely reason is that the Dead Letter Queue (DLQ) topics are neither referenced in routing nor matched by name. The reference must be in the `karafka.rb` of the application that serves the Web UI. The Web UI shows a topic under the "DLQ" tab when routing references it as a DLQ or when its name matches `config.ui.dead_letter_queue_patterns`. If a DLQ topic is neither referenced nor matched, it stays out of the tab even when messages reach it. Add a routing reference for it or add its name to `config.ui.dead_letter_queue_patterns`. You can read more about this issue [here](Web-UI-Multi-App#dlq-routing-awareness).
 
-1. **Non-existent DLQ Topic**: Another possibility is that the DLQ topic itself does not exist. In scenarios where messages fail processing and are supposed to be routed to a DLQ, the absence of the designated DLQ topic would result in no messages being stored or visible in the "Dead" tab. This could occur if the DLQ topic were never created in Kafka or if there needs to be a misconfiguration in the topic name within your application's settings, leading to a mismatch between where Karafka attempts to route failed messages and the actual topic structure in Kafka.
+1. **Non-existent DLQ Topic**: Another possibility is that the DLQ topic itself does not exist. When messages fail and should go to a DLQ, a missing DLQ topic means no messages show in the "DLQ" tab. This can happen when the DLQ topic was never created in Kafka. It can also happen when the topic name in your application's settings does not match the real DLQ topic name.
 
 To troubleshoot and resolve this issue, you should:
 
-- **Verify DLQ Topic Configuration**: Double-check your `karafka.rb` file to ensure that DLQ topics are correctly referenced within the routing configuration. Ensure the topic names match the expected DLQ topics in your Kafka setup.
+- **Verify DLQ Topic Configuration**: Double-check your `karafka.rb` file to make sure that each DLQ topic is referenced in the routing configuration or matches `config.ui.dead_letter_queue_patterns`. Make sure that the topic names match the expected DLQ topics in your Kafka setup.
 
-- **Check Kafka for DLQ Topic Existence**: Ensure that the DLQ topics are created and exist within your Kafka cluster. You can use Kafka command-line tools or a Kafka management UI to list topics and verify their existence.
+- **Check Kafka for DLQ Topic Existence**: Make sure that the DLQ topics are created and exist within your Kafka cluster. You can use Kafka command-line tools or a Kafka management UI to list topics and verify their existence.
 
 - **Review Topic Naming Consistency**: Ensure consistency in topic naming across your Kafka configuration and Karafka setup. Any discrepancy could lead to failed message routing.
 
