@@ -149,19 +149,19 @@ Do **not** write the `status-row-error` and `status-row-warning` classes in view
 
 ## Table Rows
 
-- When opening the details is the only action of a row, make the whole row clickable. Do **not** add a column with a "Details" button.
-- Keep the **Options** column with buttons when a row has more actions, such as pausing or editing.
-- Keep one real link in each clickable row, so that it works with a keyboard. Put it on the text that identifies the row, such as a topic name or an offset.
-
-To make a row clickable, add the `data-row-link` attribute to its link:
+- When a row leads to another page, add the details button to the **Options** column with `#details_button`.
+- When the row has no page of its own, open the page that tells the most about it and name it in the `title`. For example, a job opens its process, and a partition opens in the Explorer.
+- Use icons with a title for all buttons in the **Options** column. Do **not** use text there.
+- Put the details button before the other buttons of the row, such as pausing or deleting.
+- Do **not** rely on a link on a name or a number as the only way to open the page. Users do not expect that they can click it.
+- Do **not** make whole rows clickable. Rows with many links or with actions cannot work this way, so the tables would not be consistent.
+- Leave the **Options** column out when the rows lead nowhere and have no actions.
 
 ```erb
-<td>
-  <a href="<%= root_path('routing', topic.id) %>" data-row-link><%= topic.name %></a>
+<td class="options">
+  <%== details_button root_path('routing', topic.id) %>
 </td>
 ```
-
-Other links and buttons in the row keep their own behavior. Selecting text does not open the row, and Ctrl or Cmd with a click opens it in a new tab.
 
 ## Search and Sorting
 
@@ -178,6 +178,7 @@ Other links and buttons in the row keep their own behavior. Selecting text does 
 ## Charts
 
 - Show no more than seven lines, because there are seven chart colors. With more, colors repeat and the legend does not fit.
+- The dashboard without Pro is an exception. It shows all topics, because selecting the top ones is a Pro feature.
 - When there is more data than lines, show what matters the most and say so below the chart. Link to the view with all the data.
 - Do **not** let the selection change with each refresh. A line that stays on the chart keeps its color and its position in the legend.
 - Prefer a few panels next to each other to one chart across the whole page. Put related charts behind tabs of one panel.
