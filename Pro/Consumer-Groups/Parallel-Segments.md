@@ -10,7 +10,7 @@ Parallel Segments operate by splitting a single consumer group into multiple sub
 
 The key difference from Virtual Partitions is that each consumer group in the Parallel Segments setup maintains its connection to Kafka and downloads all messages from the topic partition. A filtering mechanism then determines which messages each segment should process based on your partitioning logic.
 
-Below is a diagram illustrating an example partitioning flow of a single partition of data. Work will be distributed among three parallel segment consumer groups.
+Below is a diagram illustrating an example partitioning flow of a single partition of data. Work is distributed among three parallel segment consumer groups.
 
 <p align="center">
   <img src="https://karafka.io/assets/misc/charts/parallel_segments/partitioning.svg" />
@@ -27,7 +27,7 @@ Parallel Segments are most beneficial in the following scenarios:
 
 !!! note "Independent Error Handling Across Segments"
 
-    Since Parallel Segments distribute processing across multiple independent consumer groups, an error affecting one segment will not impact the processing of other segments. While one segment pauses and retries due to an error, the remaining segments will continue processing their assigned messages normally.
+    Since Parallel Segments distribute processing across multiple independent consumer groups, an error affecting one segment does not impact the processing of other segments. While one segment pauses and retries due to an error, the remaining segments continue processing their assigned messages normally.
 
     This behavior differs from Virtual Partitions, where an error in any virtual partition affects the entire processing. Whether this independent error handling is desirable depends on your use case - it can provide better fault isolation. Still, it may also lead to processing lag between segments if errors are frequent in specific segments.
 
@@ -62,7 +62,7 @@ end
 
     Parallel Segments are **not** plug-and-play when migrating from an existing consumer group to a parallel segments setup. If you are converting an existing consumer group to use parallel segments, you must use the CLI `distribute` command to ensure that the parallel segments start processing from the correct offsets for each topic and partition.
 
-    Without running the distribution command, the parallel segment consumer groups will start from the beginning of each topic (or from the latest offset, depending on your configuration), potentially causing message reprocessing or missing messages.
+    Without running the distribution command, the parallel segment consumer groups start from the beginning of each topic. That can reprocess messages the original group already processed. Your configuration can instead point them at the latest offset, so they can skip messages the original group has not processed yet.
 
     This CLI step is only required for migrations. If you are creating a new consumer group with parallel segments enabled from the start, no additional setup is needed.
 
@@ -293,7 +293,7 @@ end
 # user_id "23" -> "23".sum = 101 -> 101 % 5 = 1 (segment 1) ← collision!
 ```
 
-This means that despite configuring 5 segments, the data will only use 2 segments, leaving the remaining 3 segments idle as long as no other user IDs are present.
+Despite configuring 5 segments, the data uses only 2 of them. The other 3 segments stay idle as long as no other user IDs are present.
 
 #### Custom Reducer for Better Distribution
 
@@ -326,11 +326,11 @@ end
 
 Parallel Segments include error handling for partitioning and reduction operations:
 
-If your partitioner or reducer throws an exception, Karafka will:
+If your partitioner or reducer throws an exception, Karafka:
 
-1. Emit an error event via `error.occurred` with type `parallel_segments.partitioner.error` for partitioner failures, or `parallel_segments.reducer.error` for reducer failures - these are distinct event types, so filter for both if you want to catch either
-2. Assign the problematic message to a fallback segment (typically segment 0)
-3. Continue processing other messages
+1. Emits an error event via `error.occurred`. The type is `parallel_segments.partitioner.error` for a partitioner failure and `parallel_segments.reducer.error` for a reducer failure, so filter for both to catch either
+2. Assigns the problematic message to segment 0
+3. Continues processing other messages
 
 If you do not want this automatic error recovery behavior, you need to catch and handle exceptions within your partitioner or reducer code. By handling errors yourself, you can control whether to fail fast, use alternative logic, or implement custom fallback strategies instead of relying on Karafka's default error handling.
 
@@ -483,7 +483,7 @@ karafka parallel_segments distribute --force
 #### How Distribution Works
 
 1. **Offset Collection**: Collects committed offsets from the original consumer group
-2. **Validation**: Checks that parallel segment groups do not already have offsets (unless `--force` is used)
+2. **Validation**: Checks that no parallel segment group has a committed offset above 0 (unless `--force` is used)
 3. **Distribution**: Applies the original consumer group's offsets to all parallel segment groups
 4. **Preservation**: Keeps the original consumer group intact as a backup
 
@@ -516,11 +516,11 @@ After updating your configuration, run the distribution command:
 karafka parallel_segments distribute --groups analytics
 ```
 
-This will:
+The `distribute` command:
 
-- Create consumer groups: `analytics-parallel-0`, `analytics-parallel-1`, `analytics-parallel-2`, `analytics-parallel-3`
-- Set their offsets to match the original `analytics` consumer group
-- Allow continuation of processing from where the original group left off
+- Creates consumer groups: `analytics-parallel-0`, `analytics-parallel-1`, `analytics-parallel-2`, `analytics-parallel-3`
+- Sets their offsets to match the original `analytics` consumer group
+- Allows continuation of processing from where the original group left off
 
 ### Collapse Command
 
@@ -547,7 +547,7 @@ karafka parallel_segments collapse --force
 #### Important Considerations
 
 - **Potential Reprocessing**: Using the lowest offset may cause some messages to be reprocessed
-- **Offset Consistency**: Without `--force`, the command will fail if parallel segments have inconsistent offsets
+- **Offset Consistency**: Without `--force`, the command fails if parallel segments have inconsistent offsets
 - **Group Preservation**: Parallel segment groups are not automatically removed after collapse
 
 ### Reset Command
@@ -566,7 +566,7 @@ karafka parallel_segments collapse --groups analytics --force
 karafka parallel_segments distribute --groups analytics --force
 ```
 
-A reset usually needs `--force`. Segments of a group that processed messages have committed offsets, and `distribute` fails on segments that already have offsets unless `--force` is used. With `--force`, `collapse` accepts inconsistent segment offsets and `distribute` overwrites the segment offsets. See [Force Override](#force-override).
+A reset usually needs `--force`. Segments of a group that processed messages have committed offsets, and `distribute` fails on segments with a committed offset above 0 unless `--force` is used. With `--force`, `collapse` accepts inconsistent segment offsets and `distribute` overwrites the segment offsets. See [Force Override](#force-override).
 
 Without `--force`, `reset` can stop before it finishes:
 
@@ -588,7 +588,7 @@ Stop the consumers before you run `distribute`, `collapse`, or `reset`. Kafka ac
 #### Offset Validation
 
 ```shell
-# This will fail if parallel segments already have offsets
+# This fails if a parallel segment has a committed offset above 0
 karafka parallel_segments distribute --groups analytics
 
 # Error output:
@@ -598,7 +598,7 @@ karafka parallel_segments distribute --groups analytics
 #### Consistency Checks
 
 ```shell
-# This will fail if parallel segments have inconsistent offsets
+# This fails if parallel segments have inconsistent offsets
 karafka parallel_segments collapse --groups analytics
 
 # Error output:
