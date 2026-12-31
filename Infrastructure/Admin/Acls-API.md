@@ -215,7 +215,7 @@ When initializing an ACL in Karafka, you will use several parameters to define t
     </tr>
     <tr>
       <td class="nowrap"><code>host</code></td>
-      <td>Indicates the host from which the principal can access the resource. On a rule, <code>*</code> (the default) means all hosts. Set a specific IP or hostname to restrict access. In a <code>.describe</code> or <code>.delete</code> filter, <code>nil</code> matches any host, while <code>*</code> matches only the rules bound to <code>*</code>. A filter built without <code>host:</code> defaults to <code>*</code>, so it misses rules bound to a specific host.</td>
+      <td>Indicates the host from which the principal can access the resource. On a rule, <code>*</code> (the default) means all hosts. Set a specific IP address to restrict access. In a <code>.describe</code> or <code>.delete</code> filter, <code>nil</code> matches any host, while <code>*</code> matches only the rules bound to <code>*</code>. A filter built without <code>host:</code> defaults to <code>*</code>, so it misses rules bound to a specific host.</td>
     </tr>
     <tr>
       <td class="nowrap"><code>operation</code></td>
