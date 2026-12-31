@@ -434,7 +434,7 @@ The Parallel Segments CLI provides three main commands:
    <tr>
      <td><code>karafka parallel_segments reset</code></td>
      <td>Reset (collapse then distribute) parallel segments</td>
-     <td>Restarting parallel processing from scratch<br>• Fixing offset inconsistencies<br>• Reconfiguring segment distribution: after you raise <code>count</code>, <code>reset</code> can move all segments to the original group's offset, see <a href="#reset-command">Reset Command</a></td>
+     <td>Restarting parallel processing from scratch<br>• Fixing offset inconsistencies<br>• Reconfiguring segment distribution after you raise <code>count</code></td>
    </tr>
  </tbody>
 </table>
@@ -575,9 +575,7 @@ Without `--force`, `reset` can stop before it finishes:
 
 A group with active members stops the commands too, with and without `--force`. `collapse` fails when the original consumer group has active members, and `distribute` fails when a segment group has active members. A `distribute` failure comes after `collapse` changed the original consumer group's offsets. See [Active Consumer Groups](#active-consumer-groups).
 
-If `reset` stops halfway, stop all consumers of the group and run the full `reset --force` again. It recomputes the offsets from the current segment offsets. On partitions where every segment has a committed offset, a rerun completes the reset in each of these cases. The original consumer group's previous offsets are not restored. The CLI keeps no copy of them.
-
-A `-1` in the `Inconclusive offsets` output means a segment has no committed offset on that partition. The check that prints it runs only without `--force`. On such a partition, `reset --force` does not change the original consumer group's offset. If the original group has a committed offset, `reset --force` copies it to every segment. If it has none either, no offsets change. Neither case reports an error.
+If `reset` stops halfway, stop all consumers of the group and run the full `reset --force` again. It recomputes the offsets from the current segment offsets. On partitions where no segment has a committed offset, it copies the original consumer group's offset to every segment. A rerun completes the reset in each of these cases. The original consumer group's previous offsets are not restored. The CLI keeps no copy of them.
 
 ### Validation and Safety
 
