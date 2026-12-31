@@ -43,7 +43,7 @@ This document captures the design decisions, architectural choices, naming conve
 - Membership coordinated via `ShareGroupHeartbeat`, with a process similar to KIP-848
 - Consumer and share groups share the same broker namespace; names must not collide
 
-**No lock renewal in the librdkafka preview:** the preview share consumer supports only ACCEPT, RELEASE, and REJECT acknowledgments. It has no acquisition-lock renewal, so the parts of this design that use RENEW cannot be built on it yet.
+**No lock renewal in the librdkafka preview:** the preview share consumer supports only ACCEPT, RELEASE, and REJECT acknowledgments. It has no acquisition-lock renewal. Parts of this design marked **(needs RENEW)** depend on lock renewal, so they do not run on librdkafka until it ships RENEW. The in-memory fake broker is planned to include renew, so this work can start before librdkafka does.
 
 ### Semantic Consequences for Karafka
 
@@ -188,11 +188,11 @@ Broker's lock expiry (30s default) redelivers them to another consumer. No custo
     </tr>
     <tr>
       <td>Retry with precise delay, stays on this worker</td>
-      <td>RENEW + in-worker sleep + retry</td>
+      <td>RENEW + in-worker sleep + retry <strong>(needs RENEW)</strong></td>
     </tr>
     <tr>
       <td>Retry with precise delay, goes back to group</td>
-      <td>RENEW + delay structure + RELEASE</td>
+      <td>RENEW + delay structure + RELEASE <strong>(needs RENEW)</strong></td>
     </tr>
     <tr>
       <td>Retry with long delay (> lock ceiling)</td>
@@ -206,10 +206,10 @@ Broker's lock expiry (30s default) redelivers them to another consumer. No custo
 - Broker increments delivery count on each acquisition
 - RELEASE sends record back to broker, delivery count increments on next acquisition
 - After `group.share.delivery.count.limit` (default 5), broker archives the record
-- In-worker retry (RENEW without RELEASE) does not increment delivery count
-- RENEW-then-RELEASE increments exactly once per cycle
+- In-worker retry (RENEW without RELEASE) does not increment delivery count **(needs RENEW)**
+- RENEW-then-RELEASE increments exactly once per cycle **(needs RENEW)**
 
-### Delay Structure Design
+### Delay Structure Design (needs RENEW)
 
 A priority queue for delayed RELEASEs. Workers hand records with a deadline to a dedicated delay manager thread, which:
 
@@ -222,7 +222,7 @@ A priority queue for delayed RELEASEs. Workers hand records with a deadline to a
 
 The delay manager's RENEW and RELEASE calls must not run concurrently with any other call on the handle.
 
-### Lock Renewal for Long-Running Jobs
+### Lock Renewal for Long-Running Jobs (needs RENEW)
 
 - User calls `extend_lock!(message)` manually, or
 - Framework auto-renews based on heuristics (opt-in)
@@ -367,7 +367,7 @@ Higher-priority share groups ask for records more often; lower-priority ones sle
 
 - **Per-partition pause:** no equivalent; no per-partition anything exists under share groups
 - **Seek:** no offsets to seek to
-- **Long-running job via partition pause:** replaced by RENEW
+- **Long-running job via partition pause:** replaced by RENEW **(needs RENEW)**
 
 ### What Replaces Each Use Case
 
@@ -388,12 +388,12 @@ Higher-priority share groups ask for records more often; lower-priority ones sle
     <tr>
       <td>Retry with backoff</td>
       <td>Pause + seek</td>
-      <td>RELEASE, or delay structure</td>
+      <td>RELEASE, or delay structure <strong>(needs RENEW)</strong></td>
     </tr>
     <tr>
       <td>Long-running job</td>
       <td>Pause partition for heartbeats</td>
-      <td>RENEW the lease</td>
+      <td>RENEW the lease <strong>(needs RENEW)</strong></td>
     </tr>
     <tr>
       <td>Manual pause</td>
@@ -468,7 +468,7 @@ Document the "not supported" list clearly so users do not try to port partition-
     <tr>
       <td><code>long_running_job</code></td>
       <td>Yes</td>
-      <td>Yes</td>
+      <td>Yes <strong>(needs RENEW)</strong></td>
       <td>Different mechanism (pause vs RENEW)</td>
     </tr>
     <tr>
@@ -480,13 +480,13 @@ Document the "not supported" list clearly so users do not try to port partition-
     <tr>
       <td><code>delayed_release</code></td>
       <td>No</td>
-      <td>Yes</td>
+      <td>Yes <strong>(needs RENEW)</strong></td>
       <td>SG only</td>
     </tr>
     <tr>
       <td><code>lock_extension</code> / auto-renew</td>
       <td>No</td>
-      <td>Yes</td>
+      <td>Yes <strong>(needs RENEW)</strong></td>
       <td>SG only</td>
     </tr>
     <tr>
@@ -620,8 +620,8 @@ Karafka::
         Deserializers                            # SHIPPED (mirror of the CG copy)
         Pausing                                  # SHIPPED (mirror of the CG copy)
         Acknowledgment                           # future
-        DelayedRelease                           # future
-        LockExtension                            # future
+        DelayedRelease                           # future (needs RENEW)
+        LockExtension                            # future (needs RENEW)
         DeadLetterQueue                          # future (Pro, under Pro::Routing::Features::...)
         Throttling                               # future
         JobsBuilder                              # future
@@ -638,7 +638,7 @@ Karafka::
       Coordinators::
       Leases::
       Acks::
-      Backoff::                                  # delay structure
+      Backoff::                                  # delay structure (needs RENEW)
       JobsBuilders::
         Base
         PerMessage
@@ -715,8 +715,8 @@ As shipped in the routing layer (some differ from the original draft of this doc
 ### New Components for Share Groups
 
 - **`LeaseTracker`** - record-indexed state of currently-held leases, populated by poll/ack/renew
-- **`RenewScheduler`** - watches LeaseTracker for records approaching lock expiry
-- **`DelayedReleaseStructure`** - priority queue for delayed RELEASEs with RENEW keepalive
+- **`RenewScheduler`** - watches LeaseTracker for records approaching lock expiry **(needs RENEW)**
+- **`DelayedReleaseStructure`** - priority queue for delayed RELEASEs with RENEW keepalive **(needs RENEW)**
 - **`PoisonRecordObserver`** - handles broker-archived records, produces to DLQ if configured
 - **In-memory fake share-consumer** - for Phase 1 development and ongoing testing
 - **Share-group strategies matrix** - SG version of CG's 5-flag matrix, simpler
@@ -825,7 +825,7 @@ class WebhookConsumer < ApplicationShareConsumer
         deliver(m)
         mark_accepted(m)
       rescue TransientError => e
-        mark_released(m, delay: e.retry_after)
+        mark_released(m, delay: e.retry_after) # needs RENEW
       rescue PoisonPayload
         mark_rejected(m)
       end
@@ -840,9 +840,9 @@ Defined on `Consumers::ShareGroup` (and therefore `Karafka::ShareConsumer`). As 
 
 - `mark_accepted(message)` - ACCEPT
 - `mark_released(message)` - RELEASE (broker-decided redelivery timing)
-- `mark_released(message, delay: N)` - RELEASE after N milliseconds (framework handles RENEW)
+- `mark_released(message, delay: N)` - RELEASE after N milliseconds (framework handles RENEW) **(needs RENEW)**
 - `mark_rejected(message)` - REJECT (poison, archives immediately)
-- `extend_lock!(message)` - RENEW (for long-running processing); the lock-extension behavior is expected to live in Pro
+- `extend_lock!(message)` - RENEW (for long-running processing); the lock-extension behavior is expected to live in Pro **(needs RENEW)**
 
 ### Implicit Ack Mode
 
@@ -930,7 +930,7 @@ end
 2. **In-memory fake share-consumer** - pure-Ruby stub of poll/acquire/ack/release/renew/lock-expiry behavior.
 3. **LeaseTracker implementation** - record-indexed state, populated by poll/ack/renew.
 4. **Minimal listener loop** - capacity-gated (via worker pool), happy path, explicit ack only, one topic per consumer.
-5. **Consumer base class extensions** - `#mark_accepted`, `#mark_released`, `#mark_rejected`, `#extend_lock!`.
+5. **Consumer base class extensions** - `#extend_lock!` **(needs RENEW)**, plus `#mark_accepted`, `#mark_released`, and `#mark_rejected`.
 6. **Shutdown path** - graceful drain, flush acks, close.
 7. **Instrumentation** - SG events alongside CG, separate names where semantics differ.
 
@@ -938,15 +938,15 @@ end
 
 1. **First preview release** - labeled experimental, opt-in, loud "API will change" labeling.
 2. **Per-record error handling with RELEASE** - foundation for retry features.
-3. **Delayed-release structure** - `mark_released(m, delay: X)` with priority queue + RENEW scheduling.
-4. **Long-running jobs equivalent** - `#extend_lock!` exposed, auto-renew heuristics where appropriate.
+3. **Delayed-release structure** - `mark_released(m, delay: X)` with priority queue + RENEW scheduling **(needs RENEW)**.
+4. **Long-running jobs equivalent** - `#extend_lock!` exposed, auto-renew heuristics where appropriate **(needs RENEW)**.
 5. **Share-group DLQ** (Pro) - client-side REJECT + produce implementation.
 6. **Share-group strategies matrix** - analog of CG 5-flag matrix.
 7. **Admin API extensions** - describe SG, list SGs, reset SPSO, alter SG config.
 
 ### Phase 3: librdkafka Integration
 
-1. **Swap fake broker for librdkafka** - interface-first design means this is an adapter swap.
+1. **Swap fake broker for librdkafka** - interface-first design means this is an adapter swap; the RENEW features **(needs RENEW)** are the exception.
 2. **Real-cluster testing** - rebalance, failover, lock expiry under load, network partitions, tiered storage.
 3. **Config layer completion** - all `share.*` / `group.share.*` configs mapped with job-queue defaults.
 4. **Performance profiling and tuning** - ack dispatch, lease tracker lookups, delay queue ordering.
@@ -1004,7 +1004,7 @@ Questions deferred for resolution during implementation:
 7. **`current_leases` API exposure** - expose LeaseTracker contents on the consumer for user observability, or keep internal-only.
 8. **Prefetch defaults** - how aggressive to be. Leaning toward conservative for job-queue workloads.
 9. **`workers_per_consumer` default** - 1 (pure tight loop) is probably right, but worth validating during performance testing.
-10. **Auto-renew for LRJ** - opt-in or on-by-default. Probably on-by-default with opt-out for advanced users who want full control.
+10. **Auto-renew for LRJ** - opt-in or on-by-default. Probably on-by-default with opt-out for advanced users who want full control **(needs RENEW)**.
 11. **Poll interval units** - milliseconds vs. duration object vs. symbol (`:eager`, `:normal`, `:low`) vs. all three. DSL ergonomics question.
 12. **Worker-pool and delay-manager acks** - how to keep a worker pool's and the delay manager thread's calls off the handle while any other call is in progress (one handle per thread, or serialize access). Mechanism not chosen.
 
