@@ -132,6 +132,33 @@ iterator.each do |message|
 end
 ```
 
+#### Subscribing to the Earliest or Latest Messages
+
+The iterator also accepts the named start offsets `:earliest` and `:latest`. Use them when you want to start at one of the two ends of the partition without knowing the exact offset.
+
+- `:earliest` starts from the first message available in the partition.
+- `:latest` starts at the last stable offset with the default `read_committed` isolation level, and at the high watermark with `read_uncommitted`. On a partition without open transactions, both are the same. Messages before the start point are not returned. Messages at or above it become available once no open transaction holds them back.
+
+You can use a named offset for a whole topic or for individual partitions:
+
+```ruby
+# Start from the earliest message in all partitions of users_events
+iterator = Karafka::Pro::Iterator.new(
+  { 'users_events' => :earliest }
+)
+
+# Start from the latest position in partition 0 only
+iterator = Karafka::Pro::Iterator.new(
+  { 'users_events' => { 0 => :latest } }
+)
+```
+
+With `:latest` and default settings, the iterator reaches the end of each partition immediately and normally terminates without yielding messages. To wait for new messages as they arrive, combine `:latest` with `enable.partition.eof: false` and `yield_nil: true` as described in [Long-Living Iterators](#long-living-iterators). For the full termination rules, see [EOF and Termination Semantics](#eof-and-termination-semantics).
+
+!!! info "`:latest` Is Not the Same as `-1`"
+
+    A negative offset of `-1` starts one offset before the high watermark. `:latest` starts at the last stable offset (with `read_committed`) or the high watermark (with `read_uncommitted`).
+
 ### Stopping the Iterator
 
 When working with the Karafka Pro Iterator, there may be scenarios where you need to halt the iteration process entirely. Using the `#stop` method is recommended in such cases. This method provides a clean and graceful termination of the iterator, ensuring that all resources are properly managed and released. This approach is recommended over simply breaking out of the iteration loop, as it allows for a more controlled and efficient shutdown process.
@@ -178,7 +205,7 @@ You can alter this behavior by setting the `enable.partition.eof` to `false` and
 
 ```ruby
 iterator = Karafka::Pro::Iterator.new(
-  # Start from the last message available
+  # Start one offset before the end
   { 'system_events' => -1 },
   settings: { 'enable.partition.eof': false },
   yield_nil: true
