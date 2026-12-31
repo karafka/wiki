@@ -299,7 +299,7 @@ Each topic description contains the following keys:
     </tr>
     <tr>
       <td><code>:partitions</code></td>
-      <td>The topic partitions. Each has <code>:partition</code>, <code>:leader</code>, <code>:replicas</code>, and <code>:isr</code>, with brokers as <code>{ id:, host:, port:, rack: }</code>.</td>
+      <td>The topic partitions. Each has <code>:partition</code>, <code>:leader</code>, <code>:replicas</code>, and <code>:isr</code>, with brokers as <code>{ id:, host:, port:, rack: }</code>. <code>:leader</code> is <code>nil</code> for a partition without a leader.</td>
     </tr>
     <tr>
       <td><code>:authorized_operations</code></td>
@@ -357,6 +357,8 @@ By using the `.read_topic` method, you can read data from a given topic partitio
     When using the `.read_topic` method in the Karafka Admin API to retrieve messages from a topic partition, this method skips offsets of compacted messages. With the default `isolation.level` (`read_committed`), it also does not return messages of aborted transactions or transaction control markers. Messages of committed transactions are returned. With `read_uncommitted`, `.read_topic` also returns messages of aborted transactions. Skipped messages still take up offsets, so they are included in the total counts for the partition.
 
     This behavior implies that if you request a certain number of the most recent messages, say the last 10, and all these 10 offsets hold compacted messages, aborted transaction messages, or transaction control markers, then the `.read_topic` method returns no data. You might find situations where you expect data based on the total count but get none due to this offset-skipping behavior.
+
+A partition with a leader is readable even when other partitions of the same topic have no leader. A partition without a leader raises `Rdkafka::RdkafkaError` with `unknown_partition`, the same error as for a partition that does not exist.
 
 ### Getting Last N Messages
 
@@ -446,6 +448,10 @@ puts "Low watermark offset: #{low}"
 puts "High watermark offset: #{high}"
 ```
 
+!!! warning "One Partition Without a Leader Fails the Whole Call"
+
+    A partition can have no leader, for example when its only replica is on a broker that is down. Asking for the offsets of such a partition fails. When you ask for several partitions in one call, one partition without a leader fails the whole call. You get no offsets for the partitions that do have a leader. You get `Rdkafka::RdkafkaError`. It is `leader_not_available` when you ask for partitions with and without a leader together. It is `noent` when none of the asked partitions has a leader. Ask only for partitions with a leader. Use [`Karafka::Admin.describe_topics`](#describing-topics) to find the partitions without a leader: `:leader` is `nil` for them. [`.read_partition_offsets`](#reading-partition-offsets) behaves the same way.
+
 ## Reading Partition Offsets
 
 The `.read_partition_offsets` method is a lower-level, more flexible alternative to `.read_watermark_offsets` that gives you precise control over which offset spec to query for each partition, and optionally applies transactional isolation semantics.
@@ -517,6 +523,8 @@ end
 # events#0: offset=0, leader_epoch=0
 # events#1: offset=100, leader_epoch=0
 ```
+
+A partition without a leader fails the whole call. For the errors to expect and how to avoid them, see [Reading the Watermark Offsets](#reading-the-watermark-offsets).
 
 Each result hash contains:
 
