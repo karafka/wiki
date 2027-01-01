@@ -464,9 +464,7 @@ Without that, Karafka will **not** be able to report anything.
 
 If you encounter the `Broker: Not enough in-sync replicas` error, it typically means there are insufficient in-sync replicas to handle message persistence. Here are the steps to resolve this issue:
 
-- Ensure that the `min.insync.replicas` setting in your Kafka cluster is not higher than the replication factor of your topics. If `min.insync.replicas` is set to a value higher than the replication factor of a topic, this error will persist.
-
-  In such cases, manually adjust the affected topics' replication factor to match the required `min.insync.replicas` or recreate the topics with the correct replication factor.
+- The error occurs when fewer replicas of the affected topic are in sync than `min.insync.replicas` requires. Check how many replicas are in sync and why the others are not.
 
 - If you previously executed `bundle exec karafka-web migrate` without specifying the `--replication-factor` value, Karafka may have picked an incorrect default replication factor. This can cause issues if the replication factor does not match the `min.insync.replicas` setting.
 
