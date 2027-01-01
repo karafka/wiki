@@ -311,8 +311,9 @@ During broker failure, Karafka experiences:
 ```ruby
 # Producers may fail
 producer.produce_async(topic: 'events', payload: data)
-# ❌ If the outage lasts past message.timeout.ms, delivery fails with msg_timed_out
-#    (for 2/2, only with acks set to all and by default), reported on the delivery handle or error.occurred
+# ❌ If the outage lasts past message.timeout.ms, delivery fails with msg_timed_out.
+#    For 2/2, acks must be set to all; by default the producer retries until the timeout.
+#    WaterDrop reports the error on the delivery handle or error.occurred.
 
 # Consumers may be blocked
 def consume
