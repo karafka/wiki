@@ -439,7 +439,7 @@ Accidental overwriting of any instance variables can disrupt the normal function
 - Failure in coordinating message processing.
 - Inability to produce messages properly.
 
-Such disruptions often manifest as "worker.process.error" in the web UI, indicating critical processing failures.
+Such disruptions often manifest as "worker.process.error" in the Web UI, indicating critical processing failures.
 
 ## Reaching the End of a Partition (EOF)
 
