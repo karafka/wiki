@@ -41,7 +41,7 @@ The same EOL policy applies to all Karafka ecosystem components. Components that
     </tr>
     <tr>
       <td>2.5</td>
-      <td>Maintenance</td>
+      <td>EOL</td>
       <td>2026-12-31</td>
     </tr>
     <tr>
@@ -95,7 +95,7 @@ The same EOL policy applies to all Karafka ecosystem components. Components that
     </tr>
     <tr>
       <td>0.11</td>
-      <td>Maintenance</td>
+      <td>EOL</td>
       <td>2026-12-31</td>
     </tr>
     <tr>
