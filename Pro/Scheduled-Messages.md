@@ -329,7 +329,7 @@ enveloped = Karafka::Pro::ScheduledMessages.schedule(
 
 !!! warning "Ensure Unique Custom Keys"
 
-    The custom key you use must remain unique within the scheduled messages topic's partition context. Reusing the same key for multiple messages in the same partition is not advisable. A later message overwrites the earlier one in the scheduling system, even when their scheduled times differ.
+    The custom key you use must remain unique within the scheduled messages topic's partition context. Reusing the same key for multiple messages in the same partition is not advisable. A later message overwrites the earlier one in the scheduling system, even when their scheduled times differ. The overwrite takes effect only when the scheduler consumes the later message before dispatching the earlier one.
 
 If you must ensure that particular messages are dispatched in a specific order, you can use the `partition_key` field in the envelope. While the key may still be automatically generated to maintain uniqueness, setting the `partition_key` to a value that matches the underlying message key ensures that:
 
