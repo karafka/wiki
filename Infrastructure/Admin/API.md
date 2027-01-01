@@ -448,6 +448,17 @@ puts "Low watermark offset: #{low}"
 puts "High watermark offset: #{high}"
 ```
 
+To query several partitions or topics in one call, pass a hash where keys are topic names and values are arrays of partition numbers:
+
+```ruby
+results = Karafka::Admin.read_watermark_offsets(
+  'events' => [0, 1],
+  'logs' => [0]
+)
+
+# => { 'events' => { 0 => [0, 100], 1 => [0, 150] }, 'logs' => { 0 => [0, 50] } }
+```
+
 !!! warning "One Partition Without a Leader Fails the Whole Call"
 
     A partition can have no leader, for example when its only replica is on a broker that is down. Asking for the offsets of such a partition fails. When you ask for several partitions in one call, one partition without a leader fails the whole call. You get no offsets for the partitions that do have a leader. You get `Rdkafka::RdkafkaError`. It is `leader_not_available` when you ask for partitions with and without a leader together. It is `noent` when none of the asked partitions has a leader. Ask only for partitions with a leader. Use [`Karafka::Admin.describe_topics`](#describing-topics) to find the partitions without a leader: `:leader` is `nil` for them. [`.read_partition_offsets`](#reading-partition-offsets) behaves the same way.
@@ -496,7 +507,7 @@ For non-transactional topics, both values give the same result.
     </tr>
     <tr>
       <td>Multi-partition, multi-topic in one call</td>
-      <td>Partial</td>
+      <td>Yes</td>
       <td>Yes</td>
     </tr>
   </tbody>
