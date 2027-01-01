@@ -257,7 +257,7 @@ Topic Configuration:
 
 - **Producers**: With `acks` set to `all`, the broker rejects new writes with `not_enough_replicas`. The producer retries them, and by default delivery fails with `msg_timed_out` if the in-sync replicas do not return before `message.timeout.ms`
 - **Consumers**: Can still read from available replica
-- **During Maintenance**: Cannot produce during rolling updates
+- **During Maintenance**: With `acks` set to `all`, production halts during rolling updates
 
 #### Scenario 3: `replication.factor` Is `3`, `min.insync.replicas` Is `3`
 
@@ -271,7 +271,7 @@ Topic Configuration:
 
 - **Producers**: With `acks` set to `all`, the broker rejects new writes with `not_enough_replicas`. The producer retries them, and by default delivery fails with `msg_timed_out` if the in-sync replicas do not return before `message.timeout.ms`
 - **Consumers**: Can still read from available replicas
-- **During Maintenance**: Production halts when any broker is offline
+- **During Maintenance**: With `acks` set to `all`, production halts when any broker is offline
 
 ### Recommended Configuration
 
@@ -312,7 +312,7 @@ During broker failure, Karafka experiences:
 # Producers may fail
 producer.produce_async(topic: 'events', payload: data)
 # ❌ If the outage lasts past message.timeout.ms, delivery fails with msg_timed_out
-#    (for 2/2, only with acks set to all), reported on the delivery handle or error.occurred
+#    (for 2/2, only with acks set to all and by default), reported on the delivery handle or error.occurred
 
 # Consumers may be blocked
 def consume
