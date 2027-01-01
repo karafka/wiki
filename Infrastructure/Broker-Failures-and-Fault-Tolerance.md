@@ -241,7 +241,7 @@ Topic Configuration:
 
 **Risk**: If the single broker hosting the partition goes down:
 
-- **Producers**: The partition has no leader, so delivery fails with `msg_timed_out` after `message.timeout.ms`
+- **Producers**: The partition has no leader, so delivery fails with `msg_timed_out` unless that broker returns before `message.timeout.ms`
 - **Consumers**: Cannot read from the partition until broker recovers
 - **Data Loss**: Potential permanent data loss if broker storage is corrupted
 
@@ -255,7 +255,7 @@ Topic Configuration:
 
 **Risk**: If one broker goes down:
 
-- **Producers**: The broker rejects new writes with `not_enough_replicas`. The producer retries them, and delivery fails with `msg_timed_out` if the in-sync replicas do not return before `message.timeout.ms`
+- **Producers**: With `acks` set to `all`, the broker rejects new writes with `not_enough_replicas`. The producer retries them, and by default delivery fails with `msg_timed_out` if the in-sync replicas do not return before `message.timeout.ms`
 - **Consumers**: Can still read from available replica
 - **During Maintenance**: Cannot produce during rolling updates
 
@@ -269,7 +269,7 @@ Topic Configuration:
 
 **Risk**: If any broker goes down:
 
-- **Producers**: The broker rejects new writes with `not_enough_replicas`. The producer retries them, and delivery fails with `msg_timed_out` if the in-sync replicas do not return before `message.timeout.ms`
+- **Producers**: With `acks` set to `all`, the broker rejects new writes with `not_enough_replicas`. The producer retries them, and by default delivery fails with `msg_timed_out` if the in-sync replicas do not return before `message.timeout.ms`
 - **Consumers**: Can still read from available replicas
 - **During Maintenance**: Production halts when any broker is offline
 
@@ -311,7 +311,8 @@ During broker failure, Karafka experiences:
 ```ruby
 # Producers may fail
 producer.produce_async(topic: 'events', payload: data)
-# ❌ Delivery fails with msg_timed_out, reported on the delivery handle or error.occurred
+# ❌ If the outage lasts past message.timeout.ms, delivery fails with msg_timed_out
+#    (for 2/2, only with acks set to all), reported on the delivery handle or error.occurred
 
 # Consumers may be blocked
 def consume
