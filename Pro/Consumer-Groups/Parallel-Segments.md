@@ -439,9 +439,11 @@ The Parallel Segments CLI provides three main commands:
  </tbody>
 </table>
 
+`karafka parallel_segments help` lists the available commands, options, and examples.
+
 ### Command Options
 
-All commands support the following options:
+The `distribute`, `collapse`, and `reset` commands support the following options:
 
 <table>
     <thead>
