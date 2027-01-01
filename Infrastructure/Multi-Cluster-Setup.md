@@ -66,7 +66,7 @@ Remember, a correct configuration is crucial for the efficient and error-free op
 
 If you want to configure the primary `Karafka.producer` to write messages to a cluster other than the primary one, refer to [this](WaterDrop-Reconfiguration) documentation section.
 
-To produce data across multiple clusters, set up individual producers for each targeted cluster. The Web UI tracks errors from producers created after `Karafka::Web.enable!` has run. Only producers created before that need a manual subscription. See [Monitoring Non-Default Producer Instances](Web-UI-Configuration#monitoring-non-default-producer-instances). Any instrumentation of your own, such as custom listeners, still needs to be subscribed per producer.
+To produce data across multiple clusters, set up individual producers for each targeted cluster. The Web UI tracks errors from `Karafka.producer`, the Web UI producer, and every producer created after `Karafka::Web.enable!` has run. Only other producers created before that need a manual subscription. See [Monitoring Non-Default Producer Instances](Web-UI-Configuration#monitoring-non-default-producer-instances). Any instrumentation of your own, such as custom listeners, still needs to be subscribed per producer.
 
 ```ruby
 # Just create producers targeting other clusters
