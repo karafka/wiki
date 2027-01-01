@@ -108,7 +108,7 @@ end
 
 ## Karafka Web UI
 
-Karafka [Web UI](Web-UI-Getting-Started) is a user interface for the Karafka framework. The Web UI tracks producer errors from `Karafka.producer`, the Web UI producer, and every producer created after `Karafka::Web.enable!` has run, with no extra setup. Only producers created before the Web UI is enabled need to be subscribed manually. See [Monitoring Non-Default Producer Instances](Web-UI-Configuration#monitoring-non-default-producer-instances).
+Karafka [Web UI](Web-UI-Getting-Started) is a user interface for the Karafka framework. The Web UI tracks producer errors from `Karafka.producer`, the Web UI producer, and every producer created after `Karafka::Web.enable!` has run, with no extra setup. Only other producers created before the Web UI is enabled need to be subscribed manually. See [Monitoring Non-Default Producer Instances](Web-UI-Configuration#monitoring-non-default-producer-instances).
 
 <p align="center">
   <img src="https://karafka.io/assets/misc/printscreens/web-ui/errors-producer.png" alt="Example producer errors in Karafka Web UI"/>
