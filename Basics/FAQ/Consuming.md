@@ -64,7 +64,7 @@ Because Karafka does not have knowledge about the whole topology of a given Kafk
 
 ## Why, when using `cooperative-sticky` rebalance strategy, all topics get revoked on rebalance?
 
-This behavior can occur if you are using blocking `#mark_as_consumed!` method and the offsets commit happens during rebalance. When using `cooperative-sticky` we recommend using `mark_as_consumed` instead.
+A `cooperative-sticky` rebalance revokes only the difference between your consumer's old and new assignment, so it keeps the partitions that are still assigned to it. Your consumer loses its whole assignment when it does not poll within `max.poll.interval.ms` because processing takes too long, or when its session times out. We recommend `#mark_as_consumed` over `#mark_as_consumed!` with `cooperative-sticky`: `#mark_as_consumed` does not wait for a commit, while a rejected `#mark_as_consumed!` waits and can raise.
 
 !!! tip "Consider KIP-848 for Improved Rebalancing"
 
