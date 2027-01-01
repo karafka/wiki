@@ -152,7 +152,7 @@ In this scenario:
     <tr>
       <td>Relation to Failures</td>
       <td>Ensures the partition is available across multiple brokers in case of failure.</td>
-      <td>Determines how many replicas must acknowledge a write for it to be considered successful when acks=all.</td>
+      <td>Determines how many replicas must acknowledge a write for it to be considered successful when <code>acks</code> is set to <code>all</code>.</td>
     </tr>
     <tr>
       <td>Setting Context</td>

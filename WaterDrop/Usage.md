@@ -814,8 +814,6 @@ Several core settings cannot be modified through variants and require distinct p
 - `queue.buffering.max.ms` - Controls batching frequency
 - `queue.buffering.max.messages` - Affects memory usage and batching behavior
 - `socket.timeout.ms` - Impacts how producers handle network issues
-- `queue.buffering.max.ms` - Controls artificial delays added for improved batching
-- `delivery.timeout.ms` - May need different timeouts for different message priorities
 
 #### Implementation Example
 
@@ -837,7 +835,7 @@ REALTIME_PRODUCER = WaterDrop::Producer.new
 REALTIME_PRODUCER.setup do |config|
   config.kafka = {
     'bootstrap.servers': 'localhost:9092',
-    'queue.buffering.max.ms': 50, # Quick flushing
+    'queue.buffering.max.ms': 0,  # Produce immediately, no batching delay
     'compression.type': 'none'    # No compression overhead
   }
 end

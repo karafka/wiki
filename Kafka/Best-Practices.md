@@ -20,7 +20,7 @@ KRaft provides substantial operational improvements: support for up to 2 million
 
 When upgrading to Kafka 4.0, ensure all brokers and clients are at version 2.1+ first, and migrate from MirrorMaker 1 to MirrorMaker 2 beforehand. Older message formats (v0/v1) were removed in 4.0.
 
-The [next-generation consumer group protocol (KIP-848)](Kafka-New-Rebalance-Protocol) (`group.protocol=consumer`) delivers up to 20x faster rebalancing when available - worth enabling once your cluster supports it.
+The [next-generation consumer group protocol (KIP-848)](Kafka-New-Rebalance-Protocol) (`group.protocol` set to `consumer`) delivers up to 20x faster rebalancing when available - worth enabling once your cluster supports it.
 
 !!! note "Share Groups Are Not Yet Available in Karafka"
 
@@ -42,11 +42,11 @@ Messages are only ordered within a partition; cross-partition ordering is never 
 
 Set your replication factor to 3 or higher at topic creation time. Changing it later requires partition reassignment, which copies all data over the network - an expensive and risky operation you want to avoid.
 
-For production topics, configure `min.insync.replicas` to at least 2 and use `acks=all` on producers. This ensures messages are acknowledged by all in-sync replicas before the producer considers the write successful. Pair this with `enable.idempotence=true` to prevent duplicate messages during retries - the producer will automatically deduplicate based on sequence numbers, giving you exactly-once producer semantics.
+For production topics, configure `min.insync.replicas` to at least 2 and use `acks` set to `all` on producers. This ensures messages are acknowledged by all in-sync replicas before the producer considers the write successful. Pair this with `enable.idempotence` set to `true` to prevent duplicate messages during retries. The producer assigns a sequence number to each message and the broker drops duplicates, giving you exactly-once producer semantics.
 
 One common misconfiguration: setting `min.insync.replicas` equal to `replication.factor`. This means all replicas must acknowledge every write, so if even one broker goes down, all writes fail. Leave yourself headroom.
 
-For production workloads where write availability during maintenance matters, use at least 4 brokers. With three-broker clusters, you can tolerate one broker being down for maintenance and still accept writes if you set `min.insync.replicas=2` (with `replication.factor=3`). However, if `min.insync.replicas=3`, any single broker outage will make the cluster unavailable for writes.
+For production workloads where write availability during maintenance matters, use at least 4 brokers. With three-broker clusters, set `min.insync.replicas` to 2 with `replication.factor` set to 3. Then you can tolerate one broker down for maintenance and still accept writes. However, if `min.insync.replicas` is 3, any single broker outage will make the cluster unavailable for writes.
 
 !!! tip "AWS MSK Users"
 
@@ -56,7 +56,7 @@ For production workloads where write availability during maintenance matters, us
 
 Enable compression at the producer level using LZ4, which offers the best balance of speed and compression ratio - about 594 MB/s compression with 2,428 MB/s decompression. This suits high-throughput workloads without a significant latency impact.
 
-On the broker side, set `compression.type=producer` to store messages using whatever compression the producer applied. This avoids recompression overhead. Never compress at the broker level; it just adds unnecessary CPU load.
+On the broker side, set `compression.type` to `producer` to store messages using whatever compression the producer applied. This avoids recompression overhead. Never compress at the broker level; it just adds unnecessary CPU load.
 
 !!! warning "Avoid ZSTD"
 

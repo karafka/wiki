@@ -144,8 +144,8 @@ bundle exec karafka topics health
 The command checks for the following conditions:
 
 - **No Redundancy** - Topics with a replication factor of 1, meaning no replicas exist. Any single broker failure will cause data loss.
-- **Zero Fault Tolerance** - Topics where the replication factor is less than or equal to `min.insync.replicas`, meaning no broker can fail without causing the topic to become unavailable for writes when producers use `acks=all`.
-- **Low Durability** - Topics where `min.insync.replicas` is set to 1, meaning acknowledged writes using `acks=all` only require a single broker, increasing the risk of data loss if that broker fails before replication completes.
+- **Zero Fault Tolerance** - Topics where the replication factor is less than or equal to `min.insync.replicas`. No broker can fail without making the topic unavailable for writes when producers use `acks` set to `all`.
+- **Low Durability** - Topics where `min.insync.replicas` is set to 1. Acknowledged writes using `acks` set to `all` then need only one broker, so data can be lost if that broker fails before replication completes.
 
 Each finding is printed as it is found (in cluster order, not grouped by severity), shown in red for critical issues or yellow for warnings. After all topics are checked, if any issues were found, a generic recommendations summary is printed, covering increasing the replication factor, raising `min.insync.replicas`, and keeping the replication factor above `min.insync.replicas` for fault tolerance. If no issues were found, a single "All topics are healthy" confirmation is printed instead.
 

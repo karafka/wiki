@@ -101,7 +101,7 @@ The `request.required.acks` parameter determines the number of acknowledgments t
 
 - **-1 or all (All ISR Acknowledgements)**: The leader broker waits until all in-sync replicas have acknowledged the message. This setting ensures maximum durability, minimizing the risk of data loss as the message is replicated across multiple brokers. However, it results in higher latency and reduced throughput. It is best for critical applications where data integrity is essential.
 
-Choosing the right acks setting depends on your application's requirements:
+Choosing the right `request.required.acks` setting depends on your application's requirements:
 
 - **Low Latency Needs**: Set `request.required.acks` to `0` for the fastest synchronous produce calls at the expense of reliability.
 
@@ -111,7 +111,7 @@ Choosing the right acks setting depends on your application's requirements:
 
 An idempotent or transactional producer requires `request.required.acks` to be `-1` or `all`: with `0` or `1` it fails to start.
 
-!!! tip "Fine-Tuning `acks` with WaterDrop Variants"
+!!! tip "Fine-Tuning `request.required.acks` with WaterDrop Variants"
 
     Using [variants](WaterDrop-Variants), you can customize `request.required.acks` within the same producer instance. This feature allows different configuration settings per topic while sharing TCP connections, optimizing producer efficiency.
 
