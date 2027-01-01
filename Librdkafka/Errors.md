@@ -35,7 +35,7 @@ Internal errors originate within the librdkafka client itself. They are not gene
 
 These errors are prefixed with two underscores (`__`) in their full error code names.
 
-<table border='1'>
+<table>
 
   <tr>
     <th>Code</th>
@@ -114,7 +114,7 @@ Broker errors are those reported by the Kafka broker to the librdkafka client. T
 
 These errors are prefixed with a single underscore (`_`) in their error code names.
 
-<table border='1'>
+<table>
 
   <tr>
     <th>Code</th>

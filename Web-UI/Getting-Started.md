@@ -70,7 +70,7 @@ To use it:
 
 The Karafka Web UI has CLI (Command-Line Interface) commands to install, migrate, reset, and uninstall it. Below is a detailed breakdown of these commands and their specific functionalities.
 
-<table border="1">
+<table>
     <thead>
         <tr>
             <th>Command</th>
