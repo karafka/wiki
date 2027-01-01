@@ -206,7 +206,6 @@ Broker: Leader epoch is older than broker epoch (`fenced_leader_epoch`)
 
 - **Context**: Advanced error indicating leadership conflicts during complex failure scenarios
 - **Handling**: librdkafka automatically refreshes metadata and revalidates leadership
-- **Version**: Better handling in librdkafka 1.4.0+ with improved epoch tracking
 
 ## Critical Configuration: Replication Factor and `min.insync.replicas`
 
@@ -242,7 +241,7 @@ Topic Configuration:
 
 **Risk**: If the single broker hosting the partition goes down:
 
-- **Producers**: Will receive `not_enough_replicas` errors and cannot produce
+- **Producers**: The partition has no leader, so delivery fails with `msg_timed_out` unless that broker returns before `message.timeout.ms`
 - **Consumers**: Cannot read from the partition until broker recovers
 - **Data Loss**: Potential permanent data loss if broker storage is corrupted
 
@@ -256,9 +255,9 @@ Topic Configuration:
 
 **Risk**: If one broker goes down:
 
-- **Producers**: Will receive `not_enough_replicas_after_append` errors
+- **Producers**: With `acks` set to `all`, the broker rejects new writes with `not_enough_replicas`. The producer retries them, and by default delivery fails with `msg_timed_out` if the in-sync replicas do not return before `message.timeout.ms`
 - **Consumers**: Can still read from available replica
-- **During Maintenance**: Cannot produce during rolling updates
+- **During Maintenance**: With `acks` set to `all`, production halts during rolling updates
 
 #### Scenario 3: `replication.factor` Is `3`, `min.insync.replicas` Is `3`
 
@@ -270,9 +269,9 @@ Topic Configuration:
 
 **Risk**: If any broker goes down:
 
-- **Producers**: Will fail with `not_enough_replicas_after_append`
+- **Producers**: With `acks` set to `all`, the broker rejects new writes with `not_enough_replicas`. The producer retries them, and by default delivery fails with `msg_timed_out` if the in-sync replicas do not return before `message.timeout.ms`
 - **Consumers**: Can still read from available replicas
-- **During Maintenance**: Production halts when any broker is offline
+- **During Maintenance**: With `acks` set to `all`, production halts when any broker is offline
 
 ### Recommended Configuration
 
@@ -312,7 +311,8 @@ During broker failure, Karafka experiences:
 ```ruby
 # Producers may fail
 producer.produce_async(topic: 'events', payload: data)
-# ❌ May raise: Rdkafka::RdkafkaError: Broker: Not enough in-sync replicas
+# ❌ Delivery can fail with msg_timed_out; see Scenarios 1 and 2 above for the conditions.
+#    WaterDrop reports the error on the delivery handle or error.occurred.
 
 # Consumers may be blocked
 def consume
