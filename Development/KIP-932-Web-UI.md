@@ -77,7 +77,7 @@ Share groups have simpler states than consumer groups:
 - **STABLE**: Active members consuming records
 - **DEAD**: Group marked for deletion
 
-## Current Karafka-Web Architecture
+## Current Karafka Web UI Architecture
 
 ### Consumer Group Data Structure
 

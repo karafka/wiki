@@ -9,7 +9,7 @@
 1. [The "Producer Network Latency" metric in DD seems too high. Is there something wrong with it?](#the-producer-network-latency-metric-in-dd-seems-too-high-is-there-something-wrong-with-it)
 1. [What is the purpose of the `karafka_consumers_reports` topic?](#what-is-the-purpose-of-the-karafka_consumers_reports-topic)
 1. [Why does the `karafka_consumers_commands` topic generate constant network traffic?](#why-does-the-karafka_consumers_commands-topic-generate-constant-network-traffic)
-1. [Is it possible to exclude `karafka-web` related reporting counts from the web UI dashboard?](#is-it-possible-to-exclude-karafka-web-related-reporting-counts-from-the-web-ui-dashboard)
+1. [Is it possible to exclude `karafka-web` related reporting counts from the Web UI dashboard?](#is-it-possible-to-exclude-karafka-web-related-reporting-counts-from-the-web-ui-dashboard)
 1. [Why is the "DLQ" tab in Web UI empty in my Multi App setup?](#why-is-the-dlq-tab-in-web-ui-empty-in-my-multi-app-setup)
 1. [Why are message and batch numbers increasing even though I haven't sent any messages?](#why-are-message-and-batch-numbers-increasing-even-though-i-havent-sent-any-messages)
 1. [What does `config.ui.sessions.secret` do for the Karafka Web UI? Do we need it if we are using our authentication layer?](#what-does-configuisessionssecret-do-for-the-karafka-web-ui-do-we-need-it-if-we-are-using-our-authentication-layer)
@@ -130,7 +130,7 @@ end
 
 For more details, see the [Commanding](Pro-Web-UI-Commanding) documentation.
 
-## Is it possible to exclude `karafka-web` related reporting counts from the web UI dashboard?
+## Is it possible to exclude `karafka-web` related reporting counts from the Web UI dashboard?
 
 No.
 
@@ -148,7 +148,7 @@ To troubleshoot and resolve this issue, you should:
 
 - **Check Kafka for DLQ Topic Existence**: Make sure that the DLQ topics are created and exist within your Kafka cluster. You can use Kafka command-line tools or a Kafka management UI to list topics and verify their existence.
 
-- **Review Topic Naming Consistency**: Ensure consistency in topic naming across your Kafka configuration and Karafka setup. Any discrepancy could lead to failed message routing.
+- **Review Topic Naming Consistency**: Make sure that topic names are consistent across your Kafka configuration and Karafka setup. Any discrepancy could lead to failed message routing.
 
 ## Why are message and batch numbers increasing even though I haven't sent any messages?
 

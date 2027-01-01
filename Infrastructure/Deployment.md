@@ -982,7 +982,7 @@ Deploying Karafka on Confluent Cloud offers a streamlined way to manage  Kafka i
 
     Since Confluent Cloud does not support automatic topic creation, you must ensure that all necessary Karafka Web UI topics are created before using the Web UI to monitor and manage your Kafka setup.
 
-    The detailed list and settings of all required Web UI topics are in the Karafka documentation under the Web UI Getting Started guide, specifically in the section on [manual web UI topic management](Web-UI-Getting-Started#manual-web-ui-topics-management).
+    The detailed list and settings of all required Web UI topics are in the Karafka documentation under the Web UI Getting Started guide, specifically in the section on [manual Web UI topic management](Web-UI-Getting-Started#manual-web-ui-topics-management).
 
 1. **Integration with Karafka**
 

@@ -270,7 +270,7 @@ It is recommended to do one major upgrade at a time.
 
 - [Karafka](Changelog-Karafka)
 - [WaterDrop](Changelog-WaterDrop)
-- [Karafka-Web](Changelog-Karafka-Web-UI)
+- [Karafka Web UI](Changelog-Karafka-Web-UI)
 - [Karafka-Testing](Changelog-Karafka-Testing)
 - [Karafka-Core](Changelog-Karafka-Core)
 - [Karafka-Rdkafka](Changelog-Karafka-Rdkafka)
@@ -281,7 +281,7 @@ It is recommended to do one major upgrade at a time.
 
 - [Karafka](https://karafka.io/docs/code/karafka)
 - [WaterDrop](https://karafka.io/docs/code/waterdrop)
-- [Karafka-Web](https://karafka.io/docs/code/karafka-web)
+- [Karafka Web UI](https://karafka.io/docs/code/karafka-web)
 - [Karafka-Testing](https://karafka.io/docs/code/karafka-testing)
 - [Karafka-Core](https://karafka.io/docs/code/karafka-core)
 - [Karafka-Rdkafka](https://karafka.io/docs/code/karafka-rdkafka)
