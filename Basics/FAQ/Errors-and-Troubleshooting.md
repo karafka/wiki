@@ -529,7 +529,7 @@ This error indicates that there are not enough in-sync replicas to handle the me
 
 1. **Increase Broker Storage Size:** If your brokers are running out of storage space, they will not be able to stay in sync. Increasing the storage size, if insufficient, can help maintain enough in-sync replicas.
 
-1. **Check the Cluster's `min.insync.replicas` Setting:** The error occurs when fewer replicas of the affected topic are in sync than `min.insync.replicas` requires. Check how many replicas are in sync and why the others are not.
+1. **Check the Cluster's `min.insync.replicas` Setting:** With `acks` `all`, the broker returns this error when replicas of the topic drop out of sync and fewer than `min.insync.replicas` remain in sync. Check how many replicas are in sync and why the others are not.
 
 1. **Check for RF=MinISR Misconfiguration:** Setting `min.insync.replicas` equal to `replication.factor` causes write failures during broker maintenance. See [Broker Failures and Fault Tolerance](Infrastructure-Broker-Failures-and-Fault-Tolerance) for detailed scenarios and recommendations.
 
