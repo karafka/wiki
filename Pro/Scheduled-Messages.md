@@ -221,7 +221,7 @@ end
 
 Each application **needs** to use its own dedicated topics for scheduled messages:
 
-<table border="1">
+<table>
  <thead>
    <tr>
      <th>Application</th>
@@ -311,7 +311,7 @@ This generated key serves multiple purposes:
 
 Karafka can set the envelope `partition_key` itself. To cancel or update the message, take the `partition_key` from the hash that `.schedule` returned.
 
-If you prefer to use your key instead of relying on the auto-generated key, you can provide your chosen key directly in the envelope. When you specify your key this way, Karafka will use it without generating a new one. This approach allows you to maintain consistency or alignment with other systems or data structures you might be using:
+If you prefer to use your key instead of relying on the auto-generated key, you can provide your chosen key directly in the envelope. When you specify your key this way, Karafka uses it without generating a new one. This approach allows you to maintain consistency or alignment with other systems or data structures you might be using:
 
 ```ruby
 enveloped = Karafka::Pro::ScheduledMessages.schedule(
@@ -329,7 +329,7 @@ enveloped = Karafka::Pro::ScheduledMessages.schedule(
 
 !!! warning "Ensure Unique Custom Keys"
 
-    The custom key you use must remain unique within the scheduled messages topic's partition context. Reusing the same key for multiple messages in the same partition is not advisable. A later message overwrites the earlier one in the scheduling system, even when their scheduled times differ. An exception: when the later message is for a later UTC day, an earlier message that is still pending can still be dispatched. Pending means not dispatched and not cancelled.
+    The custom key you use must remain unique within the scheduled messages topic's partition context. Reusing the same key for multiple messages in the same partition is not advisable. A later message overwrites the earlier one in the scheduling system, even when their scheduled times differ.
 
 If you must ensure that particular messages are dispatched in a specific order, you can use the `partition_key` field in the envelope. While the key may still be automatically generated to maintain uniqueness, setting the `partition_key` to a value that matches the underlying message key ensures that:
 
@@ -383,7 +383,7 @@ The unique key is critical in the cancellation process for several reasons:
 
 Karafka's Scheduled Messages feature allows updating messages that have already been scheduled but not yet dispatched. This functionality is crucial when a scheduled message's content, timing, or conditions need to be modified before its dispatch.
 
-Updating a scheduled message follows the same steps as scheduling a new one, with one distinction. You must use the same unique envelope key used for the original scheduling, and the same `partition_key` when the schedule used one. The update then overwrites the old schedule in the partition that holds it. An update sent to another partition leaves the old schedule active, so both messages are dispatched. An update that moves a schedule to a later UTC day can be lost. If the scheduler dispatches the old schedule on its original day, its tombstone removes the update. A cancellation of the old schedule, sent to the same partition before the update, prevents the loss.
+Updating a scheduled message follows the same steps as scheduling a new one, with one distinction. You must use the same unique envelope key used for the original scheduling, and the same `partition_key` when the schedule used one. The update then overwrites the old schedule in the partition that holds it. An update sent to another partition leaves the old schedule active, so both messages are dispatched. An update replaces the old schedule only when the scheduler consumes it before dispatching the old message; otherwise the old message is dispatched and the update can be lost.
 
 To update the scheduled message:
 
@@ -415,7 +415,7 @@ To update the scheduled message:
 
 ## Monitoring and Metrics
 
-Karafka's Scheduled Messages feature integrates with standard monitoring tools provided by Karafka and its Web UI, allowing for visibility into the system's performance and behavior. However, understand how this feature consumer may deviate from the standard consumer behaviors.
+Karafka's Scheduled Messages feature integrates with standard monitoring tools provided by Karafka and its Web UI, allowing for visibility into the system's performance and behavior. However, the consumer of this feature differs from a standard consumer in some ways.
 
 Karafka treats scheduled messages like any other messages within its ecosystem:
 

@@ -271,7 +271,7 @@ puts "This sent message was sent to #{report.topic_name} topic"
 
 Each delivery report also tells you if the broker stored the message, how long the delivery took, and which broker took the write:
 
-<table border="1">
+<table>
   <thead>
     <tr>
       <th>Method</th>
@@ -296,7 +296,7 @@ Each delivery report also tells you if the broker stored the message, how long t
 
 The status tells you if a retry of a failed message is safe. Each status has a predicate:
 
-<table border="1">
+<table>
   <thead>
     <tr>
       <th>Status</th>
