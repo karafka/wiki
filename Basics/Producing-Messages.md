@@ -222,7 +222,7 @@ class MyConsumer < ApplicationConsumer
 end
 ```
 
-The Web UI relies on per-producer listeners to monitor asynchronous errors. If you craft your consumers and use the Web UI, make sure that you configure this integration appropriately.
+The Web UI tracks errors from producers created after `Karafka::Web.enable!` has run. Only producers created before that need a manual subscription. See [Monitoring Non-Default Producer Instances](Web-UI-Configuration#monitoring-non-default-producer-instances).
 
 ## See Also
 
