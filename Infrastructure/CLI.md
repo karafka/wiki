@@ -25,6 +25,10 @@ Karafka has a simple CLI built in. It provides the following commands:
       <td>Install the Karafka boot file, an <code>ApplicationConsumer</code> base class, an example consumer and the log directory in the current directory</td>
     </tr>
     <tr>
+      <td><code>parallel_segments</code></td>
+      <td>Manage <a href="/docs/Pro-Consumer-Groups-Parallel-Segments/#cli">Parallel Segments</a> consumer groups (Pro)</td>
+    </tr>
+    <tr>
       <td><code>server</code></td>
       <td>Start the Karafka server (shortcut aliases: "s", "consumer")</td>
     </tr>
