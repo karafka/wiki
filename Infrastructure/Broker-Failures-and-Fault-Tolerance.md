@@ -56,7 +56,7 @@ When network partitions isolate brokers, complex scenarios emerge:
 - **Consumer Perspective**: May see partition as unavailable despite data being produced elsewhere
 - **Metadata Confusion**: Different parts of the cluster report conflicting states
 
-**Modern librdkafka (2.0.0+) Improvements**:
+**librdkafka Handling**:
 
 - Enhanced detection of network partition scenarios
 - Better handling of `fenced_leader_epoch` errors
@@ -334,7 +334,7 @@ Broker: Not enough in-sync replicas (not_enough_replicas)
 #### `not_enough_replicas_after_append` (Error Code 20)
 
 ```text
-Broker: Messages are written to the log, but to fewer in-sync replicas than required
+Broker: Message(s) written to insufficient number of in-sync replicas (not_enough_replicas_after_append)
 ```
 
 - **Cause**: Message was written to leader but could not be replicated to enough followers
