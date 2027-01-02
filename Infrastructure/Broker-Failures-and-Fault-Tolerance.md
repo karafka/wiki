@@ -56,11 +56,6 @@ When network partitions isolate brokers, complex scenarios emerge:
 - **Consumer Perspective**: May see partition as unavailable despite data being produced elsewhere
 - **Metadata Confusion**: Different parts of the cluster report conflicting states
 
-**librdkafka Handling**:
-
-- Enhanced detection of network partition scenarios
-- Better handling of `fenced_leader_epoch` errors
-
 #### Edge Case 4: Rapid Successive Failures
 
 When multiple brokers fail in quick succession:
@@ -179,7 +174,7 @@ Producer clientId=producer-1] Got error produce response with correlation id X o
 #### `leader_not_available`
 
 ```text
-Broker: Leader not available (`leader_not_available`)
+Broker: Leader not available (leader_not_available)
 ```
 
 - **Context**: Common during leadership transitions when the cluster is electing a new leader
@@ -191,7 +186,7 @@ When `replication.factor` is `1` and the only broker holding the partition is of
 #### `not_leader_for_partition` (Requires Metadata Refresh)
 
 ```text
-Broker: Not leader for partition (`not_leader_for_partition`)
+Broker: Not leader for partition (not_leader_for_partition)
 ```
 
 - **Context**: Producer/consumer is talking to a broker that is no longer the leader for this partition
@@ -201,7 +196,7 @@ Broker: Not leader for partition (`not_leader_for_partition`)
 #### `fenced_leader_epoch` (Advanced Error Handling)
 
 ```text
-Broker: Leader epoch is older than broker epoch (`fenced_leader_epoch`)
+Broker: Leader epoch is older than broker epoch (fenced_leader_epoch)
 ```
 
 - **Context**: Advanced error indicating leadership conflicts during complex failure scenarios
